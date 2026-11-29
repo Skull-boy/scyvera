@@ -7,25 +7,35 @@
 
 Operational contracts for AI agents: what a system can do, what it can access, and what it must never do — enforced at runtime and provable after the fact.
 
-[![License](https://img.shields.io/github/license/Skull-boy/scyvera)](./LICENSE) [![PyPI](https://img.shields.io/pypi/v/scyvera)](https://pypi.org/project/scyvera/) [![PyPI Downloads](https://static.pepy.tech/personalized-badge/scyvera?period=total&units=INTERNATIONAL_SYSTEM&left_color=RED&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/scyvera) [![npm](https://img.shields.io/npm/v/@scyvera/scyvera-ts)](https://www.npmjs.com/package/@scyvera/scyvera-ts) [![CI](https://github.com/Skull-boy/scyvera/actions/workflows/validate-contracts.yml/badge.svg)](https://github.com/Skull-boy/scyvera/actions/workflows/validate-contracts.yml) [![Blast Radius](https://img.shields.io/badge/blast%20radius-Shielded-green)](#proof-not-promises) [![Docs](https://img.shields.io/badge/docs-quickstart-blue)](./docs/quickstart.md)
+[![License](https://img.shields.io/github/license/Skull-boy/scyvera)](./LICENSE) [![PyPI](https://img.shields.io/pypi/v/scyvera)](https://pypi.org/project/scyvera/) [![PyPI Downloads](https://static.pepy.tech/personalized-badge/scyvera?period=total&units=INTERNATIONAL_SYSTEM&left_color=RED&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/scyvera) [![npm](https://img.shields.io/npm/v/@scyvera/scyvera-ts)](https://www.npmjs.com/package/@scyvera/scyvera-ts) [![Container](https://img.shields.io/badge/container-ghcr.io-blue)](https://github.com/Skull-boy/scyvera/pkgs/container/scyvera) [![CI](https://github.com/Skull-boy/scyvera/actions/workflows/validate-contracts.yml/badge.svg)](https://github.com/Skull-boy/scyvera/actions/workflows/validate-contracts.yml) [![Blast Radius](https://img.shields.io/badge/blast%20radius-Shielded-green)](#proof-not-promises) [![Docs](https://img.shields.io/badge/docs-quickstart-blue)](./docs/quickstart.md)
 </div>
 
 ---
 
 MCP and A2A standardize how agents talk to tools and to each other. Scyvera defines the layer above
-them: the boundary those agents run inside. It is framework-independent and domain-independent, and
-the contract is a file — not a prompt.
+them: the boundary those agents run inside. The contract is a file — not a prompt — and the same
+bytes are enforced by the universal image or by the native Python, TypeScript, and Rust runtimes.
 
 ```bash
+# any machine with Docker — no Python install, no runtime choice
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work
+
+# or use the host CLI
 pip install scyvera && scyvera audit .
 ```
 
+`ghcr.io/skull-boy/scyvera:control` is the full control plane: `audit`, `init`, `validate`, `lint`,
+`check`, and `vectors`. `ghcr.io/skull-boy/scyvera:base` adds Python, Node, and Rust toolchains and
+runs `scyvera up`. Both are multi-arch (`amd64`/`arm64`) with SBOM and provenance attestations. The
+native packages remain for teams that want in-process enforcement or cannot run containers.
+
 ## See it run
 
-`pip install scyvera && scyvera audit .` inside this repository:
+`docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work` inside this
+repository:
 
 ```text
-WARN  .
+WARN  /work
       Blast Radius: 92/100 (Shielded)
       raw (all findings): 82/100 (Controlled)
 
@@ -59,20 +69,20 @@ npx scyvera-ts vectors --root vectors     # 33/33 at suite-version 1
 
 ## Quickstart
 
+The command-line steps below have container forms. The host CLI is shown for brevity; the exact
+`docker run` equivalents are in [docs/container.md](./docs/container.md).
+
 **1. Scan.** What can this environment actually do?
+
+```bash
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work
+```
+
+Or on the host:
 
 ```bash
 scyvera audit .
 ```
-
-Prefer a container? The same control plane runs without a Python install:
-
-```bash
-docker build -f Containerfile --target control -t scyvera:control .
-docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
-```
-
-See [docs/container.md](./docs/container.md) for the universal image.
 
 **2. Draft.** The scan writes your first contract; you never start from a blank page.
 
@@ -97,7 +107,20 @@ approvals:
 scyvera validate contract.yaml && scyvera lint contract.yaml
 ```
 
-**4. Enforce.** Load the contract, gate the tools, and let undeclared calls fail closed.
+**4. Enforce.** There are two depths, and they compose.
+
+Run one process inside the container boundary — read-only root filesystem, dropped capabilities,
+`no-new-privileges`, network denied by default, and no Docker socket:
+
+```bash
+scyvera up -- python agent.py
+scyvera up --path ./service -- npm start
+```
+
+`up` uses the published `:base` image by default. The host CLI generates the flags; without
+Python, the equivalent `docker run` form is in [docs/container.md](./docs/container.md).
+
+Or gate calls in-process. Undeclared actions fail closed:
 
 ```python
 from scyvera import ContractEnforcer
@@ -111,6 +134,8 @@ def read_issue(number: int): ...
 def comment(number: int, body: str): ...   # requires approval until enforcer.approve(...)
 ```
 
+The TypeScript and Rust runtimes read the same contract. See [Runtimes](#runtimes).
+
 **5. Expose it to an agent host.** The same engines over MCP, no shelling out:
 
 ```bash
@@ -122,10 +147,11 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 | You want to… | Use | Docs |
 |---|---|---|
 | See what a repo can actually do | `scyvera audit` — deterministic AUxxx scan, Blast Radius bands, badge, CI floor | [Quickstart](./docs/quickstart.md) |
+| Run the control plane without a runtime | `docker run ghcr.io/skull-boy/scyvera:control` — no Python, Node, or Rust install | [Containers](./docs/container.md) |
 | Turn findings into a boundary | `--generate` drafts a schema-valid v1.1 contract; `--pack` starts from a policy | [Policy Packs](./docs/policy-packs.md) |
 | Check code against its contract | `scyvera check` — Tier 0 structural, Tier 1 static (n8n, LangGraph) | [Conformance](./docs/conformance.md) |
-| Gate Python calls at runtime | `ContractEnforcer` — default-deny, approvals, identity pinning | [Python API](./docs/python-api.md) |
-| Run an agent in one governed container | `scyvera up` — read-only rootfs, dropped caps, no Docker socket | [Containers](./docs/container.md) |
+| Run one governed process | `scyvera up` — read-only rootfs, dropped caps, no Docker socket | [Containers](./docs/container.md) |
+| Gate calls in-process | `ContractEnforcer` (Python), `scyvera-ts` (Node), `scyvera-rs` (Rust) | [Python API](./docs/python-api.md) |
 | Bound behavior, not just actions | v1.2 `guardrails` — rate limits, side-effect budgets, fail-closed | [Python API](./docs/python-api.md) |
 | Score what an agent actually did | `scyvera eval` — four axes over RFC 0003 traces | [Evals](./docs/evals.md) |
 | Prove which contract governed what | Hash-chained registry, time-travel queries, re-seal, human promotion | [Python API](./docs/python-api.md) |
@@ -138,23 +164,27 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 
 - **Scan** is pattern-level and review-grade; it tells you what the code can reach, not what it does.
 - **Draft** produces one schema-valid contract, the same format hand-authored contracts use.
-- **Enforce** is default-deny: undeclared calls raise, approval boundaries stop execution, and every
-  decision is written to an audit trail.
+- **Enforce** is default-deny at two depths: undeclared calls raise in-process, and the container
+  boundary removes capabilities the process never had. Every decision can go to an audit trail.
 - **Prove** is trace + registry: what ran, under which contract, and whether that contract ever
   changed.
 
 ## Runtimes
 
-One standard, three native implementations. Every one passes the same shared corpus.
+One standard, one universal image, three native implementations. Every runtime passes the same
+shared corpus.
 
-| Runtime | Install | Status | Vectors |
+| Artifact | Install | Status | Vectors |
 |---|---|---|---|
+| **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | 33/33 |
 | **Python** (reference) | `pip install scyvera` | `1.4.0` on PyPI | 33/33 |
 | **TypeScript** | `npm install @scyvera/scyvera-ts` | `0.1.1` on npm, OIDC + SLSA provenance | 33/33 |
 | **Rust** | `cargo install scyvera-rs` | `0.1.1` on crates.io — OIDC trusted publishing, human-gated, attested `.crate` | 33/33 |
 
-`vectors/` is the acceptance corpus: `suite-version: 1`, 33 vectors across contract-model,
-gate-decision, and trace-roundtrip. A runtime that passes a subset is not conformant.
+The images are not a fourth engine: `control` packages the reference control plane, and `base` adds
+the three toolchains. A single-runtime user still gets a complete product. `vectors/` is the
+acceptance corpus: `suite-version: 1`, 33 vectors across contract-model, gate-decision, and
+trace-roundtrip. A runtime that passes a subset is not conformant.
 
 ## Use it from your agent host
 
@@ -192,9 +222,13 @@ are there ([docs/mcp.md](./docs/mcp.md)).
 - **92/100 `Shielded`** is this repository's own governed audit score, with **raw 82/100
   `Controlled`** always reported beside it. Both numbers and the exact scored/governed surface are
   pinned by a covenant test; they move only through an RFC amendment.
+- **Published images**: `:control` and `:base` are on GHCR for `amd64` and `arm64`, with SBOM and
+  provenance attestations. The publish command builds multi-arch and signs the image digest.
+- **The container path is tested**: CI builds both images, runs `scyvera up` in place, and runs the
+  host-to-container `scyvera up` flow against `:base`.
 - **[Performance](./docs/performance.md)** on generated 1,000–50,000-file corpora: method,
   hardware class, cache state, and every requested row, all measured.
-- **Signed installs**: `scyvera self-check` verifies 37 shipped files, and releases carry Sigstore
+- **Signed installs**: `scyvera self-check` verifies 39 shipped files, and releases carry Sigstore
   build provenance plus a CycloneDX 1.5 SBOM.
 - **Same suite everywhere**: Linux and Windows on Python 3.10–3.14 gate every pull request (10
   cells, `fail-fast: false`); macOS runs all five versions in a
@@ -212,8 +246,11 @@ are there ([docs/mcp.md](./docs/mcp.md)).
    re-seal cover history; they cannot prove a file was clean before it was read.
 4. **Install integrity is not a sandbox (T11)** — `self-check` verifies the installed package, not
    your interpreter, your site-packages, or code installed beside it.
-
-5. **Governed is not waived (governed findings)** — a finding your contract declares *and* approves
+5. **The container is a boundary, not a dependency builder** — `scyvera up` runs the command against
+   the mounted workspace; v0 does not install project dependencies or build a derived app image. It
+   validates the contract but does not yet interpret permissions, approvals, or budgets. A process
+   outside the image is outside the boundary; never mount the Docker socket into the agent.
+6. **Governed is not waived (governed findings)** — a finding your contract declares *and* approves
    leaves the governed score but stays in the report with `governed_by`, and `raw_score` always shows
    what it would be. A provisional contract, an undeclared permission, `required: false`, or a
    nameless approver governs nothing.
@@ -225,10 +262,10 @@ Full threat models: [`lifecycle`](./docs/threat-model-lifecycle.md) ·
 
 | Start | Go deeper |
 |---|---|
-| [Quickstart](./docs/quickstart.md) — audit → draft → enforce | [Python API](./docs/python-api.md) — enforcer, gateways, registry, re-seal |
-| [Install & verify](./docs/install.md) — platforms, `self-check`, attestations | [Conformance](./docs/conformance.md) — tiers and `T101`–`T103` |
-| [Contract reference](./docs/contract-reference.md) — field-by-field | [Evals](./docs/evals.md) — case format and scoring axes |
-| [MCP server](./docs/mcp.md) — host config, five tools | [Roadmap](./docs/roadmap.md) — what shipped, what is next |
+| [Quickstart](./docs/quickstart.md) — audit → draft → enforce | [Containers](./docs/container.md) — images, `up`, publishing |
+| [Install & verify](./docs/install.md) — platforms, `self-check`, attestations | [Python API](./docs/python-api.md) — enforcer, gateways, registry, re-seal |
+| [Contract reference](./docs/contract-reference.md) — field-by-field | [Conformance](./docs/conformance.md) — tiers and `T101`–`T103` |
+| [MCP server](./docs/mcp.md) — host config, five tools | [Evals](./docs/evals.md) — case format and scoring axes |
 
 Background: [vision](./docs/vision.md) · [design principles](./docs/design-principles.md) ·
 [architecture](./docs/architecture.md) · [RFCs](./rfcs) · [SPEC](./WORKFLOW-CONTRACT-SPEC.md).
