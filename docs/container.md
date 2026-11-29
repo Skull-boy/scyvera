@@ -63,25 +63,56 @@ does not need a checkout:
 docker run --rm scyvera:control vectors --root /opt/scyvera/vectors
 ```
 
-## Run an agent
+## Run an agent: `scyvera up`
 
-The universal image has the three toolchains, so the same image can run a
-Python, Node, or Rust process:
+`scyvera up` applies the boundary and runs one command:
 
 ```bash
-docker run --rm -v "$PWD:/work" --entrypoint python scyvera:base /work/agent.py
-docker run --rm -v "$PWD:/work" --entrypoint node   scyvera:base /work/agent.js
-docker run --rm -v "$PWD:/work" --entrypoint /work/target/release/agent scyvera:base
+scyvera up -- python agent.py
+scyvera up --path ./service -- npm start
+scyvera up --dry-run -- ./target/release/agent
 ```
 
-The image's `ENTRYPOINT` is `scyvera`, so `--entrypoint` selects the agent
-process. Without it, the arguments are parsed as `scyvera` subcommands.
+It requires `contract.yaml` in the project root and validates it before
+starting. Defaults: read-only root filesystem, tmpfs `/tmp`, all capabilities
+dropped, `no-new-privileges`, host UID/GID, a writable workspace, and network
+`none`. Opt in with `--network bridge`; freeze the tree with
+`--workspace-ro`; repeat `--env KEY=VALUE`.
 
-The `scyvera up` flow that detects the project, builds an app image on top of
-`scyvera:base`, and applies the containment flags is specified in
-[RFC 0006 §7.6](../rfcs/0006-runtime-containment.md). It is not shipped yet.
-Until it is, run the agent with the command above and keep the container flags
-explicit.
+On the host, `up` launches `scyvera:base`; inside the image it executes in
+place. It never mounts the Docker socket.
+
+| You have | Use |
+|---|---|
+| Python + Docker | `scyvera up -- ...` |
+| Docker only | the explicit `docker run` below |
+
+v0 runs the command against the mounted workspace. It does not build a derived
+app image or install dependencies yet; install them in your own app image when
+you need that.
+
+## Run an agent without the CLI
+
+The universal image has the three toolchains:
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges --network none \
+  -v "$PWD:/work" -w /work \
+  scyvera:base up -- python /work/agent.py
+```
+
+For a raw process instead of a `scyvera` subcommand, override the entrypoint:
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges --network none \
+  -v "$PWD:/work" -w /work \
+  --entrypoint node scyvera:base /work/agent.js
+```
+
+The image's `ENTRYPOINT` is `scyvera`; `--entrypoint` is only for a process
+that is not a `scyvera` subcommand. Both forms are the same boundary.
 
 ## Container flags are part of the boundary
 
@@ -110,6 +141,9 @@ strictest starting point; a proxy or an egress allowlist is the next step.
   the caller's responsibility until `scyvera up` generates them.
 - It does not replace the host packages. `scyvera`, `@scyvera/scyvera-ts`, and
   `scyvera-rs` remain for CI and for teams that cannot run containers.
+- It does not interpret the contract's permissions yet. `up` validates the
+  declaration and applies the container boundary; the gate and supervisor land
+  with the rest of [RFC 0006](../rfcs/0006-runtime-containment.md).
 
 The honest containment tiers are in
 [RFC 0006 §4](../rfcs/0006-runtime-containment.md).

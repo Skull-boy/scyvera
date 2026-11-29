@@ -14,7 +14,8 @@ FROM python:3.12-slim-bookworm AS control
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    SCYVERA_CONTAINER=1
 
 RUN groupadd --gid 10001 scyvera \
  && useradd --uid 10001 --gid scyvera --create-home \

@@ -125,6 +125,7 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 | Turn findings into a boundary | `--generate` drafts a schema-valid v1.1 contract; `--pack` starts from a policy | [Policy Packs](./docs/policy-packs.md) |
 | Check code against its contract | `scyvera check` — Tier 0 structural, Tier 1 static (n8n, LangGraph) | [Conformance](./docs/conformance.md) |
 | Gate Python calls at runtime | `ContractEnforcer` — default-deny, approvals, identity pinning | [Python API](./docs/python-api.md) |
+| Run an agent in one governed container | `scyvera up` — read-only rootfs, dropped caps, no Docker socket | [Containers](./docs/container.md) |
 | Bound behavior, not just actions | v1.2 `guardrails` — rate limits, side-effect budgets, fail-closed | [Python API](./docs/python-api.md) |
 | Score what an agent actually did | `scyvera eval` — four axes over RFC 0003 traces | [Evals](./docs/evals.md) |
 | Prove which contract governed what | Hash-chained registry, time-travel queries, re-seal, human promotion | [Python API](./docs/python-api.md) |
