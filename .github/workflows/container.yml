@@ -1,0 +1,52 @@
+name: Container images
+
+on:
+  pull_request:
+    paths:
+      - Containerfile
+      - .dockerignore
+      - scripts/container-smoke.sh
+      - .github/workflows/container.yml
+      - src/**
+      - pyproject.toml
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+
+# Least privilege: this workflow builds and tests only. Registry publishing is
+# a separate release concern, so no token or packages scope is needed here.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and smoke-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (pinned 2026-11-06)
+
+      - name: Build control image
+        run: docker build -f Containerfile --target control -t scyvera:control .
+
+      - name: Smoke-test control image
+        run: scripts/container-smoke.sh scyvera:control
+
+      # The base image is the universal one and much larger. Build it on main
+      # and tags, after the control image is green, so pull requests stay fast.
+      - name: Build base image
+        if: github.event_name != 'pull_request'
+        run: docker build -f Containerfile --target base -t scyvera:base .
+
+      - name: Smoke-test base image
+        if: github.event_name != 'pull_request'
+        env:
+          SMOKE_BASE: "1"
+        run: scripts/container-smoke.sh scyvera:base
+
+      # Publishing (multi-arch, signing, SBOM attestation) belongs to the
+      # release path and is deliberately not in this workflow: the build gate
+      # must not hold a registry credential.
