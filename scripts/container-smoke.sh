@@ -43,7 +43,10 @@ test -f "$TMP/clean/README.md" || fail "audit removed a file from the read-only 
 docker run --rm -v "$TMP:/work" --user "$(id -u):$(id -g)" -e HOME=/tmp \
   "$IMAGE" init /work/contract.yaml >/dev/null
 test -s "$TMP/contract.yaml" || fail "init did not write contract.yaml"
-docker run --rm -v "$TMP:/work:ro" "$IMAGE" validate /work/contract.yaml >/dev/null
+# mktemp creates a 0700 directory owned by the runner, so validate must run as
+# that same UID; the image's default user cannot traverse the mount.
+docker run --rm -v "$TMP:/work:ro" --user "$(id -u):$(id -g)" \
+  "$IMAGE" validate /work/contract.yaml >/dev/null
 
 # 4. The baked-in conformance suite runs without a checkout.
 docker run --rm "$IMAGE" vectors --root /opt/scyvera/vectors >/dev/null
