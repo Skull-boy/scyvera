@@ -50,6 +50,14 @@ from .selfcheck import (
     self_check,
 )
 from .unified import audit_status, from_check_report, from_eval_result
+from .up import (
+    NETWORK_CHOICES,
+    UpError,
+    UpPlan,
+    describe as describe_up,
+    parse_env,
+    run_up as execute_up,
+)
 from .validator import load_contract, validate_contract
 
 # Loaded tier 1 adapters, keyed by absolute source path, so repeated checks in
@@ -522,6 +530,74 @@ def build_parser() -> argparse.ArgumentParser:
             "Apply a local Policy Pack from packs/<NAME>.yaml when generating "
             "with --infer"
         ),
+    )
+
+    # up subcommand (RFC 0006 §7.6). This is the one-command governed runner:
+    # on the host it launches the base image; inside the image it executes in
+    # place. It never mounts the Docker socket.
+    up_parser = subparsers.add_parser(
+        "up",
+        help="Run a command in a governed Scyvera container.",
+        description=(
+            "Run a command inside the Scyvera base image with a read-only "
+            "root filesystem, no capabilities, no-new-privileges, a tmpfs "
+            "/tmp, and network denied by default. On the host this launches "
+            "the image; inside the image it executes in place. It never "
+            "mounts the Docker socket."
+        ),
+        epilog=(
+            "exit codes: 0 success, 1 refusal (no contract), 2 "
+            "usage/environment, otherwise the command's exit code. Put the "
+            "command after --."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+
+    up_parser.add_argument(
+        "--path",
+        type=Path,
+        default=Path("."),
+        help="Project root containing contract.yaml (default: .)",
+    )
+
+    up_parser.add_argument(
+        "--image",
+        type=str,
+        default="scyvera:base",
+        help="Scyvera base image (default: scyvera:base)",
+    )
+
+    up_parser.add_argument(
+        "--network",
+        choices=NETWORK_CHOICES,
+        default="none",
+        help="Container network (default: none)",
+    )
+
+    up_parser.add_argument(
+        "--env",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Environment variable for the command; repeatable",
+    )
+
+    up_parser.add_argument(
+        "--workspace-ro",
+        action="store_true",
+        help="Mount the workspace read-only",
+    )
+
+    up_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the command without running it",
+    )
+
+    up_parser.add_argument(
+        "argv",
+        nargs=argparse.REMAINDER,
+        help="Command to run, after --",
     )
 
     # promote subcommand (RFC 0005 §5.5). This is a human-only surface; it is
@@ -1460,9 +1536,56 @@ def run_audit(
     return 0 if not scored else 1
 
 
+def run_up_command(
+    path: Path,
+    image: str,
+    network: str,
+    env: list[str],
+    workspace_ro: bool,
+    dry_run: bool,
+    argv: list[str],
+) -> int:
+    command = list(argv)
+    if command and command[0] == "--":
+        command = command[1:]
+
+    if not command:
+        print(
+            "scyvera up: error: no command given; pass it after --",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        plan = UpPlan(
+            workspace=path,
+            image=image,
+            command=tuple(command),
+            network=network,
+            env=parse_env(env),
+            workspace_ro=workspace_ro,
+        )
+        print(f"scyvera up: {describe_up(plan)}", file=sys.stderr)
+        return execute_up(plan, dry_run=dry_run)
+    except UpError as error:
+        print(f"scyvera up: error: {error}", file=sys.stderr)
+        return error.exit_code
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+
+    if args.command == "up":
+        return run_up_command(
+            path=args.path,
+            image=args.image,
+            network=args.network,
+            env=args.env,
+            workspace_ro=args.workspace_ro,
+            dry_run=args.dry_run,
+            argv=args.argv,
+        )
 
     if args.command == "validate":
         return run_validate(args.contract, schema_path=args.schema)
