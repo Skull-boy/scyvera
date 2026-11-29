@@ -182,6 +182,8 @@ are there ([docs/mcp.md](./docs/mcp.md)).
 - **92/100 `Shielded`** is this repository's own governed audit score, with **raw 82/100
   `Controlled`** always reported beside it. Both numbers and the exact scored/governed surface are
   pinned by a covenant test; they move only through an RFC amendment.
+- **[Performance](./docs/performance.md)** on generated 1,000–50,000-file corpora: method,
+  hardware class, cache state, and every requested row, all measured.
 - **Signed installs**: `scyvera self-check` verifies 37 shipped files, and releases carry Sigstore
   build provenance plus a CycloneDX 1.5 SBOM.
 - **Same suite everywhere**: Linux and Windows on Python 3.10–3.14 gate every pull request (10

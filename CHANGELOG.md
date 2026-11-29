@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — PD-5 performance results: 50,000 files, clean: median 42,893 ms
+- **The performance page now has measured numbers.** On 2026-11-28, at commit `e52fc76`, on a
+  Linux (CachyOS) developer machine with 16 logical cores on x86_64 (exact CPU model withheld),
+  10 timed end-to-end runs per cell after one discarded warm-up, warm filesystem cache, seed 5:
+  the largest measured scale, 50,000 files (46,500 scanned, 3,500 skipped, 94.9 MiB scanned),
+  took a median of **42,893 ms** (p95 43,447 ms) for the `clean` profile. The `noisy` profile
+  median was 43,009 ms (p95 43,789 ms); the `governed` profile median was 42,307 ms (p95
+  42,926 ms).
+- **Every requested row is measured.** All 12 `(profile, scale)` cells — `clean`, `noisy`, and
+  `governed` at 1,000 / 5,000 / 10,000 / 50,000 files — passed verification (file counts, scanned
+  and skipped bytes, byte-identical repeat runs). No cell was `not_measured`; no row is missing and
+  no number is interpolated.
+- **Evidence:** `benchmarks/results/2026-11-28-linux-e52fc76.json`, rendered into
+  [`docs/performance.md`](docs/performance.md) by `benchmarks/render.py`. The published artifact
+  redacts the exact CPU model and the local interpreter path; all measurement fields are unchanged.
+
 ### Changed — governed findings (M4.4): 92/100 Shielded with raw 82/100 Controlled
 - **A finding can now be governed instead of only scored.** When the scanned tree's root
   `contract.yaml` validates, is not provisional, declares the permission the finding's own
