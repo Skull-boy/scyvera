@@ -33,7 +33,7 @@ jobs:
         run: docker build -f Containerfile --target control -t scyvera:control .
 
       - name: Smoke-test control image
-        run: scripts/container-smoke.sh scyvera:control
+        run: bash scripts/container-smoke.sh scyvera:control
 
       # The base image is the default product. Build it on every trigger,
       # including pull requests: an untested universal image is worse than a
@@ -44,7 +44,7 @@ jobs:
       - name: Smoke-test base image
         env:
           SMOKE_BASE: "1"
-        run: scripts/container-smoke.sh scyvera:base
+        run: bash scripts/container-smoke.sh scyvera:base
 
       # Publishing (multi-arch, signing, SBOM attestation) belongs to the
       # release path and is deliberately not in this workflow: the build gate
