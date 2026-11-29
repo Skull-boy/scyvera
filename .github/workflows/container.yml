@@ -29,6 +29,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (pinned 2026-11-06)
 
+      # The host CLI is installed only for the `scyvera up` end-to-end smoke:
+      # it builds the docker command and launches the image under test.
+      - name: Install host CLI
+        run: python -m pip install .
+
       - name: Build control image
         run: docker build -f Containerfile --target control -t scyvera:control .
 
@@ -44,6 +49,7 @@ jobs:
       - name: Smoke-test base image
         env:
           SMOKE_BASE: "1"
+          SMOKE_HOST_UP: "1"
         run: bash scripts/container-smoke.sh scyvera:base
 
       # Publishing (multi-arch, signing, SBOM attestation) belongs to the

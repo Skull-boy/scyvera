@@ -14,8 +14,8 @@ TMP="$(mktemp -d)"
 # correct here but is indistinguishable to a scanner from a dangerous one, and
 # the smoke test has no reason to ask for that trust.
 cleanup() {
-  rm -f "$TMP/contract.yaml" "$TMP/clean/README.md"
-  rmdir "$TMP/clean" "$TMP" 2>/dev/null || true
+  rm -f "$TMP/contract.yaml" "$TMP/clean/README.md" "$TMP/up/contract.yaml"
+  rmdir "$TMP/clean" "$TMP/up" "$TMP" 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -51,7 +51,23 @@ docker run --rm -v "$TMP:/work:ro" --user "$(id -u):$(id -g)" \
 # 4. The baked-in conformance suite runs without a checkout.
 docker run --rm "$IMAGE" vectors --root /opt/scyvera/vectors >/dev/null
 
-# 5. The universal image carries the three toolchains.
+# 5. up validates the contract and executes in place inside the image.
+mkdir -p "$TMP/up"
+printf 'version: 1.1\nsystem:\n  name: smoke\n' > "$TMP/up/contract.yaml"
+docker run --rm -v "$TMP/up:/work" --user "$(id -u):$(id -g)" \
+  "$IMAGE" up -- python -c "print('up-ok')" | grep -q "up-ok" \
+  || fail "up did not execute in the container"
+
+# 6. Host up builds the boundary and the inner up executes. This is the
+#    end-to-end path a user actually runs, so it needs the host CLI installed.
+if [ "${SMOKE_HOST_UP:-0}" = "1" ]; then
+  command -v scyvera >/dev/null 2>&1 || fail "scyvera CLI is not installed"
+  scyvera up --image "$IMAGE" --path "$TMP/up" -- python -c "print('host-up-ok')" \
+    | grep -q "host-up-ok" \
+    || fail "host up did not execute the command"
+fi
+
+# 7. The universal image carries the three toolchains.
 if [ "${SMOKE_BASE:-0}" = "1" ]; then
   docker run --rm --entrypoint python "$IMAGE" --version
   docker run --rm --entrypoint node "$IMAGE" --version
