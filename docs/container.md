@@ -26,8 +26,13 @@ docker build -f Containerfile --target base    -t scyvera:base .
 ```
 
 The `control` target is small on purpose. The `base` target adds Node 22,
-Rust stable, and the build tools an agent needs; it is the "one download"
+Rust 1.100, and the build tools an agent needs; it is the "one download"
 image.
+
+Every external base image is pinned by tag and digest. The Rust toolchain is
+copied from a pinned `rust:1.100-slim-bookworm` stage instead of being
+installed by a remote `curl | sh` script. Bump a digest deliberately; a moved
+tag will not silently change the build.
 
 ## Scan any repository
 
