@@ -11,9 +11,10 @@ supported languages without choosing a "runtime package."
 
 The image tags below are the planned names; the build definition in this
 repository is the source of truth. CI builds and smoke-tests the control image
-on pull requests, and both images on `main` and tags; registry publishing,
-multi-arch, signing, and SBOM attestation are follow-ups. Until the tags exist,
-build locally with the commands below.
+on pull requests, and both images on `main` and tags. Publishing is a
+maintainer command (see below) that builds multi-arch images with SBOM and
+provenance attestations and signs them. Until you publish, build locally with
+the commands below.
 
 The shared guard and the `scyvera up` launcher are specified in
 [RFC 0006](../rfcs/0006-runtime-containment.md) and are not shipped yet.
@@ -28,6 +29,41 @@ docker build -f Containerfile --target base    -t scyvera:base .
 The `control` target is small on purpose. The `base` target adds Node 22,
 Rust stable, and the build tools an agent needs; it is the "one download"
 image.
+
+## Publish (maintainers)
+
+Publishing is a host-side command, not a job in the pull-request gate. The gate
+must not hold a registry credential, and a new CI publish workflow would add a
+governed `AU-CI-002` finding and change the pinned `92/82/2` covenant. That is
+a contract decision, not a side effect of shipping an image.
+
+```bash
+docker login ghcr.io
+python -m tools.publish_container --version 1.4.0            # dry run
+python -m tools.publish_container --version 1.4.0 --push     # publish
+```
+
+The command builds both targets for `linux/amd64` and `linux/arm64`, attaches
+BuildKit SBOM and provenance attestations, pushes stable, version, and commit
+tags, and signs the resulting digest with `cosign` (keyless):
+
+```text
+ghcr.io/skull-boy/scyvera:control
+ghcr.io/skull-boy/scyvera:control-1.4.0
+ghcr.io/skull-boy/scyvera:control-sha-<short>
+ghcr.io/skull-boy/scyvera:base
+ghcr.io/skull-boy/scyvera:base-1.4.0
+ghcr.io/skull-boy/scyvera:base-sha-<short>
+```
+
+It never accepts or stores a registry token. Requirements: Docker with buildx,
+`cosign`, a GHCR login, and an arm64 builder or QEMU/binfmt registered with
+buildx. `--no-sign` exists for local tests only; a release image must be
+signed.
+
+CI publishing is intentionally absent. If the project later decides to publish
+from CI, the contract must declare the container publish capability and the
+covenant must be updated deliberately.
 
 ## Scan any repository
 
