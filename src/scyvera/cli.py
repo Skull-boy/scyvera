@@ -51,6 +51,7 @@ from .selfcheck import (
 )
 from .unified import audit_status, from_check_report, from_eval_result
 from .up import (
+    DEFAULT_IMAGE,
     NETWORK_CHOICES,
     UpError,
     UpPlan,
@@ -563,8 +564,8 @@ def build_parser() -> argparse.ArgumentParser:
     up_parser.add_argument(
         "--image",
         type=str,
-        default="scyvera:base",
-        help="Scyvera base image (default: scyvera:base)",
+        default=DEFAULT_IMAGE,
+        help=f"Scyvera base image (default: {DEFAULT_IMAGE})",
     )
 
     up_parser.add_argument(
