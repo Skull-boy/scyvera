@@ -1,0 +1,1152 @@
+{
+  "schema": 1,
+  "profiles_requested": [
+    "clean",
+    "noisy",
+    "governed"
+  ],
+  "scales_requested": [
+    1000,
+    5000,
+    10000,
+    50000
+  ],
+  "environment": {
+    "measured_at": "2026-11-28T15:59:57+00:00",
+    "os": "Linux-7.3.6-3-cachyos-x86_64-with-glibc2.44",
+    "os_build": "CachyOS (kernel 7.3.6-3-cachyos)",
+    "cpu": "x86_64 CPU, exact model withheld",
+    "cpu_count": 16,
+    "ram_gb": 23.1,
+    "disk_free_gb": 452.2,
+    "filesystem": "not probed",
+    "python": "3.14.10",
+    "python_implementation": "CPython",
+    "scyvera_version": "1.4.0",
+    "commit": "e52fc76",
+    "worktree_dirty": false,
+    "repeats": 10,
+    "scan_repeats": 3,
+    "cache_state": "warm (filesystem cache not dropped)"
+  },
+  "protocol": {
+    "warmup_runs": 1,
+    "repeats": 10,
+    "scan_repeats": 3,
+    "percentile_method": "linear interpolation (numpy 'linear'), p95 at q=0.95",
+    "headline": "median",
+    "budget_seconds_per_cell": 1200.0,
+    "cache_state": "warm filesystem cache; cold cache not measured",
+    "command": "python -m scyvera.cli audit {tree} --json",
+    "corpus_seed": 5
+  },
+  "cells": [
+    {
+      "profile": "clean",
+      "files": 1000,
+      "seed": 5,
+      "corpus": {
+        "profile": "clean",
+        "seed": 5,
+        "requested_files": 1000,
+        "files_total": 1000,
+        "files_scanned": 930,
+        "files_skipped": 70,
+        "bytes_scanned": 2019431,
+        "bytes_skipped": 62925590,
+        "bytes_total": 64945021,
+        "manifest_sha256": "866e24f8c214f4890063eac00a073b9aeaa38bc77fb133781c2372dbf9844388"
+      },
+      "bytes_verified": {
+        "scanned": 2019431,
+        "skipped": 62925590,
+        "matches_generator": true
+      },
+      "warmup_ms": 1024.017,
+      "findings": 0,
+      "governed": 0,
+      "score": 100,
+      "rule_ids": [],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          1016.058,
+          1032.172,
+          1010.642,
+          1004.491,
+          1012.701,
+          1003.464,
+          1019.935,
+          1019.523,
+          1015.167,
+          1018.01
+        ],
+        "min": 1003.464,
+        "median": 1015.613,
+        "p95": 1026.665,
+        "max": 1032.172,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          864.379,
+          866.524,
+          868.23
+        ],
+        "min": 864.379,
+        "median": 866.524,
+        "p95": 868.059,
+        "max": 868.23,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.824,
+          30.789,
+          30.773,
+          30.785,
+          30.754,
+          30.844,
+          30.801,
+          30.973,
+          31.109,
+          30.891
+        ],
+        "min": 30.754,
+        "median": 30.812,
+        "p95": 31.048,
+        "max": 31.109,
+        "count": 10
+      },
+      "files_scanned": 930,
+      "files_skipped": 70,
+      "bytes_scanned": 2019431,
+      "bytes_skipped": 62925590
+    },
+    {
+      "profile": "clean",
+      "files": 5000,
+      "seed": 5,
+      "corpus": {
+        "profile": "clean",
+        "seed": 5,
+        "requested_files": 5000,
+        "files_total": 5000,
+        "files_scanned": 4650,
+        "files_skipped": 350,
+        "bytes_scanned": 9961893,
+        "bytes_skipped": 314627950,
+        "bytes_total": 324589843,
+        "manifest_sha256": "4169b17f556821aefe6e6d9d56913ebe2ca2a8d2146e1f673d28d8d15a1a8ff1"
+      },
+      "bytes_verified": {
+        "scanned": 9961893,
+        "skipped": 314627950,
+        "matches_generator": true
+      },
+      "warmup_ms": 4563.061,
+      "findings": 0,
+      "governed": 0,
+      "score": 100,
+      "rule_ids": [],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          4558.644,
+          4562.518,
+          4535.009,
+          4521.997,
+          4519.721,
+          4587.926,
+          4680.393,
+          4557.926,
+          4630.278,
+          4806.239
+        ],
+        "min": 4519.721,
+        "median": 4560.581,
+        "p95": 4749.608,
+        "max": 4806.239,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          4433.094,
+          4462.522,
+          4396.81
+        ],
+        "min": 4396.81,
+        "median": 4433.094,
+        "p95": 4459.579,
+        "max": 4462.522,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.926,
+          30.949,
+          30.68,
+          30.652,
+          30.918,
+          30.977,
+          30.855,
+          30.746,
+          30.809,
+          30.785
+        ],
+        "min": 30.652,
+        "median": 30.832,
+        "p95": 30.964,
+        "max": 30.977,
+        "count": 10
+      },
+      "files_scanned": 4650,
+      "files_skipped": 350,
+      "bytes_scanned": 9961893,
+      "bytes_skipped": 314627950
+    },
+    {
+      "profile": "clean",
+      "files": 10000,
+      "seed": 5,
+      "corpus": {
+        "profile": "clean",
+        "seed": 5,
+        "requested_files": 10000,
+        "files_total": 10000,
+        "files_scanned": 9300,
+        "files_skipped": 700,
+        "bytes_scanned": 19900105,
+        "bytes_skipped": 629255900,
+        "bytes_total": 649156005,
+        "manifest_sha256": "61375af276f9fc8d985792888adce779f55d949371de6bde358ebcbeffca1d37"
+      },
+      "bytes_verified": {
+        "scanned": 19900105,
+        "skipped": 629255900,
+        "matches_generator": true
+      },
+      "warmup_ms": 8999.509,
+      "findings": 0,
+      "governed": 0,
+      "score": 100,
+      "rule_ids": [],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          8866.825,
+          8997.652,
+          8857.5,
+          8877.111,
+          9050.921,
+          8900.249,
+          8709.06,
+          8772.305,
+          8879.978,
+          8884.863
+        ],
+        "min": 8709.06,
+        "median": 8878.545,
+        "p95": 9026.95,
+        "max": 9050.921,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          8607.941,
+          8547.151,
+          8487.718
+        ],
+        "min": 8487.718,
+        "median": 8547.151,
+        "p95": 8601.862,
+        "max": 8607.941,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.996,
+          30.996,
+          30.84,
+          30.965,
+          30.891,
+          30.906,
+          30.93,
+          30.641,
+          30.715,
+          30.734
+        ],
+        "min": 30.641,
+        "median": 30.898,
+        "p95": 30.996,
+        "max": 30.996,
+        "count": 10
+      },
+      "files_scanned": 9300,
+      "files_skipped": 700,
+      "bytes_scanned": 19900105,
+      "bytes_skipped": 629255900
+    },
+    {
+      "profile": "clean",
+      "files": 50000,
+      "seed": 5,
+      "corpus": {
+        "profile": "clean",
+        "seed": 5,
+        "requested_files": 50000,
+        "files_total": 50000,
+        "files_scanned": 46500,
+        "files_skipped": 3500,
+        "bytes_scanned": 99471316,
+        "bytes_skipped": 3146279500,
+        "bytes_total": 3245750816,
+        "manifest_sha256": "2ce9ec95e00cf65a3810f88c733062a7616da16df149400551bb8e973af73a27"
+      },
+      "bytes_verified": {
+        "scanned": 99471316,
+        "skipped": 3146279500,
+        "matches_generator": true
+      },
+      "warmup_ms": 42523.491,
+      "findings": 0,
+      "governed": 0,
+      "score": 100,
+      "rule_ids": [],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          43600.094,
+          43187.597,
+          43236.036,
+          43258.939,
+          42762.204,
+          42803.912,
+          42982.57,
+          42689.73,
+          42358.333,
+          42307.056
+        ],
+        "min": 42307.056,
+        "median": 42893.241,
+        "p95": 43446.575,
+        "max": 43600.094,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          41645.893,
+          41860.167,
+          41870.877
+        ],
+        "min": 41645.893,
+        "median": 41860.167,
+        "p95": 41869.806,
+        "max": 41870.877,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.785,
+          30.945,
+          30.727,
+          30.859,
+          30.875,
+          30.781,
+          30.828,
+          30.656,
+          30.742,
+          30.879
+        ],
+        "min": 30.656,
+        "median": 30.807,
+        "p95": 30.915,
+        "max": 30.945,
+        "count": 10
+      },
+      "files_scanned": 46500,
+      "files_skipped": 3500,
+      "bytes_scanned": 99471316,
+      "bytes_skipped": 3146279500
+    },
+    {
+      "profile": "noisy",
+      "files": 1000,
+      "seed": 5,
+      "corpus": {
+        "profile": "noisy",
+        "seed": 5,
+        "requested_files": 1000,
+        "files_total": 1000,
+        "files_scanned": 930,
+        "files_skipped": 70,
+        "bytes_scanned": 1993938,
+        "bytes_skipped": 62925590,
+        "bytes_total": 64919528,
+        "manifest_sha256": "49852f7626f743a955e6d1edb0ef84ebf4578a8b43da0eadd434db4a8803c28c"
+      },
+      "bytes_verified": {
+        "scanned": 1993938,
+        "skipped": 62925590,
+        "matches_generator": true
+      },
+      "warmup_ms": 1041.866,
+      "findings": 12,
+      "governed": 0,
+      "score": 5,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          1063.053,
+          1047.044,
+          1046.736,
+          1047.838,
+          1081.604,
+          1066.109,
+          1188.023,
+          1032.412,
+          1040.82,
+          1044.202
+        ],
+        "min": 1032.412,
+        "median": 1047.441,
+        "p95": 1140.134,
+        "max": 1188.023,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          883.824,
+          885.781,
+          885.308
+        ],
+        "min": 883.824,
+        "median": 885.308,
+        "p95": 885.734,
+        "max": 885.781,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.855,
+          30.957,
+          30.738,
+          30.988,
+          30.875,
+          30.715,
+          30.953,
+          30.891,
+          30.789,
+          30.746
+        ],
+        "min": 30.715,
+        "median": 30.865,
+        "p95": 30.974,
+        "max": 30.988,
+        "count": 10
+      },
+      "files_scanned": 930,
+      "files_skipped": 70,
+      "bytes_scanned": 1993938,
+      "bytes_skipped": 62925590
+    },
+    {
+      "profile": "noisy",
+      "files": 5000,
+      "seed": 5,
+      "corpus": {
+        "profile": "noisy",
+        "seed": 5,
+        "requested_files": 5000,
+        "files_total": 5000,
+        "files_scanned": 4650,
+        "files_skipped": 350,
+        "bytes_scanned": 9973207,
+        "bytes_skipped": 314627950,
+        "bytes_total": 324601157,
+        "manifest_sha256": "321293dbf19584287ff8447fa24fc276e289707b6975d623d38f6cac4a5c6c22"
+      },
+      "bytes_verified": {
+        "scanned": 9973207,
+        "skipped": 314627950,
+        "matches_generator": true
+      },
+      "warmup_ms": 4405.078,
+      "findings": 12,
+      "governed": 0,
+      "score": 5,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          4432.714,
+          4439.755,
+          4469.612,
+          4474.914,
+          4631.544,
+          4449.075,
+          4518.731,
+          4489.397,
+          4529.176,
+          4627.465
+        ],
+        "min": 4432.714,
+        "median": 4482.156,
+        "p95": 4629.709,
+        "max": 4631.544,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          4226.412,
+          4237.828,
+          4229.626
+        ],
+        "min": 4226.412,
+        "median": 4229.626,
+        "p95": 4237.008,
+        "max": 4237.828,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.762,
+          30.695,
+          30.922,
+          30.863,
+          30.996,
+          30.719,
+          31.055,
+          30.707,
+          30.992,
+          30.984
+        ],
+        "min": 30.695,
+        "median": 30.893,
+        "p95": 31.028,
+        "max": 31.055,
+        "count": 10
+      },
+      "files_scanned": 4650,
+      "files_skipped": 350,
+      "bytes_scanned": 9973207,
+      "bytes_skipped": 314627950
+    },
+    {
+      "profile": "noisy",
+      "files": 10000,
+      "seed": 5,
+      "corpus": {
+        "profile": "noisy",
+        "seed": 5,
+        "requested_files": 10000,
+        "files_total": 10000,
+        "files_scanned": 9300,
+        "files_skipped": 700,
+        "bytes_scanned": 19952278,
+        "bytes_skipped": 629255900,
+        "bytes_total": 649208178,
+        "manifest_sha256": "984c528ef4b7b5e67786ed722cf5fb5810f7a1da431a906a07b0b4d5b913af72"
+      },
+      "bytes_verified": {
+        "scanned": 19952278,
+        "skipped": 629255900,
+        "matches_generator": true
+      },
+      "warmup_ms": 8833.205,
+      "findings": 12,
+      "governed": 0,
+      "score": 5,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          8906.453,
+          8795.245,
+          8833.481,
+          8844.491,
+          8901.308,
+          8787.393,
+          8802.573,
+          8949.898,
+          8760.797,
+          8854.745
+        ],
+        "min": 8760.797,
+        "median": 8838.986,
+        "p95": 8930.348,
+        "max": 8949.898,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          8528.152,
+          8487.839,
+          8519.751
+        ],
+        "min": 8487.839,
+        "median": 8519.751,
+        "p95": 8527.312,
+        "max": 8528.152,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.855,
+          30.805,
+          30.715,
+          30.902,
+          30.887,
+          30.75,
+          30.887,
+          30.711,
+          30.906,
+          30.898
+        ],
+        "min": 30.711,
+        "median": 30.871,
+        "p95": 30.904,
+        "max": 30.906,
+        "count": 10
+      },
+      "files_scanned": 9300,
+      "files_skipped": 700,
+      "bytes_scanned": 19952278,
+      "bytes_skipped": 629255900
+    },
+    {
+      "profile": "noisy",
+      "files": 50000,
+      "seed": 5,
+      "corpus": {
+        "profile": "noisy",
+        "seed": 5,
+        "requested_files": 50000,
+        "files_total": 50000,
+        "files_scanned": 46500,
+        "files_skipped": 3500,
+        "bytes_scanned": 99458071,
+        "bytes_skipped": 3146279500,
+        "bytes_total": 3245737571,
+        "manifest_sha256": "d9aa9ff9245b61d0c96d6e5890f24ef10f14bcda23539d2deaa58bb460db58c9"
+      },
+      "bytes_verified": {
+        "scanned": 99458071,
+        "skipped": 3146279500,
+        "matches_generator": true
+      },
+      "warmup_ms": 43090.367,
+      "findings": 12,
+      "governed": 0,
+      "score": 5,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          42819.677,
+          42909.81,
+          42995.231,
+          43465.612,
+          42810.143,
+          43047.914,
+          43023.143,
+          43541.952,
+          43991.528,
+          42752.207
+        ],
+        "min": 42752.207,
+        "median": 43009.187,
+        "p95": 43789.218,
+        "max": 43991.528,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          41595.086,
+          41472.747,
+          41312.553
+        ],
+        "min": 41312.553,
+        "median": 41472.747,
+        "p95": 41582.852,
+        "max": 41595.086,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.742,
+          30.883,
+          30.707,
+          31.0,
+          30.852,
+          30.902,
+          30.809,
+          30.812,
+          30.609,
+          30.773
+        ],
+        "min": 30.609,
+        "median": 30.811,
+        "p95": 30.956,
+        "max": 31.0,
+        "count": 10
+      },
+      "files_scanned": 46500,
+      "files_skipped": 3500,
+      "bytes_scanned": 99458071,
+      "bytes_skipped": 3146279500
+    },
+    {
+      "profile": "governed",
+      "files": 1000,
+      "seed": 5,
+      "corpus": {
+        "profile": "governed",
+        "seed": 5,
+        "requested_files": 1000,
+        "files_total": 1000,
+        "files_scanned": 930,
+        "files_skipped": 70,
+        "bytes_scanned": 1990356,
+        "bytes_skipped": 62925590,
+        "bytes_total": 64915946,
+        "manifest_sha256": "28ceb34ad740ede32bf3a0e88945a7630f43626d0b835b54154128c65757c1ff"
+      },
+      "bytes_verified": {
+        "scanned": 1990356,
+        "skipped": 62925590,
+        "matches_generator": true
+      },
+      "warmup_ms": 1051.315,
+      "findings": 12,
+      "governed": 1,
+      "score": 13,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          992.949,
+          990.14,
+          988.484,
+          1014.079,
+          1003.426,
+          988.631,
+          993.186,
+          987.029,
+          975.624,
+          998.693
+        ],
+        "min": 975.624,
+        "median": 991.544,
+        "p95": 1009.285,
+        "max": 1014.079,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          841.681,
+          841.997,
+          840.229
+        ],
+        "min": 840.229,
+        "median": 841.681,
+        "p95": 841.965,
+        "max": 841.997,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.887,
+          30.875,
+          30.91,
+          30.977,
+          30.785,
+          31.012,
+          30.93,
+          30.777,
+          30.891,
+          30.758
+        ],
+        "min": 30.758,
+        "median": 30.889,
+        "p95": 30.996,
+        "max": 31.012,
+        "count": 10
+      },
+      "files_scanned": 930,
+      "files_skipped": 70,
+      "bytes_scanned": 1990356,
+      "bytes_skipped": 62925590
+    },
+    {
+      "profile": "governed",
+      "files": 5000,
+      "seed": 5,
+      "corpus": {
+        "profile": "governed",
+        "seed": 5,
+        "requested_files": 5000,
+        "files_total": 5000,
+        "files_scanned": 4650,
+        "files_skipped": 350,
+        "bytes_scanned": 9903421,
+        "bytes_skipped": 314627950,
+        "bytes_total": 324531371,
+        "manifest_sha256": "6a85e22e5238b1daa105631022a0c7c89a160c061562b725ac8a5197d948cf04"
+      },
+      "bytes_verified": {
+        "scanned": 9903421,
+        "skipped": 314627950,
+        "matches_generator": true
+      },
+      "warmup_ms": 4296.866,
+      "findings": 12,
+      "governed": 1,
+      "score": 13,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          4296.569,
+          4270.916,
+          4270.22,
+          4339.128,
+          4367.335,
+          4318.953,
+          4366.424,
+          4294.169,
+          4268.127,
+          4299.261
+        ],
+        "min": 4268.127,
+        "median": 4297.915,
+        "p95": 4366.925,
+        "max": 4367.335,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          4096.714,
+          4078.045,
+          4094.658
+        ],
+        "min": 4078.045,
+        "median": 4094.658,
+        "p95": 4096.508,
+        "max": 4096.714,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.938,
+          31.059,
+          30.727,
+          30.836,
+          30.836,
+          30.805,
+          30.91,
+          30.789,
+          30.801,
+          30.848
+        ],
+        "min": 30.727,
+        "median": 30.836,
+        "p95": 31.004,
+        "max": 31.059,
+        "count": 10
+      },
+      "files_scanned": 4650,
+      "files_skipped": 350,
+      "bytes_scanned": 9903421,
+      "bytes_skipped": 314627950
+    },
+    {
+      "profile": "governed",
+      "files": 10000,
+      "seed": 5,
+      "corpus": {
+        "profile": "governed",
+        "seed": 5,
+        "requested_files": 10000,
+        "files_total": 10000,
+        "files_scanned": 9300,
+        "files_skipped": 700,
+        "bytes_scanned": 19832142,
+        "bytes_skipped": 629255900,
+        "bytes_total": 649088042,
+        "manifest_sha256": "c5087b76b1d1d8cdd3f7a72e22febacf0c0665dabee5aeabd5d5f75ba1960279"
+      },
+      "bytes_verified": {
+        "scanned": 19832142,
+        "skipped": 629255900,
+        "matches_generator": true
+      },
+      "warmup_ms": 8760.707,
+      "findings": 12,
+      "governed": 1,
+      "score": 13,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          8622.601,
+          8720.927,
+          8619.637,
+          8821.92,
+          8705.565,
+          8766.749,
+          8591.454,
+          8686.632,
+          8716.192,
+          8616.725
+        ],
+        "min": 8591.454,
+        "median": 8696.099,
+        "p95": 8797.093,
+        "max": 8821.92,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          8247.768,
+          8271.269,
+          8281.715
+        ],
+        "min": 8247.768,
+        "median": 8271.269,
+        "p95": 8280.671,
+        "max": 8281.715,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.828,
+          30.859,
+          30.766,
+          30.824,
+          30.848,
+          30.797,
+          30.891,
+          30.625,
+          30.938,
+          30.961
+        ],
+        "min": 30.625,
+        "median": 30.838,
+        "p95": 30.95,
+        "max": 30.961,
+        "count": 10
+      },
+      "files_scanned": 9300,
+      "files_skipped": 700,
+      "bytes_scanned": 19832142,
+      "bytes_skipped": 629255900
+    },
+    {
+      "profile": "governed",
+      "files": 50000,
+      "seed": 5,
+      "corpus": {
+        "profile": "governed",
+        "seed": 5,
+        "requested_files": 50000,
+        "files_total": 50000,
+        "files_scanned": 46500,
+        "files_skipped": 3500,
+        "bytes_scanned": 99434742,
+        "bytes_skipped": 3146279500,
+        "bytes_total": 3245714242,
+        "manifest_sha256": "36f919b04dc8e0fadd055f04e197d6f28a10938385d147cf55312ce68bfea09c"
+      },
+      "bytes_verified": {
+        "scanned": 99434742,
+        "skipped": 3146279500,
+        "matches_generator": true
+      },
+      "warmup_ms": 42477.482,
+      "findings": 12,
+      "governed": 1,
+      "score": 13,
+      "rule_ids": [
+        "AU-CI-001",
+        "AU-CI-002",
+        "AU-DEP-001",
+        "AU-DOC-001",
+        "AU-ENV-001",
+        "AU-ENV-002",
+        "AU-GIT-001",
+        "AU-N8N-001",
+        "AU-NET-001",
+        "AU-NET-002",
+        "AU-SECRET-001",
+        "AU-SH-001"
+      ],
+      "status": "measured",
+      "verified": true,
+      "end_to_end_ms": {
+        "samples": [
+          42202.068,
+          42201.72,
+          42261.951,
+          41734.549,
+          42630.36,
+          43168.5,
+          42408.189,
+          41995.021,
+          42503.819,
+          42351.705
+        ],
+        "min": 41734.549,
+        "median": 42306.828,
+        "p95": 42926.337,
+        "max": 43168.5,
+        "count": 10
+      },
+      "scan_ms": {
+        "samples": [
+          41078.266,
+          41151.228,
+          41282.887
+        ],
+        "min": 41078.266,
+        "median": 41151.228,
+        "p95": 41269.721,
+        "max": 41282.887,
+        "count": 3
+      },
+      "peak_rss_mb": {
+        "samples": [
+          30.672,
+          30.863,
+          30.98,
+          30.867,
+          30.914,
+          30.758,
+          30.914,
+          30.645,
+          30.902,
+          30.766
+        ],
+        "min": 30.645,
+        "median": 30.865,
+        "p95": 30.951,
+        "max": 30.98,
+        "count": 10
+      },
+      "files_scanned": 46500,
+      "files_skipped": 3500,
+      "bytes_scanned": 99434742,
+      "bytes_skipped": 3146279500
+    }
+  ],
+  "privacy": {
+    "redacted_fields": [
+      "environment.cpu",
+      "protocol.command"
+    ],
+    "reason": "The exact CPU model and the local interpreter path are withheld from the published artifact. All measurement fields (timings, counts, verification flags, commit, dirty state, seed, and cache state) are unchanged from the raw run."
+  }
+}
