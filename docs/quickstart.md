@@ -109,8 +109,9 @@ docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
 ```
 
 The universal `scyvera:base` image adds Python, Node, and Rust toolchains so
-the same image can run an agent in any of the three. See
-[container.md](./container.md) for the flags that belong with a governed run.
+the same image can run an agent in any of the three. If you have the `scyvera`
+CLI on the host, `scyvera up -- <command>` generates the containment flags for
+you. See [container.md](./container.md) for both forms.
 
 ## The one-line version
 

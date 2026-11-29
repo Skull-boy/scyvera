@@ -422,15 +422,20 @@ The default user-facing product is not three runtimes and not three packages.
 It is one image and one command:
 
 ```bash
-docker run --rm -v "$PWD:/work" ghcr.io/skull-boy/scyvera:base audit /work
-# governed run (proposed command):
-docker run --rm -v "$PWD:/work" ghcr.io/skull-boy/scyvera:base up
+# host control plane: generates the containment flags
+scyvera up -- python agent.py
+
+# no host Python: the same command with the flags explicit
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges --network none \
+  -v "$PWD:/work" -w /work scyvera:base up -- python agent.py
 ```
 
 The `base` image contains the control plane, the Python and Node adapters, the
 Rust OS profile, and the three toolchains. `scyvera up` detects the project
-(`pyproject.toml`, `package.json`, `Cargo.toml`), selects the adapter, and runs
-the agent inside the image. The user never chooses a runtime.
+(`pyproject.toml`, `package.json`, `Cargo.toml`) and reports it; the command is
+still explicit, because there is no safe universal entrypoint to infer. The
+user never chooses a runtime package.
 
 Rules:
 
@@ -440,10 +445,16 @@ Rules:
   runtime has a hook (Python, Node). Rust relies on the image boundary; it does
   not nest bubblewrap inside Docker.
 - **`scyvera up` generates the flags**, not the user: non-root, read-only root
-  filesystem, `--cap-drop ALL`, `--security-opt no-new-privileges`, a network
-  policy, and the contract/policy mounts.
-- **`scyvera init --docker`** writes a `Dockerfile` based on the base image for
-  teams that want to build their own app image.
+  filesystem, `--cap-drop ALL`, `--security-opt no-new-privileges`, a tmpfs
+  `/tmp`, network denied by default, and the workspace mount.
+- **No Docker socket.** `up` runs on the host and launches a sibling
+  container, or runs in place when it is already inside the image. Mounting
+  `/var/run/docker.sock` would make the agent root-equivalent on the host,
+  which defeats the boundary.
+- **v0 runs against the mounted workspace.** It does not build a derived app
+  image or install the project's dependencies yet; `scyvera init --docker` and
+  dependency installation are the next increment. The containment flags and
+  the contract check are already in force.
 - **Host packages remain** (`scyvera`, `@scyvera/scyvera-ts`, `scyvera-rs`) for
   CI and for teams that cannot run containers. They are the advanced path, not
   the default story.
