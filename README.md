@@ -65,6 +65,15 @@ npx scyvera-ts vectors --root vectors     # 33/33 at suite-version 1
 scyvera audit .
 ```
 
+Prefer a container? The same control plane runs without a Python install:
+
+```bash
+docker build -f Containerfile --target control -t scyvera:control .
+docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
+```
+
+See [docs/container.md](./docs/container.md) for the universal image.
+
 **2. Draft.** The scan writes your first contract; you never start from a blank page.
 
 ```bash

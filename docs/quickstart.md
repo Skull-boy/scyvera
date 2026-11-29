@@ -98,6 +98,20 @@ golden packs ship in [`packs/`](../packs/): `dev-agent`, `github-safe`, `finance
 `research-assistant`, `email-triage`, `devops-safe`. Loading is local-only. A pack is a starting
 boundary, not an audit result. See [`policy-packs.md`](./policy-packs.md).
 
+## Run it in a container
+
+The control plane is also available without a Python install. Build the image
+from this repository, then mount the target read-only:
+
+```bash
+docker build -f Containerfile --target control -t scyvera:control .
+docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
+```
+
+The universal `scyvera:base` image adds Python, Node, and Rust toolchains so
+the same image can run an agent in any of the three. See
+[container.md](./container.md) for the flags that belong with a governed run.
+
 ## The one-line version
 
 ```bash
