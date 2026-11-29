@@ -431,7 +431,8 @@ scyvera up -- python agent.py
 # no host Python: the same command with the flags explicit
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges --network none \
-  -v "$PWD:/work" -w /work scyvera:base up -- python agent.py
+  -v "$PWD:/work" -w /work \
+  ghcr.io/skull-boy/scyvera:base up -- python agent.py
 ```
 
 The `base` image contains the control plane, the Python and Node adapters, the
