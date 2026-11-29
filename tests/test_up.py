@@ -9,6 +9,7 @@ import pytest
 
 from scyvera.cli import build_parser, run_up_command
 from scyvera.up import (
+    DEFAULT_IMAGE,
     UpError,
     UpPlan,
     UpRefusal,
@@ -188,6 +189,12 @@ def test_cli_parser_keeps_the_subcommand_name() -> None:
     args = build_parser().parse_args(["up", "--", "python", "agent.py"])
     assert args.command == "up"
     assert args.argv == ["--", "python", "agent.py"]
+
+
+def test_cli_up_defaults_to_the_published_image() -> None:
+    args = build_parser().parse_args(["up", "--", "python", "agent.py"])
+    assert args.image == DEFAULT_IMAGE
+    assert args.image.startswith("ghcr.io/")
 
 
 def test_cli_dry_run_strips_the_separator(
