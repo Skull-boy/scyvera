@@ -397,6 +397,9 @@ registry; it is not a second implementation.
   HMAC secret; shims call it over HTTPS or a Unix socket.
 - **Exit codes** are unchanged: `0` pass, `1` finding/denial, `2` usage/IO.
 - **No network by default**: `audit` does not need it; the guard opts in.
+- **Publishing is outside the PR gate**: a host-side maintainer command builds
+  the multi-arch image with SBOM and provenance attestations and signs the
+  digest. The build gate holds no registry credential.
 
 The container does **not** inject a hook into a host process. It can run
 `scyvera run -- <command>` and apply the OS profile to a child *inside* the
