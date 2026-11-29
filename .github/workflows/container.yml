@@ -35,14 +35,13 @@ jobs:
       - name: Smoke-test control image
         run: scripts/container-smoke.sh scyvera:control
 
-      # The base image is the universal one and much larger. Build it on main
-      # and tags, after the control image is green, so pull requests stay fast.
+      # The base image is the default product. Build it on every trigger,
+      # including pull requests: an untested universal image is worse than a
+      # slower check.
       - name: Build base image
-        if: github.event_name != 'pull_request'
         run: docker build -f Containerfile --target base -t scyvera:base .
 
       - name: Smoke-test base image
-        if: github.event_name != 'pull_request'
         env:
           SMOKE_BASE: "1"
         run: scripts/container-smoke.sh scyvera:base
