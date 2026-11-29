@@ -1,30 +1,42 @@
 # Container images
 
-Scyvera defines two container images so a user can get the full control plane
-without installing a language runtime, and can run an agent in any of the three
-supported languages without choosing a "runtime package."
+Scyvera publishes two multi-arch container images, so a user can get the full
+control plane without installing a language runtime, and can run an agent in
+any of the three supported languages without choosing a "runtime package."
 
 | Image | Contains | Use |
 |---|---|---|
-| `scyvera:control` | Python control plane | `audit` (including `--generate`), `init`, `validate`, `lint`, `check`, `vectors` |
-| `scyvera:base` | `control` + Python, Node, and Rust toolchains | run an agent in any of the three inside one image |
+| `ghcr.io/skull-boy/scyvera:control` | Python control plane | `audit` (including `--generate`), `init`, `validate`, `lint`, `check`, `vectors` |
+| `ghcr.io/skull-boy/scyvera:base` | `control` + Python, Node, and Rust toolchains | run an agent in any of the three inside one image |
 
-The image tags below are the planned names; the build definition in this
-repository is the source of truth. CI builds and smoke-tests the control image
-on pull requests, and both images on `main` and tags. Publishing is a
-maintainer command (see below) that builds multi-arch images with SBOM and
-provenance attestations and signs them. Until you publish, build locally with
-the commands below.
+Both are published for `linux/amd64` and `linux/arm64` with SBOM and provenance
+attestations. CI builds and smoke-tests the control image on pull requests, and
+both images on `main` and tags. Publishing is a maintainer command (see below)
+that builds multi-arch and signs the image digest.
 
-The shared guard and the `scyvera up` launcher are specified in
-[RFC 0006](../rfcs/0006-runtime-containment.md) and are not shipped yet.
+The shared guard is specified in
+[RFC 0006](../rfcs/0006-runtime-containment.md) and is not shipped yet.
+`scyvera up` and the images are shipped.
 
-## Build
+## Pull the published images
+
+```bash
+docker pull ghcr.io/skull-boy/scyvera:control
+docker pull ghcr.io/skull-boy/scyvera:base
+```
+
+The packages are public; no registry login is needed to pull.
+
+## Build locally (maintainers)
 
 ```bash
 docker build -f Containerfile --target control -t scyvera:control .
 docker build -f Containerfile --target base    -t scyvera:base .
 ```
+
+The local tags are `scyvera:control` and `scyvera:base`. Use
+`--image scyvera:base` with `scyvera up` to select a local build instead of the
+published image.
 
 The `control` target is small on purpose. The `base` target adds Node 22,
 Rust 1.100, and the build tools an agent needs; it is the "one download"
@@ -77,7 +89,7 @@ The control plane is language-neutral. `audit` already scans `.py`, `.js`,
 polyglot repository with the same command:
 
 ```bash
-docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work
 ```
 
 The mount is read-only. `audit` never writes to the scanned tree.
@@ -89,10 +101,10 @@ the host UID. Otherwise the new file is owned by the image's user.
 
 ```bash
 docker run --rm -v "$PWD:/work:rw" --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp scyvera:control init /work/contract.yaml
+  -e HOME=/tmp ghcr.io/skull-boy/scyvera:control init /work/contract.yaml
 
-docker run --rm -v "$PWD:/work:ro" scyvera:control validate /work/contract.yaml
-docker run --rm -v "$PWD:/work:ro" scyvera:control lint /work/contract.yaml
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control validate /work/contract.yaml
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control lint /work/contract.yaml
 ```
 
 ## Run the conformance suite
@@ -101,7 +113,7 @@ The image bakes the pinned suite in at `/opt/scyvera/vectors`, so conformance
 does not need a checkout:
 
 ```bash
-docker run --rm scyvera:control vectors --root /opt/scyvera/vectors
+docker run --rm ghcr.io/skull-boy/scyvera:control vectors --root /opt/scyvera/vectors
 ```
 
 ## Run an agent: `scyvera up`
@@ -116,11 +128,12 @@ scyvera up --dry-run -- ./target/release/agent
 
 It requires `contract.yaml` in the project root and validates it before
 starting. Defaults: read-only root filesystem, tmpfs `/tmp`, all capabilities
-dropped, `no-new-privileges`, host UID/GID, a writable workspace, and network
-`none`. Opt in with `--network bridge`; freeze the tree with
-`--workspace-ro`; repeat `--env KEY=VALUE`.
+dropped, `no-new-privileges`, host UID/GID, a writable workspace, network
+`none`, and the published `ghcr.io/skull-boy/scyvera:base` image. Opt in with
+`--network bridge`; freeze the tree with `--workspace-ro`; repeat
+`--env KEY=VALUE`; use `--image scyvera:base` for a local build.
 
-On the host, `up` launches `scyvera:base`; inside the image it executes in
+On the host, `up` launches the base image; inside the image it executes in
 place. It never mounts the Docker socket.
 
 | You have | Use |
@@ -140,7 +153,7 @@ The universal image has the three toolchains:
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges --network none \
   -v "$PWD:/work" -w /work \
-  scyvera:base up -- python /work/agent.py
+  ghcr.io/skull-boy/scyvera:base up -- python /work/agent.py
 ```
 
 For a raw process instead of a `scyvera` subcommand, override the entrypoint:
@@ -149,7 +162,7 @@ For a raw process instead of a `scyvera` subcommand, override the entrypoint:
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges --network none \
   -v "$PWD:/work" -w /work \
-  --entrypoint node scyvera:base /work/agent.js
+  --entrypoint node ghcr.io/skull-boy/scyvera:base /work/agent.js
 ```
 
 The image's `ENTRYPOINT` is `scyvera`; `--entrypoint` is only for a process
@@ -168,7 +181,7 @@ docker run --rm \
   --user "$(id -u):$(id -g)" \
   -v "$PWD:/work:ro" \
   --entrypoint <command> \
-  scyvera:base <args>
+  ghcr.io/skull-boy/scyvera:base <args>
 ```
 
 Add a network policy that matches the contract. `--network none` is the

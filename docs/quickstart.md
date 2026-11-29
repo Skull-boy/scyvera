@@ -1,7 +1,7 @@
 # Quickstart: audit → draft → enforce
 
-The four commands below turn an unknown repository into a declared, enforced boundary. Every
-step is read-only until step 3, and the whole loop takes about two minutes.
+The loop below turns an unknown repository into a declared, enforced boundary. Every step is
+read-only until you generate the contract, and the whole loop takes about two minutes.
 
 ```bash
 pip install scyvera
@@ -13,11 +13,12 @@ scyvera check contract.yaml          # 3. verify the draft
 ## 1. Scan anything
 
 ```bash
-scyvera audit <path>
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work
 ```
 
-The report answers one question: *what can this environment actually do?* It is deterministic, it
-never writes to the scanned tree, and it does not need a contract to run.
+With the host CLI, use `scyvera audit <path>`. The report answers one question: *what can this
+environment actually do?* It is deterministic, it never writes to the scanned tree, and it does
+not need a contract to run.
 
 Blast Radius bands (RFC 0004 §4):
 
@@ -100,18 +101,42 @@ boundary, not an audit result. See [`policy-packs.md`](./policy-packs.md).
 
 ## Run it in a container
 
-The control plane is also available without a Python install. Build the image
-from this repository, then mount the target read-only:
+The control plane is published as a multi-arch image, so there is no build step:
 
 ```bash
-docker build -f Containerfile --target control -t scyvera:control .
-docker run --rm -v "$PWD:/work:ro" scyvera:control audit /work
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work
+docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control validate /work/contract.yaml
 ```
 
-The universal `scyvera:base` image adds Python, Node, and Rust toolchains so
-the same image can run an agent in any of the three. If you have the `scyvera`
-CLI on the host, `scyvera up -- <command>` generates the containment flags for
-you. See [container.md](./container.md) for both forms.
+Drafting writes to the tree, so mount it writable and map the host UID:
+
+```bash
+docker run --rm -v "$PWD:/work" --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  ghcr.io/skull-boy/scyvera:control audit /work --generate /work/contract.yaml
+```
+
+## Contain it
+
+The universal `ghcr.io/skull-boy/scyvera:base` image adds Python, Node, and Rust toolchains and
+runs one command inside the boundary:
+
+```bash
+scyvera up -- python agent.py
+scyvera up --path ./service -- npm start
+```
+
+`up` defaults to `ghcr.io/skull-boy/scyvera:base`, denies network by default, drops all
+capabilities, uses a read-only root filesystem, and never mounts the Docker socket. Without host
+Python, use the explicit form:
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges --network none \
+  -v "$PWD:/work" -w /work \
+  ghcr.io/skull-boy/scyvera:base up -- python /work/agent.py
+```
+
+See [container.md](./container.md) for the flags and the v0 limits.
 
 ## The one-line version
 
@@ -119,4 +144,5 @@ you. See [container.md](./container.md) for both forms.
 pip install scyvera && scyvera audit . && scyvera audit . --generate contract.yaml
 ```
 
-Then load the draft in your agent, gate the tools, and let it run.
+Then load the draft in your agent, gate the tools, and let it run. If you have no Python, start
+with the container commands above; the audit, draft, and verify steps are all available there.

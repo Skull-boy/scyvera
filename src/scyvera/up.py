@@ -32,6 +32,10 @@ PROJECT_MANIFESTS: tuple[tuple[str, str], ...] = (
     ("Cargo.toml", "rust"),
 )
 
+#: The published universal image. A local build can be selected with
+#: ``--image scyvera:base``.
+DEFAULT_IMAGE = "ghcr.io/skull-boy/scyvera:base"
+
 NETWORK_CHOICES: tuple[str, ...] = ("none", "bridge")
 
 _ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
