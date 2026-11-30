@@ -1,0 +1,175 @@
+---
+import Logo from './Logo.astro';
+
+const base = import.meta.env.BASE_URL;
+const links = [
+  { href: '#how', label: 'How it works' },
+  { href: '#demo', label: 'See it run' },
+  { href: '#integrate', label: 'Toolkit' },
+  { href: '#proof', label: 'Proof' },
+  { href: '#benchmarks', label: 'Benchmarks' },
+];
+const docs = 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md';
+const github = 'https://github.com/Skull-boy/scyvera';
+---
+
+<header class="nav tone-plum">
+  <div class="wrap nav-inner">
+    <a class="brand" href={base} aria-label="Scyvera home">
+      <Logo size="1.75rem" />
+      <span>Scyvera</span>
+    </a>
+
+    <nav class="links" aria-label="Primary">
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      <a href={docs}>Docs</a>
+    </nav>
+
+    <div class="actions">
+      <a class="plain" href={github}>GitHub</a>
+      <a class="btn btn-solid nav-cta" href={docs}>Quickstart</a>
+    </div>
+
+    <details class="menu">
+      <summary>Menu</summary>
+      <div class="menu-panel">
+        {links.map((link) => <a href={link.href}>{link.label}</a>)}
+        <a href={docs}>Docs</a>
+        <a href={github}>GitHub</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--color-plum-950) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.25rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .links {
+    display: none;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .links a,
+  .plain {
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    transition: color 150ms ease;
+  }
+
+  .links a:hover,
+  .plain:hover {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+
+  .actions {
+    display: none;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .nav-cta {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9375rem;
+  }
+
+  .menu {
+    position: relative;
+  }
+
+  .menu summary {
+    cursor: pointer;
+    list-style: none;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    color: var(--fg);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    display: flex;
+    min-width: 13rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.5rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--color-plum-800);
+    box-shadow: 6px 6px 0 var(--color-plum-950);
+  }
+
+  .menu-panel a {
+    border-radius: 4px;
+    padding: 0.6rem 0.7rem;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .menu-panel a:hover {
+    background: var(--color-plum-700);
+  }
+
+  @media (min-width: 1024px) {
+    .links,
+    .actions {
+      display: flex;
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('details.menu');
+
+  if (menu) {
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => menu.removeAttribute('open'));
+    });
+  }
+</script>

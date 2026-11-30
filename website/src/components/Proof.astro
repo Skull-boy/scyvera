@@ -1,0 +1,227 @@
+---
+import Logo from './Logo.astro';
+---
+
+<section class="proof" id="proof" aria-labelledby="proof-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="proof-title">Governed is not waived.</h2>
+      <p class="lede">
+        Two publish workflows in this repository are declared in
+        <code class="code-inline">contract.yaml</code> and approved by name. They leave the governed
+        score and still count in the raw one.
+      </p>
+    </div>
+
+    <div class="grid split">
+      <figure class="fig">
+        <div class="ticket" data-ticket>
+          <div class="ticket-top">
+            <span>Blast radius</span>
+            <Logo variant="mono" size="1.6rem" label="Scyvera" />
+          </div>
+
+          <div class="score">
+            <span class="big">92</span>
+            <span class="denom mono">/100</span>
+          </div>
+          <span class="band-chip">Shielded</span>
+
+          <div class="raw">
+            <span>Raw, all findings</span>
+            <strong class="mono">82/100</strong>
+            <span>Controlled</span>
+          </div>
+
+          <div class="governed">
+            <span class="count">2</span>
+            <div>
+              <span>Governed findings</span>
+              <code class="mono">AU-CI-002</code>
+            </div>
+          </div>
+
+          <div class="ticket-foot">
+            <code class="mono">registry:publish</code>
+            <span>Declared and approved</span>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <code class="code-inline">scyvera audit .</code> on this repository. Both scores are always
+          reported together.
+        </figcaption>
+      </figure>
+
+      <div class="copy">
+        <p class="body">
+          Governing is not hiding. A governed finding stays in the report with
+          <code class="code-inline">governed_by</code> pointing at the approval that covers it, and
+          the raw score is printed beside the governed one. An approval can never make a surface
+          disappear from the audit.
+        </p>
+        <p class="body">
+          The covenant is pinned in the test suite: 92 governed, 82 raw, exactly two governed
+          findings. A new publish path moves those numbers, and the suite fails until the change is
+          reviewed.
+        </p>
+        <a
+          class="text-link"
+          href="https://github.com/Skull-boy/scyvera/blob/main/rfcs/0004-amendment-2-governed-findings.md"
+        >
+          Read the governed-findings amendment
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    row-gap: 3rem;
+    align-items: start;
+  }
+
+  .fig {
+    margin: 0;
+    max-width: 30rem;
+  }
+
+  .ticket {
+    position: relative;
+    padding: 1.5rem 1.5rem 1.25rem 2.25rem;
+    border: 1.5px solid var(--color-plum-950);
+    border-radius: 4px;
+    background: var(--color-butter);
+    color: var(--color-plum-950);
+    box-shadow: 8px 8px 0 var(--color-plum-950);
+    --muted: color-mix(in srgb, var(--color-plum-950) 72%, transparent);
+  }
+
+  /* Perforation down the stub edge, matching the paper bands. */
+  .ticket::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.75rem;
+    border-left: 2px dotted color-mix(in srgb, var(--color-plum-950) 45%, transparent);
+  }
+
+  .ticket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .score {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    margin-top: 1rem;
+  }
+
+  .big {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 10vw, 7.5rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.82;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .denom {
+    color: var(--muted);
+    font-size: var(--fs-code);
+  }
+
+  .band-chip {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid var(--color-plum-950);
+    border-radius: 999px;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+  }
+
+  .raw {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.6rem;
+    margin-top: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--color-plum-950) 40%, transparent);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .raw strong {
+    color: var(--color-plum-950);
+    font-size: var(--fs-code);
+  }
+
+  .governed {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+  }
+
+  .count {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .governed div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.875rem;
+  }
+
+  .governed code {
+    font-size: var(--fs-meta);
+    font-weight: 600;
+  }
+
+  .ticket-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-top: 1.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-plum-950) 22%, transparent);
+    color: var(--muted);
+    font-size: var(--fs-meta);
+  }
+
+  .ticket-foot code {
+    color: var(--color-plum-950);
+    font-size: var(--fs-meta);
+  }
+
+  .text-link {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .fig {
+      grid-column: 1 / 6;
+      max-width: none;
+    }
+
+    .copy {
+      grid-column: 7 / 12;
+    }
+  }
+</style>

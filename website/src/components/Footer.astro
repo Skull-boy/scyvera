@@ -1,0 +1,201 @@
+---
+const base = import.meta.env.BASE_URL;
+
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'How it works', href: '#how' },
+      { label: 'Toolkit', href: '#integrate' },
+      { label: 'Proof', href: '#proof' },
+      { label: 'Benchmarks', href: '#benchmarks' },
+      { label: 'Install', href: '#install' },
+    ],
+  },
+  {
+    title: 'Docs',
+    links: [
+      {
+        label: 'Quickstart',
+        href: 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md',
+      },
+      {
+        label: 'Container',
+        href: 'https://github.com/Skull-boy/scyvera/blob/main/docs/container.md',
+      },
+      {
+        label: 'Contract reference',
+        href: 'https://github.com/Skull-boy/scyvera/blob/main/docs/contract-reference.md',
+      },
+      {
+        label: 'Threat models',
+        href: 'https://github.com/Skull-boy/scyvera/tree/main/docs',
+      },
+    ],
+  },
+  {
+    title: 'Packages',
+    links: [
+      { label: 'PyPI', href: 'https://pypi.org/project/scyvera/' },
+      { label: 'npm', href: 'https://www.npmjs.com/package/@scyvera/scyvera-ts' },
+      { label: 'crates.io', href: 'https://crates.io/crates/scyvera-rs' },
+      {
+        label: 'GHCR images',
+        href: 'https://github.com/Skull-boy/scyvera/pkgs/container/scyvera',
+      },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'GitHub', href: 'https://github.com/Skull-boy/scyvera' },
+      { label: 'Issues', href: 'https://github.com/Skull-boy/scyvera/issues' },
+      { label: 'License', href: 'https://github.com/Skull-boy/scyvera/blob/main/LICENSE' },
+      {
+        label: 'Security',
+        href: 'https://github.com/Skull-boy/scyvera/blob/main/SECURITY.md',
+      },
+    ],
+  },
+];
+---
+
+<footer class="footer tone-plum grain">
+  <div class="wrap">
+    <div class="grid footer-top">
+      <div class="footer-brand">
+        <img
+          class="footer-mark"
+          src={`${base}brand/scyvera-mark-metal.webp`}
+          width="527"
+          height="471"
+          alt=""
+          decoding="async"
+        />
+        <span class="footer-word">Scyvera</span>
+        <p>Operational contracts for AI agents.</p>
+      </div>
+
+      <nav class="footer-cols" aria-label="Footer">
+        {
+          columns.map((column) => (
+            <div class="footer-col">
+              <h2 class="meta">{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="footer-bottom meta">
+      <span>MIT licensed. Built in the open.</span>
+      <span>Audit is read-only. The contract is the artifact.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-bottom: 2rem;
+  }
+
+  .footer > .wrap {
+    padding-top: var(--section-pad);
+    border-top: 1px solid var(--rule);
+  }
+
+  .footer-top {
+    row-gap: 3.5rem;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-mark {
+    width: 6.5rem;
+    height: auto;
+    margin-left: -0.6rem;
+  }
+
+  .footer-word {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+  }
+
+  .footer-brand p {
+    margin: 1rem 0 0;
+    color: var(--fg-caption);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem var(--gutter);
+  }
+
+  .footer-col h2 {
+    margin: 0 0 1rem;
+  }
+
+  .footer-col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-col a {
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    text-underline-offset: 0.3em;
+  }
+
+  .footer-col a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 768px) {
+    .footer-cols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-brand {
+      grid-column: 1 / 6;
+    }
+
+    .footer-cols {
+      grid-column: 6 / 13;
+    }
+  }
+</style>

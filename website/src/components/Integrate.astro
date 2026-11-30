@@ -1,0 +1,80 @@
+---
+import Feature from './Feature.astro';
+
+const gh = 'https://github.com/Skull-boy/scyvera/blob/main';
+---
+
+<section class="integrate" id="integrate" aria-labelledby="integrate-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="integrate-title">Plug it into the host.</h2>
+      <p class="lede">
+        The same engines wherever your agent already lives: inside the enforcer, behind an MCP
+        server, as a skill your harness reads, or in the pull request.
+      </p>
+    </div>
+
+    <div class="grid items">
+      <Feature
+        img="guardrails.webp"
+        width={1232}
+        height={598}
+        title="Guardrails bound behaviour"
+        docs={`${gh}/docs/python-api.md`}
+        docsLabel="Guardrails in the Python API"
+        alt="Terminal: scyvera up -- python agent.py. Comments on issues 41, 42 and 43 are ALLOW; comments on 44 and 45 are DENY with guardrails.budgets. 3 of 5 side effects ran; the budget resets after 1h."
+      >
+        A v1.2 contract can cap side effects per window and calls per minute, and fail closed. This
+        agent asks for five comments against a budget of three. Counters are per process, not a
+        shared quota.
+      </Feature>
+
+      <Feature
+        img="mcp.webp"
+        width={1232}
+        height={598}
+        title="Five tools over MCP"
+        docs={`${gh}/docs/mcp.md`}
+        docsLabel="Connect the MCP server"
+        alt="Terminal: scyvera serve-mcp reads JSON-RPC frames and lists its tools: scyvera_audit, scyvera_validate, scyvera_check, scyvera_self_check, scyvera_packages."
+      >
+        <code class="code-inline">scyvera serve-mcp</code> speaks JSON-RPC over stdio, so any MCP
+        host can audit a workspace, validate a contract, run a conformance tier, or verify the install
+        without shelling out.
+      </Feature>
+
+      <Feature
+        img="skill.webp"
+        width={1232}
+        height={614}
+        title="A skill that grants no authority"
+        docs={`${gh}/docs/harness-skill.md`}
+        docsLabel="Install the harness skill"
+        alt="Terminal: the front matter of skills/scyvera-governance/SKILL.md, then python -m tools.lock_skill --verify reports 6 files match skills-registry.json (scyvera 1.4.0)."
+      >
+        <code class="code-inline">scyvera-governance</code> teaches Claude Code, Codex, OpenCode, and
+        Antigravity to run the CLI and report its verdicts unchanged. Every file is hash-locked; the
+        engines still decide.
+      </Feature>
+
+      <Feature
+        img="kit.webp"
+        width={1232}
+        height={614}
+        title="Gate the pull request"
+        docs={`${gh}/.github/actions/scyvera-gate/README.md`}
+        docsLabel="Use the scyvera-gate action"
+        alt="Terminal: sh kits/n8n/verify.sh prints scyvera 1.4.0, PASS for the n8n competitor-feature-parity-watcher contract at tier 1 with 0 tier-1 findings, and n8n kit verified (exit 0)."
+      >
+        The <code class="code-inline">scyvera-gate</code> action runs audit or check in CI and fails on
+        findings. Kits for n8n and LangGraph bring a reference contract and a verify script.
+      </Feature>
+    </div>
+  </div>
+</section>
+
+<style>
+  .items {
+    row-gap: 4rem;
+  }
+</style>

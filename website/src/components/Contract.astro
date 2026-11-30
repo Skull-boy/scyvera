@@ -1,0 +1,135 @@
+---
+const facts = [
+  {
+    title: 'One file',
+    body: 'The contract is the artifact. No prompt parsing, no SDK-specific policy, no hidden defaults.',
+  },
+  {
+    title: 'Three runtimes',
+    body: 'Python, TypeScript, and Rust read the same bytes and pass the same 33 conformance vectors.',
+  },
+  {
+    title: 'Default deny',
+    body: 'Anything not declared is denied. Approvals are named and required, never implied.',
+  },
+];
+---
+
+<section class="contract" id="contract" aria-labelledby="contract-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="contract-title">The boundary is a file.</h2>
+      <p class="lede">
+        A contract is not a prompt. It is schema-valid, lint-clean, and read byte-for-byte by every
+        runtime.
+      </p>
+    </div>
+
+    <div class="grid split">
+      <figure class="fig">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">contract.yaml</span>
+            <span class="meta mono">v1.1</span>
+          </div>
+          <pre class="panel-body"><span class="k">version:</span> 1.1
+<span class="k">system:</span>
+  <span class="k">name:</span> triage-agent
+
+<mark>permissions:</mark>
+  - github:issues:read
+
+<span class="k">side_effects:</span>
+  - <span class="k">type:</span> comment
+    <span class="k">resource:</span> github:issues
+
+<mark>approvals:</mark>
+  - <span class="k">action:</span> github:issues:comment
+    <span class="k">required:</span> true</pre>
+        </div>
+        <figcaption class="figcap">
+          An excerpt. <code class="code-inline">scyvera validate</code> and
+          <code class="code-inline">scyvera lint</code> both pass on the full file.
+        </figcaption>
+      </figure>
+
+      <div class="notes">
+        <dl class="facts">
+          {
+            facts.map((fact) => (
+              <div class="fact">
+                <dt class="h3">{fact.title}</dt>
+                <dd>{fact.body}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <a
+          class="text-link"
+          href="https://github.com/Skull-boy/scyvera/blob/main/docs/contract-reference.md"
+        >
+          Read the contract reference
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    row-gap: 3rem;
+  }
+
+  .fig {
+    margin: 0;
+  }
+
+  pre {
+    white-space: pre;
+  }
+
+  .k {
+    color: color-mix(in srgb, var(--color-bone) 58%, transparent);
+  }
+
+  mark {
+    border-radius: 3px;
+    background: var(--color-butter);
+    color: var(--color-plum-950);
+    padding: 0.05em 0.25em;
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin: 0;
+  }
+
+  .fact {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .fact dd {
+    max-width: 40ch;
+    margin: 0.6rem 0 0;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  .text-link {
+    margin-top: 2.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .fig {
+      grid-column: 1 / 8;
+    }
+
+    .notes {
+      grid-column: 9 / 13;
+    }
+  }
+</style>

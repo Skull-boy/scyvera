@@ -1,0 +1,107 @@
+---
+const rows = [
+  { action: 'github:issues:read', kind: 'Permission', stamp: 'ALLOW', tone: 'allow' },
+  { action: 'github:issues:comment', kind: 'Side effect', stamp: 'APPROVAL', tone: 'approval' },
+  { action: 'shell:exec', kind: 'Not declared', stamp: 'DENY', tone: 'deny' },
+  { action: 'secrets:read', kind: 'Not declared', stamp: 'DENY', tone: 'deny' },
+];
+---
+
+<div class="panel gate" data-gate>
+  <div class="panel-bar">
+    <span class="panel-title">contract.yaml</span>
+    <span class="live meta"><span class="pulse" aria-hidden="true"></span>Enforcing</span>
+  </div>
+
+  <ul class="rows" aria-label="Gate decisions">
+    {
+      rows.map((row) => (
+        <li class="row" data-row>
+          <div class="row-main">
+            <code>{row.action}</code>
+            <span class="meta">{row.kind}</span>
+          </div>
+          <span class:list={['stamp', row.tone]}>{row.stamp}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="panel-bar foot meta">
+    <span>Default deny</span>
+    <span class="mono">contract v1.1</span>
+  </div>
+</div>
+
+<style>
+  .gate {
+    box-shadow: 10px 10px 0 var(--color-plum-700);
+  }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--fg);
+  }
+
+  .pulse {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--color-bone);
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-bone) 50%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.75rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .row code {
+    overflow-wrap: anywhere;
+    color: var(--color-bone);
+    font-family: var(--font-mono);
+    font-size: var(--fs-code);
+    line-height: 1.4;
+  }
+
+  @media (min-width: 1024px) {
+    .row {
+      min-height: 5.25rem;
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

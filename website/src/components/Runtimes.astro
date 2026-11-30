@@ -1,0 +1,177 @@
+---
+const native = [
+  { name: 'Python', cmd: 'pip install scyvera', version: '1.4.0' },
+  { name: 'TypeScript', cmd: 'npx scyvera-ts', version: '0.1.1' },
+  { name: 'Rust', cmd: 'cargo install scyvera-rs', version: '0.1.1' },
+];
+---
+
+<section class="runtimes" id="runtimes" aria-labelledby="runtimes-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="runtimes-title">One image. Three runtimes.</h2>
+      <p class="lede">
+        The default install is the container. The native packages remain for teams that need
+        in-process enforcement.
+      </p>
+    </div>
+
+    <div class="grid split">
+      <figure class="fig">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">ghcr.io/skull-boy/scyvera:base</span>
+            <span class="meta">Public</span>
+          </div>
+
+          <ul class="layers">
+            <li><span class="layer-name">Python</span><span class="meta mono">3.12</span></li>
+            <li><span class="layer-name">Node</span><span class="meta mono">22</span></li>
+            <li><span class="layer-name">Rust</span><span class="meta mono">1.100</span></li>
+          </ul>
+
+          <div class="image-cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>scyvera up -- python agent.py</code>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          linux/amd64 and linux/arm64, with SBOM and provenance. Read-only root filesystem, no
+          capabilities, network off by default.
+        </figcaption>
+      </figure>
+
+      <div class="notes">
+        <ul class="native">
+          {
+            native.map((item) => (
+              <li>
+                <div class="native-main">
+                  <span class="h3">{item.name}</span>
+                  <code class="mono">{item.cmd}</code>
+                </div>
+                <span class="meta mono">{item.version}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="note">
+          All three pass the same 33 conformance vectors. Only need the control plane?
+          <code class="code-inline">:control</code> is the smaller image.
+        </p>
+
+        <a
+          class="text-link"
+          href="https://github.com/Skull-boy/scyvera/blob/main/docs/container.md"
+        >
+          How the images are built
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    row-gap: 3rem;
+  }
+
+  .fig {
+    margin: 0;
+  }
+
+  .layers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .layers li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .layer-name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .image-cmd {
+    display: flex;
+    gap: 0.65rem;
+    padding: 1rem;
+    background: var(--color-plum-950);
+    font-family: var(--font-mono);
+    font-size: var(--fs-code);
+  }
+
+  .image-cmd .prompt {
+    color: var(--color-butter);
+  }
+
+  .image-cmd code {
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--color-bone) 88%, transparent);
+  }
+
+  .native {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .native li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .native-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .native-main code {
+    color: var(--fg-muted);
+    font-size: var(--fs-code);
+  }
+
+  .note {
+    max-width: 40ch;
+    margin: 1.75rem 0 0;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  .text-link {
+    margin-top: 1.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    .fig {
+      grid-column: 1 / 8;
+    }
+
+    .notes {
+      grid-column: 9 / 13;
+    }
+
+    .layers li,
+    .image-cmd {
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

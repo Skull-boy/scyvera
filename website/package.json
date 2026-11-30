@@ -1,0 +1,26 @@
+{
+  "name": "scyvera-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run sync:bench && astro dev",
+    "build": "npm run sync:bench && astro build && node scripts/finalize-build.mjs",
+    "preview": "astro preview",
+    "sync:bench": "node scripts/sync-benchmarks.mjs",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/public-sans": "^5.3.0",
+    "astro": "^7.4.13",
+    "motion": "^14.14.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}

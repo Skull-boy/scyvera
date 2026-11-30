@@ -1,0 +1,119 @@
+---
+import Gate from './Gate.astro';
+
+const cmd =
+  'docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work';
+const docs = 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid hero-grid">
+    <div class="hero-copy">
+      <h1 class="display" id="hero-title">A contract, <span class="second">not a prompt.</span></h1>
+
+      <p class="lede">
+        Scyvera turns what your agent may do into a file that runs. Scan the repository, draft the
+        contract, enforce it at runtime, and prove what happened.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-solid" href={docs}>Read the quickstart</a>
+        <a class="btn btn-ghost" href="#demo">Watch it run</a>
+      </div>
+
+      <div class="cmd hero-cmd">
+        <span class="prompt" aria-hidden="true">$</span>
+        <code>{cmd}</code>
+        <button type="button" data-copy={cmd} aria-label="Copy the audit command">Copy</button>
+      </div>
+      <p class="figcap">
+        No Python install. The same contract bytes run in Python, TypeScript, Rust, or the
+        container.
+      </p>
+    </div>
+
+    <figure class="hero-art">
+      <Gate />
+      <figcaption class="figcap">
+        The gate reads the contract, not the prompt. Anything the file does not declare is denied.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero-grid {
+    row-gap: 4rem;
+    align-items: start;
+  }
+
+  h1 {
+    max-width: 11ch;
+  }
+
+  .second {
+    display: block;
+    color: color-mix(in srgb, var(--fg) 52%, transparent);
+  }
+
+  .lede {
+    margin-top: 1.75rem;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .hero-cmd {
+    max-width: 40rem;
+    margin-top: 2.5rem;
+  }
+
+  .hero-art {
+    margin: 0;
+    width: 100%;
+    max-width: 38rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-copy {
+      grid-column: 1 / 8;
+    }
+
+    .hero-art {
+      grid-column: 8 / 13;
+      max-width: none;
+      margin-top: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  import { animate, stagger } from 'motion';
+
+  const gate = document.querySelector<HTMLElement>('[data-gate]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (gate && !reduce) {
+    const rows = Array.from(gate.querySelectorAll<HTMLElement>('[data-row]'));
+    const stamps = Array.from(gate.querySelectorAll<HTMLElement>('.stamp'));
+
+    rows.forEach((row) => (row.style.opacity = '0'));
+    stamps.forEach((stamp) => (stamp.style.opacity = '0'));
+
+    animate(
+      rows,
+      { opacity: [0, 1], y: [12, 0] },
+      { delay: stagger(0.13, { startDelay: 0.15 }), duration: 0.45, ease: [0.22, 0.8, 0.2, 1] },
+    );
+
+    animate(
+      stamps,
+      { opacity: [0, 1], scale: [0.7, 1], rotate: [-12, -3] },
+      { delay: stagger(0.13, { startDelay: 0.38 }), duration: 0.36, ease: [0.22, 0.8, 0.2, 1] },
+    );
+  }
+</script>

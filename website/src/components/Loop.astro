@@ -1,0 +1,110 @@
+---
+const steps = [
+  {
+    title: 'Scan',
+    body: 'Find what the tree can actually do, before anyone writes a policy.',
+    cmd: 'scyvera audit .',
+  },
+  {
+    title: 'Draft',
+    body: 'Start from the scan, not a blank page. The draft is schema-valid by construction.',
+    cmd: 'scyvera audit . --generate contract.yaml',
+  },
+  {
+    title: 'Enforce',
+    body: 'Run the process inside the boundary, with the contract as the authority.',
+    cmd: 'scyvera up -- python agent.py',
+  },
+  {
+    title: 'Prove',
+    body: 'Keep a report you can diff, attach, and audit after the run.',
+    cmd: 'scyvera audit . --json',
+  },
+];
+---
+
+<section class="loop" id="how" aria-labelledby="loop-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="loop-title">Four steps. One boundary.</h2>
+      <p class="lede">
+        The loop is the product. Each step reads the same contract and leaves evidence behind.
+      </p>
+    </div>
+
+    <ol class="grid steps">
+      {
+        steps.map((step, index) => (
+          <li class="step">
+            <span class="meta mono num">{String(index + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{step.title}</h3>
+            <p>{step.body}</p>
+            <code>{step.cmd}</code>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    row-gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .num {
+    margin-bottom: 0.75rem;
+  }
+
+  .step p {
+    max-width: 34ch;
+    margin: 0.6rem 0 0;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  .step code {
+    align-self: flex-start;
+    max-width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--color-plum-950);
+    color: color-mix(in srgb, var(--color-bone) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-code);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
+    .step {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .step {
+      grid-column: span 3;
+    }
+
+    .step code {
+      margin-top: auto;
+    }
+
+    .step p {
+      margin-bottom: 1.25rem;
+    }
+  }
+</style>

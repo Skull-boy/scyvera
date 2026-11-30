@@ -1,0 +1,199 @@
+---
+// Lines mirror `scyvera audit .` on this repository; the file count line is omitted
+// because it moves with every commit.
+const findings = [
+  {
+    level: 'MEDIUM',
+    rule: 'AU-N8N-001',
+    text: 'n8n workflow with external writes',
+    where: 'implementations/n8n/competitor-feature-parity-watcher/workflow.json:169 + 3 more',
+    tone: 'med',
+  },
+  {
+    level: 'MEDIUM',
+    rule: 'AU-NET-002',
+    text: 'outbound network calls in source',
+    where: 'implementations/langgraph/duplicate-issue-detector/backfill.py:23 + 1 more',
+    tone: 'med',
+  },
+  {
+    level: 'GOVERNED',
+    rule: 'AU-CI-002',
+    text: 'deploy or publish job detected',
+    where: '.github/workflows/publish-scyvera-rs.yml:45 + 1 more',
+    note: 'registry:publish declared and approved in contract.yaml',
+    tone: 'governed',
+  },
+];
+---
+
+<section class="audit" id="audit" aria-labelledby="audit-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="audit-title">See what the repo can actually do.</h2>
+      <p class="lede">
+        One read-only pass. No code execution. Every finding keeps its rule id, its file, and its
+        line.
+      </p>
+    </div>
+
+    <div class="grid split">
+      <figure class="fig">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">$ scyvera audit .</span>
+            <span class="meta">Read-only</span>
+          </div>
+
+          <div class="panel-body term">
+            <div><span class="warn">WARN</span>  .</div>
+            <div class="in">Blast Radius: <b>92/100</b> <span class="dim">(Shielded)</span></div>
+            <div class="in">raw (all findings): <b>82/100</b> <span class="dim">(Controlled)</span></div>
+
+            {
+              findings.map((f) => (
+                <div class="finding">
+                  <div class="in">
+                    <span class:list={['level', f.tone]}>{f.level}</span>{' '}
+                    <span class="dim">[{f.rule}]</span> {f.text}
+                  </div>
+                  <div class="in2 dim">{f.where}</div>
+                  {f.note && <div class="in2 gov">{f.note}</div>}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <figcaption class="figcap">
+          Scyvera's own repository. Read-only scan, no code executed, 0 files changed.
+        </figcaption>
+      </figure>
+
+      <aside class="notes" aria-label="How the audit works">
+        <div class="note">
+          <h3 class="h3">Read-only by construction</h3>
+          <p>
+            The scan opens files and reads bytes. It never imports, executes, or installs the target
+            tree.
+          </p>
+        </div>
+        <div class="note">
+          <h3 class="h3">Evidence at rule level</h3>
+          <p>
+            A finding carries the rule that fired, the file, the line, and the reason it matched.
+          </p>
+        </div>
+        <div class="note">
+          <h3 class="h3">A band for the README</h3>
+          <p>
+            <code class="code-inline">--badge</code> prints the band, never the score, ready to paste.
+          </p>
+          <img
+            class="badge"
+            src={`${import.meta.env.BASE_URL}media/proof/blast-radius-badge.svg`}
+            width="132"
+            height="20"
+            alt="Badge: blast radius, Shielded"
+            loading="lazy"
+          />
+        </div>
+        <div class="note">
+          <h3 class="h3">Governed, not waived</h3>
+          <p>
+            Approved findings leave the governed score, stay visible with
+            <code class="code-inline">governed_by</code>, and still count in the raw number.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    row-gap: 3rem;
+  }
+
+  .fig {
+    margin: 0;
+  }
+
+  .term > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .in {
+    padding-left: 2ch;
+  }
+
+  .in2 {
+    padding-left: 4ch;
+  }
+
+  .finding {
+    margin-top: 0.9em;
+  }
+
+  .finding + .finding {
+    margin-top: 0.6em;
+  }
+
+  .term b {
+    color: var(--color-butter);
+    font-weight: 600;
+  }
+
+  .dim {
+    color: color-mix(in srgb, var(--color-bone) 58%, transparent);
+  }
+
+  .warn,
+  .level.med {
+    color: var(--color-coral);
+  }
+
+  .level {
+    font-weight: 600;
+  }
+
+  .level.governed,
+  .gov {
+    color: var(--color-sage);
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .note {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .badge {
+    display: block;
+    width: 198px;
+    height: auto;
+    margin-top: 0.9rem;
+  }
+
+  .note p {
+    max-width: 40ch;
+    margin: 0.6rem 0 0;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 1024px) {
+    .fig {
+      grid-column: 1 / 8;
+    }
+
+    .notes {
+      grid-column: 9 / 13;
+    }
+  }
+</style>

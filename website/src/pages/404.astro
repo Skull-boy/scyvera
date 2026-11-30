@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base
+  title="Page not found | Scyvera"
+  description="This route is not in the contract. Go back to the Scyvera boundary."
+>
+  <main class="notfound tone-plum grain" id="main">
+    <div class="wrap grid">
+      <div class="copy">
+        <a class="brand" href={base}>
+          <Logo size="1.75rem" />
+          <span>Scyvera</span>
+        </a>
+
+        <p class="code" aria-hidden="true">404</p>
+        <h1 class="h2">This page is not in the contract.</h1>
+        <p class="lede">The route you asked for is not declared. Go back to the boundary.</p>
+        <a class="btn btn-solid" href={base}>Back to Scyvera</a>
+      </div>
+
+      <img
+        class="mark"
+        src={`${base}brand/scyvera-mark-metal.webp`}
+        width="527"
+        height="471"
+        alt=""
+        decoding="async"
+      />
+    </div>
+  </main>
+</Base>
+
+<style>
+  .notfound {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    align-items: center;
+    padding-block: 4rem;
+  }
+
+  .grid {
+    align-items: center;
+    row-gap: 3rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .code {
+    margin: 3rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 16vw, 11rem);
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    line-height: 0.8;
+    color: color-mix(in srgb, var(--fg) 52%, transparent);
+  }
+
+  h1 {
+    margin-top: 1.5rem;
+    max-width: 14ch;
+  }
+
+  .lede {
+    margin-top: 1.25rem;
+  }
+
+  .btn {
+    margin-top: 2.25rem;
+  }
+
+  .mark {
+    width: min(100%, 22rem);
+    height: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .copy {
+      grid-column: 1 / 8;
+    }
+
+    .mark {
+      grid-column: 9 / 13;
+      width: 100%;
+    }
+  }
+</style>
