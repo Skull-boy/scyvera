@@ -1,0 +1,147 @@
+{
+  "source": "2026-11-28-linux-e52fc76.json",
+  "measured_at": "2026-11-28T15:59:57+00:00",
+  "commit": "e52fc76",
+  "scyvera_version": "1.4.0",
+  "platform": "Linux",
+  "protocol": {
+    "headline": "median",
+    "repeats": 10,
+    "scan_repeats": 3,
+    "cache_state": "warm filesystem cache; cold cache not measured"
+  },
+  "cells": [
+    {
+      "profile": "clean",
+      "files": 1000,
+      "score": 100,
+      "findings": 0,
+      "governed": 0,
+      "e2e_median_ms": 1015.613,
+      "e2e_p95_ms": 1026.665,
+      "scan_median_ms": 866.524,
+      "rss_median_mb": 30.812
+    },
+    {
+      "profile": "clean",
+      "files": 5000,
+      "score": 100,
+      "findings": 0,
+      "governed": 0,
+      "e2e_median_ms": 4560.581,
+      "e2e_p95_ms": 4749.608,
+      "scan_median_ms": 4433.094,
+      "rss_median_mb": 30.832
+    },
+    {
+      "profile": "clean",
+      "files": 10000,
+      "score": 100,
+      "findings": 0,
+      "governed": 0,
+      "e2e_median_ms": 8878.545,
+      "e2e_p95_ms": 9026.95,
+      "scan_median_ms": 8547.151,
+      "rss_median_mb": 30.898
+    },
+    {
+      "profile": "clean",
+      "files": 50000,
+      "score": 100,
+      "findings": 0,
+      "governed": 0,
+      "e2e_median_ms": 42893.241,
+      "e2e_p95_ms": 43446.575,
+      "scan_median_ms": 41860.167,
+      "rss_median_mb": 30.807
+    },
+    {
+      "profile": "noisy",
+      "files": 1000,
+      "score": 5,
+      "findings": 12,
+      "governed": 0,
+      "e2e_median_ms": 1047.441,
+      "e2e_p95_ms": 1140.134,
+      "scan_median_ms": 885.308,
+      "rss_median_mb": 30.865
+    },
+    {
+      "profile": "noisy",
+      "files": 5000,
+      "score": 5,
+      "findings": 12,
+      "governed": 0,
+      "e2e_median_ms": 4482.156,
+      "e2e_p95_ms": 4629.709,
+      "scan_median_ms": 4229.626,
+      "rss_median_mb": 30.893
+    },
+    {
+      "profile": "noisy",
+      "files": 10000,
+      "score": 5,
+      "findings": 12,
+      "governed": 0,
+      "e2e_median_ms": 8838.986,
+      "e2e_p95_ms": 8930.348,
+      "scan_median_ms": 8519.751,
+      "rss_median_mb": 30.871
+    },
+    {
+      "profile": "noisy",
+      "files": 50000,
+      "score": 5,
+      "findings": 12,
+      "governed": 0,
+      "e2e_median_ms": 43009.187,
+      "e2e_p95_ms": 43789.218,
+      "scan_median_ms": 41472.747,
+      "rss_median_mb": 30.811
+    },
+    {
+      "profile": "governed",
+      "files": 1000,
+      "score": 13,
+      "findings": 12,
+      "governed": 1,
+      "e2e_median_ms": 991.544,
+      "e2e_p95_ms": 1009.285,
+      "scan_median_ms": 841.681,
+      "rss_median_mb": 30.889
+    },
+    {
+      "profile": "governed",
+      "files": 5000,
+      "score": 13,
+      "findings": 12,
+      "governed": 1,
+      "e2e_median_ms": 4297.915,
+      "e2e_p95_ms": 4366.925,
+      "scan_median_ms": 4094.658,
+      "rss_median_mb": 30.836
+    },
+    {
+      "profile": "governed",
+      "files": 10000,
+      "score": 13,
+      "findings": 12,
+      "governed": 1,
+      "e2e_median_ms": 8696.099,
+      "e2e_p95_ms": 8797.093,
+      "scan_median_ms": 8271.269,
+      "rss_median_mb": 30.838
+    },
+    {
+      "profile": "governed",
+      "files": 50000,
+      "score": 13,
+      "findings": 12,
+      "governed": 1,
+      "e2e_median_ms": 42306.828,
+      "e2e_p95_ms": 42926.337,
+      "scan_median_ms": 41151.228,
+      "rss_median_mb": 30.865
+    }
+  ]
+}
