@@ -1,4 +1,6 @@
 ---
+// Lines mirror `scyvera audit .` on this repository; the file count line is omitted
+// because it moves with every commit.
 const findings = [
   {
     level: 'MEDIUM',
@@ -25,53 +27,47 @@ const findings = [
 ];
 ---
 
-<section class="audit on-bone" id="audit">
+<section class="audit" id="audit" aria-labelledby="audit-title">
   <div class="wrap">
-    <div class="audit-head">
-      <h2 class="h2">See what the repo<br />can actually do.</h2>
+    <div class="grid head">
+      <h2 class="h2" id="audit-title">See what the repo can actually do.</h2>
       <p class="lede">
         One read-only pass. No code execution. Every finding keeps its rule id, its file, and its
         line.
       </p>
     </div>
 
-    <div class="audit-grid">
-      <div class="terminal">
-        <div class="term-top">
-          <span class="term-cmd">audit /work</span>
-          <span class="term-tag">read-only</span>
-        </div>
-
-        <div class="term-body">
-          <div><span class="warn">WARN</span> <span class="muted">/work</span></div>
-          <div class="indent">
-            Blast Radius: <strong>92/100</strong> <span class="muted">(Shielded)</span>
-          </div>
-          <div class="indent">
-            raw (all findings): <strong>82/100</strong> <span class="muted">(Controlled)</span>
+    <div class="grid split">
+      <figure class="fig">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title">$ scyvera audit .</span>
+            <span class="meta">Read-only</span>
           </div>
 
-          <div class="gap"></div>
+          <div class="panel-body term">
+            <div><span class="warn">WARN</span>  .</div>
+            <div class="in">Blast Radius: <b>92/100</b> <span class="dim">(Shielded)</span></div>
+            <div class="in">raw (all findings): <b>82/100</b> <span class="dim">(Controlled)</span></div>
 
-          {
-            findings.map((finding) => (
-              <div class="finding">
-                <div>
-                  <span class:list={['level', finding.tone]}>{finding.level}</span>
-                  <span class="rule">[{finding.rule}]</span> {finding.text}
+            {
+              findings.map((f) => (
+                <div class="finding">
+                  <div class="in">
+                    <span class:list={['level', f.tone]}>{f.level}</span>{' '}
+                    <span class="dim">[{f.rule}]</span> {f.text}
+                  </div>
+                  <div class="in2 dim">{f.where}</div>
+                  {f.note && <div class="in2 gov">{f.note}</div>}
                 </div>
-                <div class="indent muted">{finding.where}</div>
-                {finding.note && <div class="indent governed-note">{finding.note}</div>}
-              </div>
-            ))
-          }
+              ))
+            }
+          </div>
         </div>
-
-        <div class="term-foot">
-          <span>scan complete</span>
-          <span>0 files changed</span>
-        </div>
-      </div>
+        <figcaption class="figcap">
+          Scyvera's own repository. Read-only scan, no code executed, 0 files changed.
+        </figcaption>
+      </figure>
 
       <aside class="notes" aria-label="How the audit works">
         <div class="note">
@@ -84,102 +80,72 @@ const findings = [
         <div class="note">
           <h3 class="h3">Evidence at rule level</h3>
           <p>
-            A finding is not a vibe. It carries the rule that fired, the file, the line, and the
-            reason it matched.
+            A finding carries the rule that fired, the file, the line, and the reason it matched.
           </p>
+        </div>
+        <div class="note">
+          <h3 class="h3">A band for the README</h3>
+          <p>
+            <code class="code-inline">--badge</code> prints the band, never the score, ready to paste.
+          </p>
+          <img
+            class="badge"
+            src={`${import.meta.env.BASE_URL}media/proof/blast-radius-badge.svg`}
+            width="132"
+            height="20"
+            alt="Badge: blast radius, Shielded"
+            loading="lazy"
+          />
         </div>
         <div class="note">
           <h3 class="h3">Governed, not waived</h3>
           <p>
-            Declared and approved findings leave the governed score, stay visible with
-            <code>governed_by</code>, and still count in the raw number.
+            Approved findings leave the governed score, stay visible with
+            <code class="code-inline">governed_by</code>, and still count in the raw number.
           </p>
         </div>
       </aside>
     </div>
-
-    <p class="audit-caption">This is the audit of Scyvera's own repository at commit e52fc76.</p>
   </div>
 </section>
 
 <style>
-  .audit {
-    border-top: 1px solid var(--rule-dark);
-    background: var(--color-bone);
+  .split {
+    row-gap: 3rem;
   }
 
-  .audit-head {
-    display: grid;
-    gap: 1.4rem;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  .fig {
+    margin: 0;
   }
 
-  .audit-grid {
-    display: grid;
-    gap: 2rem;
+  .term > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
-  .terminal {
-    overflow: hidden;
-    border: 1px solid var(--color-plum-950);
-    border-radius: 4px;
-    background: var(--color-plum-950);
-    box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-plum-950) 14%, transparent);
+  .in {
+    padding-left: 2ch;
   }
 
-  .term-top,
-  .term-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.7rem 0.95rem;
-    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+  .in2 {
+    padding-left: 4ch;
   }
 
-  .term-top {
-    border-bottom: 1px solid color-mix(in srgb, var(--color-bone) 12%, transparent);
-  }
-
-  .term-foot {
-    border-top: 1px solid color-mix(in srgb, var(--color-bone) 12%, transparent);
-  }
-
-  .term-cmd {
-    color: var(--color-bone);
-  }
-
-  .term-tag {
-    border: 1px solid color-mix(in srgb, var(--color-bone) 22%, transparent);
-    border-radius: 999px;
-    padding: 0.1rem 0.45rem;
-    color: color-mix(in srgb, var(--color-bone) 55%, transparent);
-    font-size: 0.6rem;
-  }
-
-  .term-body {
-    overflow-x: auto;
-    padding: 1rem 0.95rem 1.1rem;
-    color: color-mix(in srgb, var(--color-bone) 88%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    line-height: 1.8;
-    scrollbar-width: thin;
-    white-space: pre;
-  }
-
-  .indent {
-    padding-left: 1.35rem;
-  }
-
-  .gap {
-    height: 0.65rem;
+  .finding {
+    margin-top: 0.9em;
   }
 
   .finding + .finding {
-    margin-top: 0.65rem;
+    margin-top: 0.6em;
+  }
+
+  .term b {
+    color: var(--color-butter);
+    font-weight: 600;
+  }
+
+  .dim {
+    color: color-mix(in srgb, var(--color-bone) 58%, transparent);
   }
 
   .warn,
@@ -187,79 +153,47 @@ const findings = [
     color: var(--color-coral);
   }
 
-  .level.governed {
-    color: var(--color-sage);
-  }
-
   .level {
     font-weight: 600;
   }
 
-  .rule {
-    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
-  }
-
-  .muted {
-    color: color-mix(in srgb, var(--color-bone) 52%, transparent);
-  }
-
-  .term-body strong {
-    color: var(--color-butter);
-    font-weight: 600;
-  }
-
-  .governed-note {
+  .level.governed,
+  .gov {
     color: var(--color-sage);
   }
 
   .notes {
     display: flex;
     flex-direction: column;
-    gap: 1.35rem;
+    gap: 2rem;
   }
 
   .note {
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--rule-dark);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .badge {
+    display: block;
+    width: 198px;
+    height: auto;
+    margin-top: 0.9rem;
   }
 
   .note p {
-    max-width: 42ch;
-    margin: 0.55rem 0 0;
-    color: color-mix(in srgb, var(--color-plum-950) 72%, transparent);
-    font-size: 0.95rem;
+    max-width: 40ch;
+    margin: 0.6rem 0 0;
+    color: var(--fg-muted);
     line-height: 1.6;
   }
 
-  .note code {
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--color-plum-950) 8%, transparent);
-    padding: 0.05rem 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.78em;
-  }
-
-  .audit-caption {
-    margin: 1.5rem 0 0;
-    color: color-mix(in srgb, var(--color-plum-950) 52%, transparent);
-    font-size: 0.78rem;
-  }
-
-  @media (min-width: 900px) {
-    .audit-head {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-      align-items: end;
-      gap: 3rem;
+  @media (min-width: 1024px) {
+    .fig {
+      grid-column: 1 / 8;
     }
 
-    .audit-head .lede {
-      justify-self: end;
-      padding-bottom: 0.4rem;
-    }
-
-    .audit-grid {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-      gap: 2.5rem;
+    .notes {
+      grid-column: 9 / 13;
     }
   }
 </style>

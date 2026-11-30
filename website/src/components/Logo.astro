@@ -1,0 +1,39 @@
+---
+/**
+ * The Scyvera mark: gold corner bracket, silver chevron, blue corner bracket.
+ * Geometry is measured from assets/scyvera.png; see DESIGN.md section 5.
+ *
+ * variant="color" uses the mark's own colours and is for plum backgrounds.
+ * variant="mono" draws all three shapes in currentColor, for paper and butter.
+ */
+interface Props {
+  variant?: 'color' | 'mono';
+  size?: string;
+  class?: string;
+  label?: string;
+}
+
+const { variant = 'color', size = '1.75rem', class: className = '', label } = Astro.props;
+const mono = variant === 'mono';
+---
+
+<svg
+  class:list={['logo', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 380 368"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  <path
+    fill={mono ? 'currentColor' : '#e3a14b'}
+    d="M16 4H232L162 47H56Q48 47 48 55V155L4 205V16Q4 4 16 4Z"
+  />
+  <path fill={mono ? 'currentColor' : '#e4e1e8'} d="M192 75L314 257V302H288L189 145L64 300L2 320Z" />
+  <path
+    fill={mono ? 'currentColor' : '#4a68e0'}
+    d="M365 364H147L212 326H331Q339 326 339 318V214L377 180V352Q377 364 365 364Z"
+  />
+</svg>

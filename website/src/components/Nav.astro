@@ -1,9 +1,11 @@
 ---
-import Mark from './Mark.astro';
+import Logo from './Logo.astro';
 
 const base = import.meta.env.BASE_URL;
 const links = [
   { href: '#how', label: 'How it works' },
+  { href: '#demo', label: 'See it run' },
+  { href: '#integrate', label: 'Toolkit' },
   { href: '#proof', label: 'Proof' },
   { href: '#benchmarks', label: 'Benchmarks' },
 ];
@@ -11,10 +13,10 @@ const docs = 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md'
 const github = 'https://github.com/Skull-boy/scyvera';
 ---
 
-<header class="nav">
+<header class="nav tone-plum">
   <div class="wrap nav-inner">
     <a class="brand" href={base} aria-label="Scyvera home">
-      <Mark class="brand-mark" size="1.55rem" />
+      <Logo size="1.75rem" />
       <span>Scyvera</span>
     </a>
 
@@ -24,7 +26,7 @@ const github = 'https://github.com/Skull-boy/scyvera';
     </nav>
 
     <div class="actions">
-      <a class="ghost-link" href={github}>GitHub</a>
+      <a class="plain" href={github}>GitHub</a>
       <a class="btn btn-solid nav-cta" href={docs}>Quickstart</a>
     </div>
 
@@ -45,8 +47,8 @@ const github = 'https://github.com/Skull-boy/scyvera';
     top: 0;
     z-index: 50;
     border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--color-plum-950) 86%, transparent);
-    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--color-plum-950) 92%, transparent);
+    backdrop-filter: blur(10px);
   }
 
   .nav-inner {
@@ -60,54 +62,48 @@ const github = 'https://github.com/Skull-boy/scyvera';
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: var(--color-bone);
+    gap: 0.65rem;
+    color: var(--fg);
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: -0.03em;
     text-decoration: none;
   }
 
-  .brand-mark {
-    width: 1.55rem;
-    height: 1.55rem;
-    color: var(--color-butter);
-  }
-
   .links {
     display: none;
     align-items: center;
-    gap: 1.6rem;
+    gap: 1.75rem;
   }
 
   .links a,
-  .ghost-link {
-    color: color-mix(in srgb, var(--color-bone) 72%, transparent);
-    font-size: 0.92rem;
+  .plain {
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
     font-weight: 500;
     text-decoration: none;
-    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
     transition: color 150ms ease;
   }
 
   .links a:hover,
-  .ghost-link:hover {
-    color: var(--color-butter);
+  .plain:hover {
+    color: var(--fg);
     text-decoration: underline;
   }
 
   .actions {
     display: none;
     align-items: center;
-    gap: 1.1rem;
+    gap: 1.25rem;
   }
 
   .nav-cta {
-    min-height: 2.35rem;
-    padding: 0.35rem 0.8rem;
-    font-size: 0.85rem;
-    box-shadow: 3px 3px 0 var(--color-plum-950);
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9375rem;
   }
 
   .menu {
@@ -119,9 +115,9 @@ const github = 'https://github.com/Skull-boy/scyvera';
     list-style: none;
     border: 1px solid var(--rule-strong);
     border-radius: 6px;
-    padding: 0.4rem 0.7rem;
-    color: var(--color-bone);
-    font-size: 0.82rem;
+    padding: 0.45rem 0.8rem;
+    color: var(--fg);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
@@ -134,7 +130,7 @@ const github = 'https://github.com/Skull-boy/scyvera';
     right: 0;
     top: calc(100% + 0.6rem);
     display: flex;
-    min-width: 12rem;
+    min-width: 13rem;
     flex-direction: column;
     gap: 0.15rem;
     padding: 0.5rem;
@@ -146,9 +142,9 @@ const github = 'https://github.com/Skull-boy/scyvera';
 
   .menu-panel a {
     border-radius: 4px;
-    padding: 0.5rem 0.6rem;
-    color: var(--color-bone);
-    font-size: 0.9rem;
+    padding: 0.6rem 0.7rem;
+    color: var(--fg);
+    font-size: 0.9375rem;
     text-decoration: none;
   }
 
@@ -156,7 +152,7 @@ const github = 'https://github.com/Skull-boy/scyvera';
     background: var(--color-plum-700);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     .links,
     .actions {
       display: flex;

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
+import Logo from '../components/Logo.astro';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -9,85 +9,94 @@ const base = import.meta.env.BASE_URL;
   title="Page not found | Scyvera"
   description="This route is not in the contract. Go back to the Scyvera boundary."
 >
-  <main class="notfound">
-    <div class="wrap">
-      <a class="brand" href={base}>
-        <Mark size="1.5rem" />
-        <span>Scyvera</span>
-      </a>
+  <main class="notfound tone-plum grain" id="main">
+    <div class="wrap grid">
+      <div class="copy">
+        <a class="brand" href={base}>
+          <Logo size="1.75rem" />
+          <span>Scyvera</span>
+        </a>
 
-      <div class="code" aria-hidden="true">404</div>
-      <h1 class="display">This page is not<br />in the contract.</h1>
-      <p>The route you asked for is not declared. Go back to the boundary.</p>
-      <a class="btn btn-solid" href={base}>Back to Scyvera</a>
+        <p class="code" aria-hidden="true">404</p>
+        <h1 class="h2">This page is not in the contract.</h1>
+        <p class="lede">The route you asked for is not declared. Go back to the boundary.</p>
+        <a class="btn btn-solid" href={base}>Back to Scyvera</a>
+      </div>
+
+      <img
+        class="mark"
+        src={`${base}brand/scyvera-mark-metal.webp`}
+        width="527"
+        height="471"
+        alt=""
+        decoding="async"
+      />
     </div>
   </main>
 </Base>
 
 <style>
   .notfound {
+    position: relative;
     display: grid;
     min-height: 100svh;
-    place-items: center;
-    overflow: hidden;
-    background: var(--color-plum-950);
+    align-items: center;
     padding-block: 4rem;
   }
 
-  .notfound::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--color-bone) 12%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse at 50% 50%, black 10%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 10%, transparent 70%);
-  }
-
-  .wrap {
-    position: relative;
-    z-index: 1;
+  .grid {
+    align-items: center;
+    row-gap: 3rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: var(--color-butter);
+    gap: 0.65rem;
+    color: var(--fg);
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: -0.03em;
     text-decoration: none;
   }
 
   .code {
-    margin-top: 3rem;
-    color: var(--color-butter);
+    margin: 3rem 0 0;
     font-family: var(--font-display);
-    font-size: clamp(6rem, 18vw, 12rem);
+    font-size: clamp(6rem, 16vw, 11rem);
     font-weight: 600;
     letter-spacing: -0.07em;
-    line-height: 0.78;
+    line-height: 0.8;
+    color: color-mix(in srgb, var(--fg) 52%, transparent);
   }
 
   h1 {
-    margin: 1.5rem 0 0;
-    font-size: clamp(2.4rem, 5vw, 4rem);
+    margin-top: 1.5rem;
+    max-width: 14ch;
   }
 
-  p {
-    max-width: 38ch;
-    margin: 1.2rem 0 0;
-    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
-    font-size: 1rem;
+  .lede {
+    margin-top: 1.25rem;
   }
 
   .btn {
-    margin-top: 2rem;
+    margin-top: 2.25rem;
+  }
+
+  .mark {
+    width: min(100%, 22rem);
+    height: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .copy {
+      grid-column: 1 / 8;
+    }
+
+    .mark {
+      grid-column: 9 / 13;
+      width: 100%;
+    }
   }
 </style>
