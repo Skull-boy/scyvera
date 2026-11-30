@@ -56,8 +56,8 @@ a contract decision, not a side effect of shipping an image.
 
 ```bash
 docker login ghcr.io
-python -m tools.publish_container --version 1.4.0            # dry run
-python -m tools.publish_container --version 1.4.0 --push     # publish
+python -m tools.publish_container --version 1.5.0            # dry run
+python -m tools.publish_container --version 1.5.0 --push     # publish
 ```
 
 The command builds both targets for `linux/amd64` and `linux/arm64`, attaches
@@ -66,10 +66,10 @@ tags, and signs the resulting digest with `cosign` (keyless):
 
 ```text
 ghcr.io/skull-boy/scyvera:control
-ghcr.io/skull-boy/scyvera:control-1.4.0
+ghcr.io/skull-boy/scyvera:control-1.5.0
 ghcr.io/skull-boy/scyvera:control-sha-<short>
 ghcr.io/skull-boy/scyvera:base
-ghcr.io/skull-boy/scyvera:base-1.4.0
+ghcr.io/skull-boy/scyvera:base-1.5.0
 ghcr.io/skull-boy/scyvera:base-sha-<short>
 ```
 
