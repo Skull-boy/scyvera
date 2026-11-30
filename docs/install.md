@@ -39,7 +39,7 @@ scyvera self-check
 ```
 
 ```text
-PASS  self-check  scyvera 1.4.0
+PASS  self-check  scyvera 1.5.0
       manifest: 1
       verified: 37 files
 ```

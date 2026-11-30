@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-30
+
+The first release since 1.4.0 to ship the container lane and governed findings to PyPI.
+`pip install scyvera` now includes `scyvera up`, `scyvera vectors`, and `scyvera promote`, which
+were previously only available from source or inside the published images.
+
+### Added — `scyvera up`: run one command inside the governed container
+- **`scyvera up -- <command>`** runs a command in `ghcr.io/skull-boy/scyvera:base` with a
+  read-only root filesystem, a tmpfs `/tmp`, `--cap-drop ALL`, `no-new-privileges`, the host
+  UID/GID, and network `none` by default. It never mounts the Docker socket. Inside the image it
+  executes in place; on the host it launches the image.
+- Options: `--path` (project root holding `contract.yaml`), `--image`, `--network`, repeatable
+  `--env KEY=VALUE`, `--workspace-ro`, and `--dry-run` to print the exact `docker run` command.
+- Exit codes: `0` success, `1` refusal (no `contract.yaml`), `2` usage or environment error,
+  otherwise the command's own exit code.
+- **v0 limits:** `up` validates the contract and runs the command against the mounted workspace.
+  It does not build a derived image, install project dependencies, or interpret permissions,
+  approvals, or budgets; in-process decisions still come from `ContractEnforcer` (or the
+  TypeScript and Rust runtimes). See [`docs/container.md`](docs/container.md) and
+  [RFC 0006](rfcs/0006-runtime-containment.md).
+
+### Added — published container images
+- **`ghcr.io/skull-boy/scyvera:control`** packages the reference control plane;
+  **`:base`** adds the Python, Node, and Rust toolchains. Both are multi-arch (`amd64`, `arm64`)
+  with BuildKit SBOM and provenance attestations. Base images and the Rust stage are pinned by
+  digest, and no build step pipes a download into a shell.
+- **`python -m tools.publish_container --version X.Y.Z [--push]`** is the maintainer publish path:
+  it builds both targets, pushes stable, version, and commit tags, and signs the digest with
+  keyless `cosign`. It never accepts or stores a registry token. CI builds and smoke-tests both
+  images on pull requests, including the host-to-container `scyvera up` flow.
+
+### Added — project website
+- A static site in `website/` (Astro), published from the `gh-pages` branch to
+  <https://skull-boy.github.io/scyvera/>. Benchmark rows are rendered from the stored result JSON
+  with the `environment` block removed, and the build fails if a hardware detail or local path
+  reaches a text asset. No GitHub Actions workflow was added, so the dogfood covenant is unchanged.
+
+### Covenant for this release
+- `scyvera audit .` → **92/100 Shielded**, raw **82/100 Controlled**, exactly **2** governed
+  `AU-CI-002` findings (the crates.io and npm publish workflows).
+- `scyvera vectors` → 33/33 at suite-version 1.
+
+
 ### Added — PD-5 performance results: 50,000 files, clean: median 42,893 ms
 - **The performance page now has measured numbers.** On 2026-11-28, at commit `e52fc76`, on a
   Linux (CachyOS) developer machine with 16 logical cores on x86_64 (exact CPU model withheld),

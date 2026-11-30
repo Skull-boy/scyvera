@@ -12,8 +12,8 @@ with ``docker login ghcr.io`` first.
 
 Usage::
 
-    python -m tools.publish_container --version 1.4.0            # dry run
-    python -m tools.publish_container --version 1.4.0 --push     # publish
+    python -m tools.publish_container --version 1.5.0            # dry run
+    python -m tools.publish_container --version 1.5.0 --push     # publish
 """
 from __future__ import annotations
 
