@@ -3,6 +3,8 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
+/* Design tokens. DESIGN.md is the source of truth for every value here. */
+
 @theme {
   --color-plum-950: #120814;
   --color-plum-900: #1b0f1d;
@@ -11,10 +13,13 @@
   --color-plum-600: #4a2e4e;
   --color-bone: #f4eee3;
   --color-bone-2: #e6dac8;
+  --color-paper: #ebe3d3;
   --color-butter: #f2d46b;
   --color-butter-2: #dcb44a;
   --color-coral: #ef7b64;
+  --color-coral-ink: #b33e28;
   --color-sage: #a9c3b0;
+  --color-sage-ink: #3f6a4b;
 
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
@@ -22,10 +27,94 @@
 }
 
 :root {
-  --rule: color-mix(in srgb, var(--color-bone) 16%, transparent);
-  --rule-strong: color-mix(in srgb, var(--color-bone) 30%, transparent);
-  --rule-dark: color-mix(in srgb, var(--color-plum-950) 18%, transparent);
+  /* Grid */
+  --cols: 4;
+  --gutter: 24px;
+  --margin: 20px;
+  --max: 82.5rem;
+
+  /* Vertical rhythm, 8px base */
+  --band-pad: 96px;
+  --section-pad: 80px;
+  --head-gap: 20px;
+  --content-gap: 48px;
+  --caption-gap: 14px;
+
+  /* Type scale */
+  --fs-hero: clamp(3.5rem, 7.6vw, 7rem);
+  --fs-h2: clamp(2.5rem, 5vw, 4.25rem);
+  --fs-h3: clamp(1.375rem, 1.9vw, 1.625rem);
+  --fs-lede: clamp(1.125rem, 1.45vw, 1.3125rem);
+  --fs-body: 1.0625rem;
+  --fs-caption: 0.8125rem;
+  --fs-meta: 0.75rem;
+  --fs-code: 0.8125rem;
+
+  /* Measures */
+  --measure: 64ch;
+  --measure-lede: 48ch;
+  --measure-caption: 52ch;
+
   color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cols: 8;
+    --gutter: 32px;
+    --margin: 32px;
+    --fs-code: 0.84375rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --cols: 12;
+    --gutter: 48px;
+    --margin: 48px;
+    --band-pad: 128px;
+    --section-pad: 96px;
+    --fs-body: 1.125rem;
+    --fs-code: 0.875rem;
+  }
+}
+
+/* Tones. Each band sets its foreground and the muted steps derived from it. */
+
+.tone-plum,
+.tone-plum-2 {
+  --bg: var(--color-plum-950);
+  --fg: var(--color-bone);
+  --fg-muted: color-mix(in srgb, var(--fg) 74%, transparent);
+  --fg-caption: color-mix(in srgb, var(--fg) 60%, transparent);
+  --fg-meta: color-mix(in srgb, var(--fg) 54%, transparent);
+  --rule: color-mix(in srgb, var(--fg) 14%, transparent);
+  --rule-strong: color-mix(in srgb, var(--fg) 28%, transparent);
+  --surface: var(--color-plum-800);
+  --deny: var(--color-coral);
+  --governed: var(--color-sage);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.tone-plum-2 {
+  --bg: var(--color-plum-900);
+}
+
+.tone-paper {
+  --bg: var(--color-paper);
+  --fg: var(--color-plum-950);
+  --fg-muted: color-mix(in srgb, var(--fg) 76%, transparent);
+  --fg-caption: color-mix(in srgb, var(--fg) 64%, transparent);
+  --fg-meta: color-mix(in srgb, var(--fg) 60%, transparent);
+  --rule: color-mix(in srgb, var(--fg) 16%, transparent);
+  --rule-strong: color-mix(in srgb, var(--fg) 34%, transparent);
+  --surface: var(--color-bone);
+  --deny: var(--color-coral-ink);
+  --governed: var(--color-sage-ink);
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: light;
 }
 
 * {
@@ -42,10 +131,30 @@ body {
   background: var(--color-plum-950);
   color: var(--color-bone);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+code,
+pre,
+kbd,
+.mono {
+  font-variant-ligatures: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 ::selection {
@@ -66,6 +175,10 @@ button {
   outline-offset: 3px;
 }
 
+.tone-paper :focus-visible {
+  outline-color: var(--color-plum-950);
+}
+
 .skip {
   position: absolute;
   left: 1rem;
@@ -83,82 +196,242 @@ button {
   top: 1rem;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Grid */
+
 .wrap {
-  width: min(100% - 2.5rem, 78rem);
+  width: min(100% - 2 * var(--margin), var(--max));
   margin-inline: auto;
 }
 
-@media (min-width: 768px) {
-  .wrap {
-    width: min(100% - 5rem, 78rem);
-  }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
 }
 
-.section {
-  padding-block: clamp(4.5rem, 9vw, 8rem);
+.grid > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Bands and sections */
+
+.band {
+  position: relative;
+  padding-block: var(--band-pad);
+}
+
+.band > section:not(:first-of-type) {
+  margin-top: var(--section-pad);
+}
+
+.band > section:not(:first-of-type) > .wrap {
+  padding-top: var(--section-pad);
+  border-top: 1px solid var(--rule);
 }
 
 section[id] {
   scroll-margin-top: 5.5rem;
 }
 
-.section-sm {
-  padding-block: clamp(3rem, 6vw, 5rem);
+/* Paper bands open and close with a perforated document edge. */
+.tone-paper::before,
+.tone-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 8px 0, var(--edge-from, var(--color-plum-950)) 4.5px, transparent 5px);
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
 }
 
+.tone-paper::before {
+  top: 0;
+}
+
+.tone-paper::after {
+  bottom: 0;
+  transform: scaleY(-1);
+  --edge-from: var(--edge-to, var(--color-plum-950));
+}
+
+.edge-from-900 {
+  --edge-from: var(--color-plum-900);
+}
+
+.edge-to-900 {
+  --edge-to: var(--color-plum-900);
+}
+
+/* Plum bands share one grain texture. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+}
+
+.grain > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Section head: heading in columns 1-6, lede in 7-11, top-aligned. */
+
+.head {
+  row-gap: var(--head-gap);
+  margin-bottom: var(--content-gap);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .head > .h2 {
+    grid-column: 1 / 8;
+  }
+
+  .head > .lede {
+    grid-column: 1 / 7;
+  }
+}
+
+@media (min-width: 1024px) {
+  .head > .h2 {
+    grid-column: 1 / 7;
+  }
+
+  .head > .lede {
+    grid-column: 7 / 12;
+    padding-top: 0.45em;
+  }
+}
+
+/* Type */
+
 .display {
+  margin: 0;
   font-family: var(--font-display);
+  font-size: var(--fs-hero);
   font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 0.9;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
 }
 
 .h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5.5vw, 4.75rem);
+  font-size: var(--fs-h2);
   font-weight: 600;
   letter-spacing: -0.04em;
-  line-height: 0.94;
+  line-height: 0.95;
 }
 
 .h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-size: var(--fs-h3);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .lede {
-  max-width: 48ch;
+  max-width: var(--measure-lede);
   margin: 0;
-  color: color-mix(in srgb, var(--color-bone) 72%, transparent);
-  font-size: clamp(1.02rem, 1.5vw, 1.18rem);
-  line-height: 1.62;
+  color: var(--fg-muted);
+  font-size: var(--fs-lede);
+  line-height: 1.55;
 }
 
-.on-bone {
-  color: var(--color-plum-950);
+.body {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body);
+  line-height: 1.6;
 }
 
-.on-bone .lede {
-  color: color-mix(in srgb, var(--color-plum-950) 72%, transparent);
+.body + .body {
+  margin-top: 1em;
+}
+
+/* Captions: two roles, nothing else. */
+
+.figcap {
+  max-width: var(--measure-caption);
+  margin: var(--caption-gap) 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--fg-caption);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+
+.meta {
+  color: var(--fg-meta);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.code-inline {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  padding: 0.05em 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+/* Links and buttons */
+
+.text-link {
+  display: inline-block;
+  color: var(--fg);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 150ms ease;
+}
+
+.text-link:hover {
+  text-decoration-color: var(--fg);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.9rem;
-  padding: 0.62rem 1.05rem;
+  min-height: 3rem;
+  padding: 0.65rem 1.15rem;
   border: 1.5px solid transparent;
   border-radius: 6px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .btn-solid {
@@ -168,64 +441,169 @@ section[id] {
   box-shadow: 4px 4px 0 var(--color-plum-950);
 }
 
+.tone-plum .btn-solid,
+.tone-plum-2 .btn-solid {
+  box-shadow: 4px 4px 0 var(--color-plum-600);
+}
+
 .btn-solid:hover {
   background: var(--color-butter-2);
-  box-shadow: 2px 2px 0 var(--color-plum-950);
+  box-shadow: 2px 2px 0 var(--color-plum-600);
   transform: translate(2px, 2px);
 }
 
 .btn-ghost {
   border-color: var(--rule-strong);
-  color: var(--color-bone);
+  color: var(--fg);
 }
 
 .btn-ghost:hover {
-  border-color: var(--color-butter);
-  color: var(--color-butter);
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
 }
 
-.on-bone .btn-ghost {
-  border-color: var(--rule-dark);
-  color: var(--color-plum-950);
-}
-
-.on-bone .btn-ghost:hover {
-  border-color: var(--color-plum-950);
-  background: color-mix(in srgb, var(--color-plum-950) 6%, transparent);
-}
+/* Panels: every terminal, file, and image figure uses the same chrome. */
 
 .panel {
-  border: 1px solid var(--rule);
-  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--color-plum-950);
+  border-radius: 6px;
+  background: var(--color-plum-950);
+  color: var(--color-bone);
+  --fg: var(--color-bone);
+  --rule: color-mix(in srgb, var(--color-bone) 13%, transparent);
+  --fg-meta: color-mix(in srgb, var(--color-bone) 56%, transparent);
+}
+
+.tone-plum .panel,
+.tone-plum-2 .panel {
+  border-color: color-mix(in srgb, var(--color-bone) 18%, transparent);
   background: var(--color-plum-800);
 }
 
-.panel-bone {
-  border: 1px solid var(--rule-dark);
-  border-radius: 4px;
-  background: var(--color-bone);
+.tone-paper .panel {
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-plum-950) 12%, transparent);
 }
 
-.code {
+.panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+
+.panel-bar.foot {
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
+}
+
+.panel-title {
+  color: var(--color-bone);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.75;
+  font-size: var(--fs-meta);
 }
 
-.grain {
-  position: relative;
+.panel-body {
+  margin: 0;
+  padding: 1.1rem 1rem 1.25rem;
+  overflow-x: auto;
+  color: color-mix(in srgb, var(--color-bone) 90%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: 1.7;
+  scrollbar-width: thin;
 }
 
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.18;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: soft-light;
+@media (min-width: 1024px) {
+  .panel-bar {
+    padding-inline: 1.25rem;
+  }
+
+  .panel-body {
+    padding: 1.35rem 1.25rem 1.5rem;
+  }
+}
+
+/* Copyable command line */
+
+.cmd {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-plum-950) 70%, var(--color-plum-900));
+}
+
+.cmd .prompt {
+  flex: none;
+  color: var(--color-butter);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+}
+
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--color-bone) 88%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.cmd button {
+  flex: none;
+  cursor: pointer;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+  background: transparent;
+  color: color-mix(in srgb, var(--color-bone) 80%, transparent);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  line-height: 1.6;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.cmd button:hover {
+  border-color: var(--color-bone);
+  color: var(--color-bone);
+}
+
+/* Stamps: the gate's three decisions. */
+
+.stamp {
+  flex: none;
+  padding: 0.2rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  line-height: 1.4;
+  transform: rotate(-3deg);
+}
+
+.stamp.allow {
+  color: var(--color-butter);
+}
+
+.stamp.approval {
+  border-style: dashed;
+  color: var(--color-bone);
+}
+
+.stamp.deny {
+  color: var(--color-coral);
 }
 
 @media (prefers-reduced-motion: reduce) {
