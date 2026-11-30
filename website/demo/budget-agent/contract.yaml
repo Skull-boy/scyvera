@@ -1,0 +1,17 @@
+version: 1.2
+system:
+  name: budget-agent
+  purpose: Posts triage comments, at most three an hour.
+  version: 1.0.0
+permissions:
+  - github:issues:read
+side_effects:
+  - type: comment
+    resource: github:issues
+guardrails:
+  fail_closed: true
+  budgets:
+    side_effects_per_window: 3
+    window: "1h"
+  rate_limit:
+    max_calls_per_minute: 30

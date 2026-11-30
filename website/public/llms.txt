@@ -9,6 +9,15 @@
 - [Contract reference](https://github.com/Skull-boy/scyvera/blob/main/docs/contract-reference.md)
 - [Threat models](https://github.com/Skull-boy/scyvera/tree/main/docs)
 
+## Toolkit
+
+- [MCP server](https://github.com/Skull-boy/scyvera/blob/main/docs/mcp.md): `scyvera serve-mcp`, five tools over stdio
+- [Harness skill](https://github.com/Skull-boy/scyvera/blob/main/docs/harness-skill.md): `scyvera-governance` for Claude Code, Codex, OpenCode, Antigravity
+- [Evals](https://github.com/Skull-boy/scyvera/blob/main/docs/evals.md): `scyvera eval`, trace-scored constraints, approval, recovery, replay
+- [Conformance](https://github.com/Skull-boy/scyvera/blob/main/docs/conformance.md): `scyvera check` tiers 0 and 1, `scyvera vectors`
+- [Guardrails](https://github.com/Skull-boy/scyvera/blob/main/docs/python-api.md): v1.2 side-effect budgets and rate limits
+- [CI gate](https://github.com/Skull-boy/scyvera/blob/main/.github/actions/scyvera-gate/README.md): `scyvera-gate` composite action
+
 ## Packages
 
 - Python: https://pypi.org/project/scyvera/

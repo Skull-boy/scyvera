@@ -1,0 +1,78 @@
+---
+import Feature from './Feature.astro';
+
+const gh = 'https://github.com/Skull-boy/scyvera/blob/main';
+---
+
+<section class="receipts" id="receipts" aria-labelledby="receipts-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="receipts-title">More receipts.</h2>
+      <p class="lede">
+        Every claim on this page has a command behind it. These are the rest, run on this
+        repository with Scyvera 1.4.0.
+      </p>
+    </div>
+
+    <div class="grid items">
+      <Feature
+        img="eval.webp"
+        width={1232}
+        height={516}
+        title="Score what the agent did"
+        docs={`${gh}/docs/evals.md`}
+        docsLabel="Write an eval case"
+        alt="Terminal: scyvera eval on refund-agent.eval.yaml prints WARN, total 75.0/100, constraints 0.0, approval 1.0, recovery 1.0, replay 1.0, trace 4 entries."
+      >
+        <code class="code-inline">scyvera eval</code> runs a reference agent against a scenario with
+        the real enforcer, records the trace, and scores constraints, approval, recovery, and replay.
+        This case scores 75, and the report says so.
+      </Feature>
+
+      <Feature
+        img="check.webp"
+        width={1232}
+        height={516}
+        title="Check code against its contract"
+        docs={`${gh}/docs/conformance.md`}
+        docsLabel="Read the conformance tiers"
+        alt="Terminal: scyvera check contract.yaml --tier 0 passes with 0 schema errors and 0 semantic warnings; scyvera check on the n8n competitor-feature-parity-watcher at tier 1 passes with 0 tier-1 findings."
+      >
+        Tier 0 is structural: schema plus semantic lint. Tier 1 reads an implementation, an n8n
+        workflow or LangGraph source, and reports where it reaches past its contract.
+      </Feature>
+
+      <Feature
+        img="vectors.webp"
+        width={1232}
+        height={350}
+        title="One corpus, three runtimes"
+        docs={`${gh}/docs/conformance.md`}
+        docsLabel="See the shared vectors"
+        alt="Terminal: scyvera vectors prints PASS, 33 vectors (suite-version 1): 33 passed, 0 failed; contract-model 11, gate-decision 13, trace-roundtrip 9, all passed."
+      >
+        33 vectors pin contract parsing, gate decisions, and trace round-trips. This is the Python
+        run; TypeScript and Rust run the same suite in their own CI.
+      </Feature>
+
+      <Feature
+        img="selfcheck.webp"
+        width={1232}
+        height={350}
+        title="Prove the install"
+        docs={`${gh}/docs/threat-model-distribution.md`}
+        docsLabel="Read the distribution threat model"
+        alt="Terminal: docker run ghcr.io/skull-boy/scyvera:control self-check prints PASS, scyvera 1.4.0, manifest 1, verified 39 files."
+      >
+        <code class="code-inline">self-check</code> verifies every shipped file against the signed
+        manifest. It checks the package, not your interpreter or what sits beside it.
+      </Feature>
+    </div>
+  </div>
+</section>
+
+<style>
+  .items {
+    row-gap: 4rem;
+  }
+</style>
