@@ -17,7 +17,7 @@ const forbidden = [
   /452\.2/,
 ];
 
-const textExtensions = new Set(['.html', '.css', '.js', '.json', '.txt', '.xml', '.svg', '.map']);
+const textExtensions = new Set(['.html', '.css', '.js', '.json', '.txt', '.xml', '.svg', '.map', '.md', '.vtt']);
 
 async function* walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

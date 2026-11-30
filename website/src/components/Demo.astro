@@ -1,0 +1,108 @@
+---
+const base = import.meta.env.BASE_URL;
+const media = `${base}media/`;
+---
+
+<section class="demo" id="demo" aria-labelledby="demo-title">
+  <div class="wrap">
+    <div class="grid head">
+      <h2 class="h2" id="demo-title">See it run.</h2>
+      <p class="lede">
+        One real run, start to finish: the audit of this repository, a drafted contract, three gate
+        decisions inside the container, and the report you keep.
+      </p>
+    </div>
+
+    <figure class="fig">
+      <div class="frame">
+        <video
+          data-demo
+          muted
+          loop
+          playsinline
+          controls
+          preload="metadata"
+          width="1920"
+          height="1080"
+          poster={`${media}scyvera-demo-poster.webp`}
+          aria-label="Scyvera demo: scan the repository, draft the contract, enforce the boundary, prove what happened"
+        >
+          <source src={`${media}scyvera-demo.webm`} type="video/webm" />
+          <source src={`${media}scyvera-demo.mp4`} type="video/mp4" />
+          <track
+            kind="captions"
+            src={`${media}scyvera-demo.vtt`}
+            srclang="en"
+            label="English"
+          />
+          <a href={`${media}scyvera-demo.mp4`}>Download the demo video (MP4)</a>
+        </video>
+      </div>
+      <figcaption class="figcap">
+        26 seconds, no sound needed. Every command and every line of output is from a real run; the
+        terminal is replayed at reading speed. <a href={`${media}scyvera-demo.mp4`}>Download the MP4</a>.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .fig {
+    margin: 0;
+  }
+
+  .frame {
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-bone) 18%, transparent);
+    border-radius: 8px;
+    background: var(--color-plum-950);
+    box-shadow: 12px 12px 0 var(--color-plum-950);
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--color-plum-950);
+  }
+
+  .figcap a {
+    color: var(--fg);
+    text-underline-offset: 0.25em;
+  }
+</style>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-demo]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (video && 'IntersectionObserver' in window) {
+    let userPaused = false;
+    let autoPausing = false;
+
+    video.addEventListener('pause', () => {
+      if (!autoPausing) userPaused = true;
+      autoPausing = false;
+    });
+    video.addEventListener('play', () => {
+      userPaused = false;
+    });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          if (!reduce.matches && !userPaused) {
+            video.play().catch(() => {});
+          }
+        } else if (!video.paused) {
+          autoPausing = true;
+          video.pause();
+        }
+      },
+      { threshold: [0, 0.5] },
+    );
+
+    observer.observe(video);
+  }
+</script>
