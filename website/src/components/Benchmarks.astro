@@ -1,0 +1,250 @@
+---
+import { benchmark, profiles, scales, seconds, getCell } from '../data/benchmarks';
+
+const maxMs = Math.max(...benchmark.cells.map((cell) => cell.e2e_median_ms));
+const largest = getCell('clean', 50000);
+
+const largestFiles = largest ? largest.files.toLocaleString('en-US') : '—';
+const largestSeconds = largest ? `${seconds(largest.e2e_median_ms)} s` : '—';
+const largestRss = largest ? `${largest.rss_median_mb.toFixed(1)} MB` : '—';
+
+const rawUrl = `https://github.com/Skull-boy/scyvera/blob/main/benchmarks/results/${benchmark.source}`;
+---
+
+<section class="benchmarks on-bone" id="benchmarks">
+  <div class="wrap">
+    <div class="bench-head">
+      <h2 class="h2">Measured,<br />not estimated.</h2>
+      <p class="lede">
+        Median end-to-end audit time over {benchmark.protocol.repeats} runs per cell, on
+        {benchmark.platform}. The table is rendered from the stored result JSON.
+      </p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num">{largestFiles}</span>
+        <span class="stat-label">files in the largest tree</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{largestSeconds}</span>
+        <span class="stat-label">median end-to-end</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{largestRss}</span>
+        <span class="stat-label">median peak RSS</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Profile</th>
+            {scales.map((scale) => <th scope="col">{scale.toLocaleString('en-US')}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            profiles.map((profile) => (
+              <tr>
+                <th scope="row">
+                  <span class:list={['dot', profile.id]} aria-hidden="true" />
+                  {profile.label}
+                </th>
+                {scales.map((scale) => {
+                  const cell = getCell(profile.id, scale);
+                  const width = cell ? Math.max(2, (cell.e2e_median_ms / maxMs) * 100) : 0;
+                  return (
+                    <td>
+                      <span class="cell">
+                        <span class="val">{seconds(cell?.e2e_median_ms)}</span>
+                        <span class="track">
+                          <span class="fill" style={`width:${width}%`} />
+                        </span>
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">
+      Seconds, median of {benchmark.protocol.repeats} runs per cell. Cache state:{' '}
+      {benchmark.protocol.cache_state}. Hardware details and local paths are withheld.{' '}
+      <a href={rawUrl}>Stored result JSON</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .benchmarks {
+    border-top: 1px solid var(--rule-dark);
+    background: var(--color-bone);
+  }
+
+  .bench-head {
+    display: grid;
+    gap: 1.4rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .stats {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat {
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule-dark);
+  }
+
+  .stat-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .stat-label {
+    display: block;
+    margin-top: 0.35rem;
+    color: color-mix(in srgb, var(--color-plum-950) 62%, transparent);
+    font-size: 0.78rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid var(--color-plum-950);
+    color: color-mix(in srgb, var(--color-plum-950) 58%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  thead th:first-child {
+    text-align: left;
+  }
+
+  tbody th,
+  tbody td {
+    padding: 0.85rem 0.5rem;
+    border-bottom: 1px solid var(--rule-dark);
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  tbody th {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-plum-950);
+  }
+
+  .dot.noisy {
+    background: var(--color-coral);
+  }
+
+  .dot.governed {
+    background: #5d7d66;
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+  }
+
+  .val {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    display: block;
+    width: 100%;
+    height: 3px;
+    background: color-mix(in srgb, var(--color-plum-950) 10%, transparent);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--color-plum-950);
+  }
+
+  .source {
+    max-width: 62ch;
+    margin: 1.2rem 0 0;
+    color: color-mix(in srgb, var(--color-plum-950) 56%, transparent);
+    font-size: 0.76rem;
+    line-height: 1.55;
+  }
+
+  .source a {
+    color: var(--color-plum-950);
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 700px) {
+    thead th:first-child,
+    tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--color-bone);
+    }
+  }
+
+  @media (min-width: 700px) {
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .bench-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      align-items: end;
+      gap: 3rem;
+    }
+
+    .bench-head .lede {
+      justify-self: end;
+      padding-bottom: 0.4rem;
+    }
+  }
+</style>

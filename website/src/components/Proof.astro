@@ -1,0 +1,265 @@
+---
+import Mark from './Mark.astro';
+---
+
+<section class="proof grain" id="proof">
+  <div class="wrap proof-grid">
+    <div class="ticket-shell">
+      <div class="ticket" data-ticket>
+        <div class="ticket-top">
+          <span>Blast radius</span>
+          <Mark class="ticket-mark" size="1.5rem" cut="var(--color-butter)" />
+        </div>
+
+        <div class="ticket-score">
+          <span class="big">92</span>
+          <span class="denom">/100</span>
+        </div>
+
+        <div class="ticket-band">Shielded</div>
+
+        <div class="ticket-raw">
+          <span>raw, all findings</span>
+          <strong>82/100</strong>
+          <span>Controlled</span>
+        </div>
+
+        <div class="ticket-rule"></div>
+
+        <div class="ticket-governed">
+          <span class="count">2</span>
+          <div>
+            <span>governed findings</span>
+            <code>AU-CI-002</code>
+          </div>
+        </div>
+
+        <div class="ticket-foot">
+          <code>registry:publish</code>
+          <span>declared and approved</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-copy">
+      <h2 class="h2">Governed<br />is not waived.</h2>
+      <p class="lede">
+        Two publish workflows in this repository are declared in <code>contract.yaml</code> and
+        approved by name. They leave the governed score, stay visible with
+        <code>governed_by</code>, and still count in the raw number.
+      </p>
+      <p class="proof-body">
+        Governing is not hiding. The raw score is always reported beside the governed one, so an
+        approval can never make a surface disappear from the audit.
+      </p>
+
+      <div class="proof-links">
+        <a
+          class="text-link"
+          href="https://github.com/Skull-boy/scyvera/blob/main/rfcs/0004-amendment-2-governed-findings.md"
+        >
+          Read the governed-findings amendment
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proof {
+    border-top: 1px solid var(--rule);
+    background: var(--color-plum-900);
+  }
+
+  .proof > .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  .proof-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .ticket-shell {
+    filter: drop-shadow(10px 10px 0 color-mix(in srgb, var(--color-butter) 16%, transparent));
+  }
+
+  .ticket {
+    position: relative;
+    overflow: hidden;
+    padding: 1.4rem 1.4rem 1.2rem 2.2rem;
+    border: 1px solid var(--color-plum-950);
+    border-radius: 3px;
+    background: var(--color-butter);
+    color: var(--color-plum-950);
+    mask-image: radial-gradient(circle at 0 50%, transparent 0 7px, #000 7.5px);
+    mask-size: 100% 24px;
+    mask-repeat: repeat-y;
+    -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 0 7px, #000 7.5px);
+    -webkit-mask-size: 100% 24px;
+    -webkit-mask-repeat: repeat-y;
+  }
+
+  .ticket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: color-mix(in srgb, var(--color-plum-950) 70%, transparent);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .ticket-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-plum-950);
+    --mark-cut: var(--color-butter);
+  }
+
+  .ticket-score {
+    display: flex;
+    align-items: baseline;
+    gap: 0.15rem;
+    margin-top: 0.7rem;
+  }
+
+  .big {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 10vw, 7rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.82;
+  }
+
+  .denom {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--color-plum-950) 62%, transparent);
+  }
+
+  .ticket-band {
+    display: inline-block;
+    margin-top: 0.55rem;
+    border: 1.5px solid var(--color-plum-950);
+    border-radius: 999px;
+    padding: 0.12rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .ticket-raw {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.55rem;
+    margin-top: 1rem;
+    color: color-mix(in srgb, var(--color-plum-950) 68%, transparent);
+    font-size: 0.78rem;
+  }
+
+  .ticket-raw strong {
+    color: var(--color-plum-950);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .ticket-rule {
+    margin: 1rem 0;
+    border-top: 1px dashed color-mix(in srgb, var(--color-plum-950) 32%, transparent);
+  }
+
+  .ticket-governed {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .count {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .ticket-governed div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.76rem;
+  }
+
+  .ticket-governed code {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .ticket-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.8rem;
+    margin-top: 1.1rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-plum-950) 20%, transparent);
+    color: color-mix(in srgb, var(--color-plum-950) 62%, transparent);
+    font-size: 0.7rem;
+  }
+
+  .ticket-foot code {
+    color: var(--color-plum-950);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+
+  .proof-copy .lede {
+    margin-top: 1.4rem;
+  }
+
+  .proof-copy code {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-bone) 9%, transparent);
+    padding: 0.05rem 0.25rem;
+    color: var(--color-butter);
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+  }
+
+  .proof-body {
+    max-width: 48ch;
+    margin: 1.2rem 0 0;
+    color: color-mix(in srgb, var(--color-bone) 60%, transparent);
+    font-size: 0.98rem;
+    line-height: 1.62;
+  }
+
+  .proof-links {
+    margin-top: 1.8rem;
+  }
+
+  .text-link {
+    color: var(--color-butter);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration-color: color-mix(in srgb, var(--color-butter) 45%, transparent);
+    text-underline-offset: 0.3em;
+  }
+
+  .text-link:hover {
+    text-decoration-color: var(--color-butter);
+  }
+
+  @media (min-width: 900px) {
+    .proof-grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 5rem;
+    }
+  }
+</style>

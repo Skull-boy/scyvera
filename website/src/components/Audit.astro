@@ -1,0 +1,265 @@
+---
+const findings = [
+  {
+    level: 'MEDIUM',
+    rule: 'AU-N8N-001',
+    text: 'n8n workflow with external writes',
+    where: 'implementations/n8n/competitor-feature-parity-watcher/workflow.json:169 + 3 more',
+    tone: 'med',
+  },
+  {
+    level: 'MEDIUM',
+    rule: 'AU-NET-002',
+    text: 'outbound network calls in source',
+    where: 'implementations/langgraph/duplicate-issue-detector/backfill.py:23 + 1 more',
+    tone: 'med',
+  },
+  {
+    level: 'GOVERNED',
+    rule: 'AU-CI-002',
+    text: 'deploy or publish job detected',
+    where: '.github/workflows/publish-scyvera-rs.yml:45 + 1 more',
+    note: 'registry:publish declared and approved in contract.yaml',
+    tone: 'governed',
+  },
+];
+---
+
+<section class="audit on-bone" id="audit">
+  <div class="wrap">
+    <div class="audit-head">
+      <h2 class="h2">See what the repo<br />can actually do.</h2>
+      <p class="lede">
+        One read-only pass. No code execution. Every finding keeps its rule id, its file, and its
+        line.
+      </p>
+    </div>
+
+    <div class="audit-grid">
+      <div class="terminal">
+        <div class="term-top">
+          <span class="term-cmd">audit /work</span>
+          <span class="term-tag">read-only</span>
+        </div>
+
+        <div class="term-body">
+          <div><span class="warn">WARN</span> <span class="muted">/work</span></div>
+          <div class="indent">
+            Blast Radius: <strong>92/100</strong> <span class="muted">(Shielded)</span>
+          </div>
+          <div class="indent">
+            raw (all findings): <strong>82/100</strong> <span class="muted">(Controlled)</span>
+          </div>
+
+          <div class="gap"></div>
+
+          {
+            findings.map((finding) => (
+              <div class="finding">
+                <div>
+                  <span class:list={['level', finding.tone]}>{finding.level}</span>
+                  <span class="rule">[{finding.rule}]</span> {finding.text}
+                </div>
+                <div class="indent muted">{finding.where}</div>
+                {finding.note && <div class="indent governed-note">{finding.note}</div>}
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="term-foot">
+          <span>scan complete</span>
+          <span>0 files changed</span>
+        </div>
+      </div>
+
+      <aside class="notes" aria-label="How the audit works">
+        <div class="note">
+          <h3 class="h3">Read-only by construction</h3>
+          <p>
+            The scan opens files and reads bytes. It never imports, executes, or installs the target
+            tree.
+          </p>
+        </div>
+        <div class="note">
+          <h3 class="h3">Evidence at rule level</h3>
+          <p>
+            A finding is not a vibe. It carries the rule that fired, the file, the line, and the
+            reason it matched.
+          </p>
+        </div>
+        <div class="note">
+          <h3 class="h3">Governed, not waived</h3>
+          <p>
+            Declared and approved findings leave the governed score, stay visible with
+            <code>governed_by</code>, and still count in the raw number.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <p class="audit-caption">This is the audit of Scyvera's own repository at commit e52fc76.</p>
+  </div>
+</section>
+
+<style>
+  .audit {
+    border-top: 1px solid var(--rule-dark);
+    background: var(--color-bone);
+  }
+
+  .audit-head {
+    display: grid;
+    gap: 1.4rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .audit-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .terminal {
+    overflow: hidden;
+    border: 1px solid var(--color-plum-950);
+    border-radius: 4px;
+    background: var(--color-plum-950);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-plum-950) 14%, transparent);
+  }
+
+  .term-top,
+  .term-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.95rem;
+    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  .term-top {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-bone) 12%, transparent);
+  }
+
+  .term-foot {
+    border-top: 1px solid color-mix(in srgb, var(--color-bone) 12%, transparent);
+  }
+
+  .term-cmd {
+    color: var(--color-bone);
+  }
+
+  .term-tag {
+    border: 1px solid color-mix(in srgb, var(--color-bone) 22%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.45rem;
+    color: color-mix(in srgb, var(--color-bone) 55%, transparent);
+    font-size: 0.6rem;
+  }
+
+  .term-body {
+    overflow-x: auto;
+    padding: 1rem 0.95rem 1.1rem;
+    color: color-mix(in srgb, var(--color-bone) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.8;
+    scrollbar-width: thin;
+    white-space: pre;
+  }
+
+  .indent {
+    padding-left: 1.35rem;
+  }
+
+  .gap {
+    height: 0.65rem;
+  }
+
+  .finding + .finding {
+    margin-top: 0.65rem;
+  }
+
+  .warn,
+  .level.med {
+    color: var(--color-coral);
+  }
+
+  .level.governed {
+    color: var(--color-sage);
+  }
+
+  .level {
+    font-weight: 600;
+  }
+
+  .rule {
+    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
+  }
+
+  .muted {
+    color: color-mix(in srgb, var(--color-bone) 52%, transparent);
+  }
+
+  .term-body strong {
+    color: var(--color-butter);
+    font-weight: 600;
+  }
+
+  .governed-note {
+    color: var(--color-sage);
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .note {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule-dark);
+  }
+
+  .note p {
+    max-width: 42ch;
+    margin: 0.55rem 0 0;
+    color: color-mix(in srgb, var(--color-plum-950) 72%, transparent);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .note code {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-plum-950) 8%, transparent);
+    padding: 0.05rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+  }
+
+  .audit-caption {
+    margin: 1.5rem 0 0;
+    color: color-mix(in srgb, var(--color-plum-950) 52%, transparent);
+    font-size: 0.78rem;
+  }
+
+  @media (min-width: 900px) {
+    .audit-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      align-items: end;
+      gap: 3rem;
+    }
+
+    .audit-head .lede {
+      justify-self: end;
+      padding-bottom: 0.4rem;
+    }
+
+    .audit-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

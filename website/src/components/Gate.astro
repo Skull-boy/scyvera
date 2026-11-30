@@ -1,0 +1,210 @@
+---
+const rows = [
+  { action: 'github:issues:read', kind: 'permission', stamp: 'ALLOW', tone: 'allow' },
+  { action: 'github:issues:comment', kind: 'side effect', stamp: 'APPROVAL', tone: 'approval' },
+  { action: 'shell:exec', kind: 'permission', stamp: 'DENY', tone: 'deny' },
+  { action: 'secrets:read', kind: 'resource', stamp: 'DENY', tone: 'deny' },
+];
+---
+
+<div class="gate" data-gate>
+  <div class="gate-top">
+    <span class="gate-file">contract.yaml</span>
+    <span class="gate-live"><span class="pulse" aria-hidden="true"></span> enforcing</span>
+  </div>
+
+  <div class="gate-body">
+    {
+      rows.map((row) => (
+        <div class="row" data-row>
+          <div class="row-main">
+            <code>{row.action}</code>
+            <span class="row-kind">{row.kind}</span>
+          </div>
+          <span class:list={['stamp', row.tone]}>{row.stamp}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="gate-foot">
+    <span>default deny</span>
+    <span>contract v1.1</span>
+  </div>
+</div>
+
+<style>
+  .gate {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--color-plum-800);
+    box-shadow: 10px 10px 0 var(--color-butter);
+  }
+
+  .gate::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-butter), transparent);
+    opacity: 0;
+    animation: scan 8s linear infinite;
+  }
+
+  @keyframes scan {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.55;
+    }
+    86% {
+      opacity: 0.55;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  .gate-top,
+  .gate-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: color-mix(in srgb, var(--color-bone) 62%, transparent);
+  }
+
+  .gate-top {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .gate-foot {
+    border-top: 1px solid var(--rule);
+  }
+
+  .gate-file {
+    color: var(--color-bone);
+  }
+
+  .gate-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-butter);
+  }
+
+  .pulse {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-butter);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-butter) 60%, transparent);
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-butter) 55%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .gate-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.15rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .row code {
+    overflow: hidden;
+    color: var(--color-bone);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-kind {
+    color: color-mix(in srgb, var(--color-bone) 48%, transparent);
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .stamp {
+    flex: none;
+    padding: 0.22rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    transform: rotate(-3deg);
+  }
+
+  .allow {
+    color: var(--color-butter);
+  }
+
+  .approval {
+    border-style: dashed;
+    color: var(--color-bone);
+  }
+
+  .deny {
+    color: var(--color-coral);
+  }
+
+  @media (max-width: 480px) {
+    .gate {
+      box-shadow: 6px 6px 0 var(--color-butter);
+    }
+
+    .row {
+      min-height: 3.8rem;
+      padding-inline: 0.8rem;
+    }
+
+    .row code {
+      font-size: 0.72rem;
+    }
+  }
+</style>

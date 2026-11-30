@@ -1,0 +1,264 @@
+---
+import Gate from './Gate.astro';
+
+const cmd =
+  'docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work';
+const docs = 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md';
+---
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>v1.4.0</span>
+        <span class="status-sep" aria-hidden="true"></span>
+        <span>production gate closed</span>
+      </p>
+
+      <h1 class="display">A contract,<br /><span class="second">not a prompt.</span></h1>
+
+      <p class="lede">
+        Scyvera turns what your agent may do into a file that runs. Scan the repository, draft the
+        contract, enforce it at runtime, and prove what happened.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-solid" href={docs}>Read the quickstart</a>
+        <a class="btn btn-ghost" href="#audit">See the audit</a>
+      </div>
+
+      <div class="command">
+        <span class="prompt" aria-hidden="true">$</span>
+        <code>{cmd}</code>
+        <button class="copy" type="button" data-copy={cmd} aria-label="Copy the audit command">
+          Copy
+        </button>
+      </div>
+
+      <p class="fine">
+        No Python install. No runtime choice. The same contract bytes run in Python, TypeScript,
+        Rust, or the container.
+      </p>
+    </div>
+
+    <div class="hero-art">
+      <Gate />
+      <p class="gate-caption">
+        The gate reads the contract, not the prompt. Without it, every row is allowed.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 7vw, 6rem) clamp(4.5rem, 9vw, 7.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    align-items: center;
+    gap: 3.5rem;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 1.5rem;
+    padding: 0.38rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-bone) 4%, transparent);
+    color: color-mix(in srgb, var(--color-bone) 72%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .status-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-butter);
+  }
+
+  .status-sep {
+    width: 1px;
+    height: 0.85em;
+    background: var(--rule-strong);
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 11ch;
+    font-size: clamp(3.6rem, 8.6vw, 7.9rem);
+  }
+
+  .second {
+    color: var(--color-butter);
+  }
+
+  .lede {
+    margin-top: 1.6rem;
+    max-width: 46ch;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .command {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 2rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--color-plum-900);
+  }
+
+  .prompt {
+    color: var(--color-butter);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .command code {
+    flex: 1;
+    overflow-x: auto;
+    color: color-mix(in srgb, var(--color-bone) 84%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    scrollbar-width: thin;
+    white-space: nowrap;
+  }
+
+  .copy {
+    flex: none;
+    cursor: pointer;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 0.32rem 0.5rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--color-bone) 68%, transparent);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .copy:hover {
+    border-color: var(--color-butter);
+    color: var(--color-butter);
+  }
+
+  .fine {
+    max-width: 52ch;
+    margin: 0.9rem 0 0;
+    color: color-mix(in srgb, var(--color-bone) 48%, transparent);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .hero-art {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-art::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem;
+    z-index: 0;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-bone) 14%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at 50% 42%, black 22%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 42%, black 22%, transparent 72%);
+  }
+
+  .gate-caption {
+    position: relative;
+    z-index: 1;
+    max-width: 36ch;
+    margin: 1.5rem 0 0;
+    color: color-mix(in srgb, var(--color-bone) 52%, transparent);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 4.5rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .command code {
+      overflow-wrap: anywhere;
+      font-size: 0.66rem;
+      white-space: pre-wrap;
+    }
+
+    .status {
+      font-size: 0.62rem;
+    }
+  }
+</style>
+
+<script>
+  import { animate, stagger } from 'motion';
+
+  const gate = document.querySelector<HTMLElement>('[data-gate]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (gate && !reduce) {
+    const rows = Array.from(gate.querySelectorAll<HTMLElement>('[data-row]'));
+    const stamps = Array.from(gate.querySelectorAll<HTMLElement>('.stamp'));
+
+    rows.forEach((row) => {
+      row.style.opacity = '0';
+    });
+    stamps.forEach((stamp) => {
+      stamp.style.opacity = '0';
+    });
+
+    animate(
+      rows,
+      { opacity: [0, 1], y: [12, 0] },
+      {
+        delay: stagger(0.13, { startDelay: 0.15 }),
+        duration: 0.45,
+        ease: [0.22, 0.8, 0.2, 1],
+      },
+    );
+
+    animate(
+      stamps,
+      { opacity: [0, 1], scale: [0.7, 1], rotate: [-12, -3] },
+      {
+        delay: stagger(0.13, { startDelay: 0.38 }),
+        duration: 0.36,
+        ease: [0.22, 0.8, 0.2, 1],
+      },
+    );
+  }
+
+</script>

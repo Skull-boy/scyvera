@@ -1,0 +1,154 @@
+---
+const container =
+  'docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work';
+const host = 'pip install scyvera && scyvera audit .';
+const docs = 'https://github.com/Skull-boy/scyvera/blob/main/docs/quickstart.md';
+const github = 'https://github.com/Skull-boy/scyvera';
+---
+
+<section class="install" id="install">
+  <div class="wrap">
+    <div class="install-head">
+      <h2 class="h2">Start with<br />one command.</h2>
+      <p class="lede">The container is the default. The host CLI is there when you want it.</p>
+    </div>
+
+    <div class="install-grid">
+      <div class="install-card">
+        <span class="install-label">Container, the default</span>
+        <div class="install-cmd">
+          <code>{container}</code>
+          <button type="button" data-copy={container} aria-label="Copy the container command">
+            Copy
+          </button>
+        </div>
+        <p>Pull once. Runs Python, Node, and Rust. No Python install on the host.</p>
+      </div>
+
+      <div class="install-card">
+        <span class="install-label">Host CLI</span>
+        <div class="install-cmd">
+          <code>{host}</code>
+          <button type="button" data-copy={host} aria-label="Copy the host command">Copy</button>
+        </div>
+        <p>Python 3.10 or newer. The native packages are separate installs.</p>
+      </div>
+    </div>
+
+    <div class="install-cta">
+      <a class="btn btn-solid" href={docs}>Read the quickstart</a>
+      <a class="btn btn-ghost" href={github}>Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .install {
+    border-top: 1px solid var(--rule);
+    background: var(--color-plum-950);
+  }
+
+  .install-head {
+    display: grid;
+    gap: 1.4rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .install-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .install-card {
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .install-label {
+    display: block;
+    margin-bottom: 0.8rem;
+    color: color-mix(in srgb, var(--color-bone) 58%, transparent);
+    font-size: 0.8rem;
+  }
+
+  .install-cmd {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--color-plum-900);
+  }
+
+  .install-cmd code {
+    flex: 1;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--color-bone) 82%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+
+  .install-cmd button {
+    flex: none;
+    cursor: pointer;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 0.32rem 0.5rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--color-bone) 68%, transparent);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .install-cmd button:hover {
+    border-color: var(--color-butter);
+    color: var(--color-butter);
+  }
+
+  .install-card p {
+    max-width: 44ch;
+    margin: 0.8rem 0 0;
+    color: color-mix(in srgb, var(--color-bone) 52%, transparent);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .install-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 800px) {
+    .install-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      align-items: end;
+      gap: 3rem;
+    }
+
+    .install-head .lede {
+      justify-self: end;
+      padding-bottom: 0.4rem;
+    }
+
+    .install-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .install-card:first-child {
+      padding-right: 2rem;
+    }
+
+    .install-card + .install-card {
+      padding-left: 2rem;
+      border-left: 1px solid var(--rule);
+    }
+  }
+</style>
