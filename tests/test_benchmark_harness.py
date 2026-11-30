@@ -13,11 +13,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 
 import pytest
 
-from benchmarks import gen_corpus, render, run
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:  # the wheel workflow runs pytest from another cwd
+    sys.path.insert(0, str(ROOT))
+
+from benchmarks import gen_corpus, render, run  # noqa: E402  (path setup must run first)
 from scyvera.audit import MAX_FILE_BYTES, scan_tree
 from scyvera.audit_rules import RULES
 

@@ -9,10 +9,16 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
+import sys
 
 import pytest
 
-from benchmarks import sanitize_result
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:  # the wheel workflow runs pytest from another cwd
+    sys.path.insert(0, str(ROOT))
+
+from benchmarks import sanitize_result  # noqa: E402  (path setup must run first)
 
 # Synthetic host path, assembled so this test file itself contains no
 # home-path literal. It is not a real user or machine.
