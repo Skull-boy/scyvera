@@ -1,0 +1,21 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:04.000
+Scan the repo.
+The published container audits Scyvera's own repository, read-only: 92 out of 100, raw 82.
+
+00:00:04.300 --> 00:00:09.000
+Draft the contract.
+scyvera audit drafts contract.yaml; six lines are added in review: a read permission, a comment side effect, and its approval.
+
+00:00:09.300 --> 00:00:16.000
+Enforce the boundary.
+scyvera up runs the agent in the container with network off. The enforcer allows the read, holds the comment for approval, and denies shell:exec.
+
+00:00:16.300 --> 00:00:22.000
+Prove what happened.
+The JSON report ends with raw_score 82 and governed_count 2; the site's proof ticket shows the same numbers.
+
+00:00:22.300 --> 00:00:26.000
+One image. Three runtimes.
+A contract, not a prompt. docker pull ghcr.io/skull-boy/scyvera:base. github.com/Skull-boy/scyvera.
