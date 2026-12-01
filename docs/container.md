@@ -27,6 +27,10 @@ docker pull ghcr.io/skull-boy/scyvera:base
 
 The packages are public; no registry login is needed to pull.
 
+The current release record — index digests, tags, in-image versions, audit
+result, and signer identity — is in
+[releases/1.5.0-container-images.md](releases/1.5.0-container-images.md).
+
 ## Build locally (maintainers)
 
 ```bash
