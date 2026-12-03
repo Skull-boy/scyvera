@@ -1,0 +1,8 @@
+[
+  {"number": 101, "title": "Crash on empty config file", "body": "scyvera audit raises a traceback when contract.yaml is empty."},
+  {"number": 102, "title": "Docs: quickstart link is broken", "body": "The quickstart link in the README returns 404."},
+  {"number": 103, "title": "Feature request: SARIF output for audit", "body": "Would like audit findings as SARIF for code scanning."},
+  {"number": 104, "title": "Crash when config file is empty", "body": "Same traceback as before with an empty contract.yaml."},
+  {"number": 105, "title": "Windows: path separators in findings", "body": "Findings show backslashes on Windows."},
+  {"number": 106, "title": "Typo in the contract reference", "body": "\"recieve\" should be \"receive\"."}
+]
