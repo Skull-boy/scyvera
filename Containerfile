@@ -6,11 +6,13 @@
 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
 
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS control-deps
-COPY --from=uv /uv /usr/local/bin/uv
+COPY --link --from=uv /uv /usr/local/bin/uv
 WORKDIR /build
 ENV UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
-COPY --link pyproject.toml uv.lock README.md LICENSE ./
+# Only the lock inputs here: README/LICENSE changes must not invalidate the
+# dependency layer.
+COPY --link pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv export --frozen --no-dev --no-emit-project --no-header --no-annotate \
       --output-file /tmp/requirements.txt >/dev/null \
@@ -31,11 +33,13 @@ RUN --mount=type=cache,target=/root/.cache/uv \
  && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python3.13
 
 FROM python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS base-deps
-COPY --from=uv /uv /usr/local/bin/uv
+COPY --link --from=uv /uv /usr/local/bin/uv
 WORKDIR /build
 ENV UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
-COPY --link pyproject.toml uv.lock README.md LICENSE ./
+# Only the lock inputs here: README/LICENSE changes must not invalidate the
+# dependency layer.
+COPY --link pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv export --frozen --no-dev --no-emit-project --no-header --no-annotate \
       --output-file /tmp/requirements.txt >/dev/null \

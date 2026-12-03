@@ -9,8 +9,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTAINERFILE = ROOT / "Containerfile"
+WORKFLOW = ROOT / ".github" / "workflows" / "container.yml"
 
 _FROM = re.compile(r"^FROM\s+(\S+)(?:\s+AS\s+(\S+))?\s*$", re.IGNORECASE)
 _CURL_PIPE = re.compile(r"curl[^\n]*\|\s*(?:ba)?sh\b", re.IGNORECASE)
@@ -137,3 +140,39 @@ def test_the_images_finish_as_a_non_root_user() -> None:
         if line.strip().startswith("USER ")
     ]
     assert users[-1] == "USER scyvera"
+
+
+def test_container_workflow_builds_targets_in_parallel_with_cache() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    job = workflow["jobs"]["build"]
+    steps = job["steps"]
+
+    assert workflow["concurrency"]["cancel-in-progress"] is True
+    assert job["timeout-minutes"] == 45
+
+    # Both targets are independent, so they run as parallel matrix cells.
+    strategy = job["strategy"]
+    assert strategy["fail-fast"] is False
+    targets = {entry["target"]: entry for entry in strategy["matrix"]["include"]}
+    assert set(targets) == {"control", "base"}
+    assert targets["control"]["base"] is False
+    assert targets["base"]["base"] is True
+    assert targets["base"]["host_up"] is True
+
+    buildx = [step for step in steps if step.get("uses", "").startswith("docker/setup-buildx-action@")]
+    assert len(buildx) == 1
+    assert re.fullmatch(r"[0-9a-f]{40}", buildx[0]["uses"].split("@", 1)[1])
+
+    builds = [step for step in steps if step.get("uses", "").startswith("docker/build-push-action@")]
+    assert len(builds) == 1
+    build = builds[0]
+    assert re.fullmatch(r"[0-9a-f]{40}", build["uses"].split("@", 1)[1])
+    options = build["with"]
+    assert options["target"] == "${{ matrix.target }}"
+    assert options["load"] is True
+    assert options["cache-from"] == "type=gha,scope=${{ matrix.target }}"
+    assert options["cache-to"] == (
+        "type=gha,mode=max,scope=${{ matrix.target }},ignore-error=true"
+    )
+    assert options["provenance"] is False
+    assert options["sbom"] is False
