@@ -1,6 +1,8 @@
 name: Container images
 
 on:
+  # Every file the image build reads is listed here. A pull request that
+  # touches one of them gets a real build and smoke test, not just a lint.
   pull_request:
     paths:
       - Containerfile
@@ -8,14 +10,20 @@ on:
       - scripts/container-smoke.sh
       - .github/workflows/container.yml
       - src/**
+      - vectors/**
       - pyproject.toml
       - uv.lock
+      - README.md
+      - LICENSE
+      - tools/publish_container.py
       - tests/test_containerfile.py
-      - vectors/**
+      - tests/test_publish_container.py
   push:
     branches: [main]
     tags:
       - 'v*'
+  # Maintainers can exercise the build gate without opening a PR.
+  workflow_dispatch:
 
 # Cancel superseded runs on the same ref instead of paying for both.
 concurrency:

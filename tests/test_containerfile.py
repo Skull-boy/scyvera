@@ -142,6 +142,29 @@ def test_the_images_finish_as_a_non_root_user() -> None:
     assert users[-1] == "USER scyvera"
 
 
+def test_container_workflow_runs_for_every_image_input_on_pull_requests() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    # PyYAML follows YAML 1.1 and parses the `on` key as the boolean True.
+    triggers = workflow[True]
+    paths = set(triggers["pull_request"]["paths"])
+    assert {
+        "Containerfile",
+        ".dockerignore",
+        "src/**",
+        "vectors/**",
+        "pyproject.toml",
+        "uv.lock",
+        "README.md",
+        "LICENSE",
+        "scripts/container-smoke.sh",
+        ".github/workflows/container.yml",
+        "tools/publish_container.py",
+        "tests/test_containerfile.py",
+        "tests/test_publish_container.py",
+    } <= paths
+    assert "workflow_dispatch" in triggers
+
+
 def test_container_workflow_builds_targets_in_parallel_with_cache() -> None:
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     job = workflow["jobs"]["build"]
