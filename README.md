@@ -119,6 +119,8 @@ scyvera up --path ./service -- npm start
 
 `up` uses the published `:base` image by default. The host CLI generates the flags; without
 Python, the equivalent `docker run` form is in [docs/container.md](./docs/container.md).
+A complete runnable example — the contract, six fixture issues, and the gated agent — is in
+[`examples/triage-agent/`](./examples/triage-agent/).
 
 Or gate calls in-process. Undeclared actions fail closed:
 

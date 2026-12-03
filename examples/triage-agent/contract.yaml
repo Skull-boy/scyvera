@@ -1,0 +1,41 @@
+version: 1.2
+system:
+  name: triage-agent
+  purpose: >-
+    Triages open GitHub issues: reads them, applies labels, and drafts replies
+    for duplicates. Never runs shell commands and never reads secrets.
+  version: 1.0.0
+domain: software
+
+capabilities:
+  - name: issue_triage
+    description: Labels new issues and flags likely duplicates for a maintainer.
+
+resources:
+  - name: github_issues
+    type: external_api
+    access: read_write
+
+permissions:
+  - github:issues:read
+
+side_effects:
+  - type: label
+    resource: github:issues
+  - type: comment
+    resource: github:issues
+
+approvals:
+  - action: github:issues:comment
+    required: true
+
+guardrails:
+  fail_closed: true
+  budgets:
+    side_effects_per_window: 4
+    window: "1h"
+  rate_limit:
+    max_calls_per_minute: 60
+
+risk:
+  level: medium

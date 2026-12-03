@@ -125,6 +125,14 @@ scyvera up -- python agent.py
 scyvera up --path ./service -- npm start
 ```
 
+A complete example — a v1.2 contract, six fixture issues, a gated agent, and the evidence record
+it writes — is in [`examples/triage-agent/`](../examples/triage-agent/):
+
+```bash
+cd examples/triage-agent
+scyvera up -- python agent.py
+```
+
 `up` defaults to `ghcr.io/skull-boy/scyvera:base`, denies network by default, drops all
 capabilities, uses a read-only root filesystem, and never mounts the Docker socket. Without host
 Python, use the explicit form:
