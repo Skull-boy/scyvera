@@ -1,36 +1,30 @@
-# Build context for the Scyvera images. The Dockerfile copies only
-# pyproject.toml, README.md, LICENSE, and src/, so everything else is excluded
-# to keep the context small and to avoid leaking local state into the image.
-.git
-.github
-.agents
-.release-test
-.venv
-.vscode
-.idea
+# Allow only the package inputs and baked-in conformance vectors. Everything
+# else (including .git, .agents, videos, caches, and credentials) stays out of
+# the build context. Keep README.md/LICENSE: setuptools needs the package metadata.
+**
+!Containerfile
+!requirements-container.txt
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!src/**
+!vectors/
+!vectors/**
 
-__pycache__
-*.py[cod]
-*.egg-info
-.pytest_cache
-build
-dist
-
-node_modules
-runtimes/ts/node_modules
-runtimes/ts/dist
-runtimes/rs/target
-runtimes/rs/*.crate
-
-benchmarks/corpus
-benchmarks/results
-tests
-docs
-rfcs
-implementations
-kits
-skills
-assets
-scripts
-PROJECT-BRIEF.md
-*.log
+# Defense in depth for files underneath the two allowed trees.
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.env
+**/.env.*
+**/.npmrc
+**/.pypirc
+**/.netrc
+**/pip.conf
+**/credentials*
+**/id_rsa*
+**/id_ed25519*
+**/*.pem
+**/*.key
+**/*.p12

@@ -9,6 +9,9 @@ on:
       - .github/workflows/container.yml
       - src/**
       - pyproject.toml
+      - requirements-container.txt
+      - tests/test_containerfile.py
+      - vectors/**
   push:
     branches: [main]
     tags:
@@ -51,6 +54,9 @@ jobs:
           SMOKE_BASE: "1"
           SMOKE_HOST_UP: "1"
         run: bash scripts/container-smoke.sh scyvera:base
+
+      - name: Report image sizes and runtime users
+        run: docker image inspect scyvera:control scyvera:base --format '{{index .RepoTags 0}} size={{.Size}} bytes user={{.Config.User}}'
 
       # Publishing (multi-arch, signing, SBOM attestation) belongs to the
       # release path and is deliberately not in this workflow: the build gate

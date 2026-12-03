@@ -1,87 +1,114 @@
 # syntax=docker/dockerfile:1.7
 
-# Base images are pinned by tag *and* digest. The digest is the multi-arch
-# manifest list; bump it deliberately when the tag moves. Every stage is Debian
-# bookworm, so the toolchains and the Python base share libc and libstdc++.
-#
-#   python 3.12-slim-bookworm  sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
-#   node   22-bookworm-slim    sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-#   rust   1.100-slim-bookworm sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126
-FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node
-FROM rust:1.100-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS rust
+# All external images use multi-arch index digests (amd64 + arm64). Keep each
+# builder on the same Python minor version and libc as its runtime:
+# control = Python 3.13 / Debian 13 / glibc; base = Python 3.12 / Alpine / musl.
+FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS control-deps
+WORKDIR /build
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN --mount=type=bind,source=requirements-container.txt,target=requirements.txt \
+    --mount=type=cache,target=/root/.cache/pip \
+    pip install --only-binary=:all: --no-compile --target=/opt/python/deps -r requirements.txt \
+ && pip install setuptools==84.2.1 wheel==0.48.0
+
+FROM control-deps AS control-build
+COPY --link pyproject.toml README.md LICENSE ./
+COPY --link src ./src
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-deps --no-build-isolation --no-compile --target=/opt/python/app . \
+ && mkdir -p /rootfs/usr/local/bin /rootfs/work \
+ && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python \
+ && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python3 \
+ && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python3.13
+
+FROM python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS base-deps
+WORKDIR /build
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN --mount=type=bind,source=requirements-container.txt,target=requirements.txt \
+    --mount=type=cache,target=/root/.cache/pip \
+    pip install --only-binary=:all: --no-compile --target=/opt/python/deps -r requirements.txt \
+ && pip install setuptools==84.2.1 wheel==0.48.0
+
+FROM base-deps AS base-build
+COPY --link pyproject.toml README.md LICENSE ./
+COPY --link src ./src
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-deps --no-build-isolation --no-compile --target=/opt/python/app .
+
+FROM node:22-alpine3.23@sha256:6868d4695b947ee120bffaa463fecd68cde370d7bfec92955e7c8ac576b4f475 AS node
+
+FROM rust:1.100-alpine3.23@sha256:b9b9d6f45c5f82e9e4fa064028381e9fda9092f38dd880f90d5471355b4711ee AS rust
+WORKDIR /build
+# Docs alone are hundreds of MB. Remove them BEFORE copying to the runtime,
+# not in a later runtime layer (which would only hide, not remove, the bytes).
+RUN --mount=type=cache,target=/etc/apk/cache,sharing=locked \
+    apk add binutils \
+ && rm -rf /usr/local/rustup/toolchains/*/share/doc \
+           /usr/local/rustup/toolchains/*/share/man \
+           /usr/local/rustup/downloads /usr/local/rustup/tmp \
+ && find /usr/local/rustup/toolchains -type f \( -path '*/bin/*' -o -name '*.so' \) \
+      -exec sh -ec 'for file do \
+        if readelf -h "$file" >/dev/null 2>&1; then strip --strip-unneeded "$file"; fi; \
+      done' sh {} + \
+ && strip --strip-unneeded /usr/local/cargo/bin/rustup
 
 # ---------------------------------------------------------------------------
-# control: the language-neutral control plane (audit, init, validate, lint,
-# check, vectors). Small on purpose; no Node, no Rust, no compiler.
+# control: no shell, pip, package manager, compiler, Node, or Rust. Distroless
+# supplies Python, its shared libraries, CA certificates, and a non-root user.
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS control
-
+FROM gcr.io/distroless/python3-debian13:nonroot@sha256:72de1dda9d4c52c370e2ef2d93c28e3e1a8193c92058b7dfa42bace38a83d114 AS control
+WORKDIR /work
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    SCYVERA_CONTAINER=1
-
-RUN groupadd --gid 10001 scyvera \
- && useradd --uid 10001 --gid scyvera --create-home \
-      --shell /usr/sbin/nologin scyvera \
- && mkdir -p /work \
- && chown scyvera:scyvera /work
-
-WORKDIR /src
-COPY pyproject.toml README.md LICENSE ./
-COPY src ./src
-RUN pip install . \
- && rm -rf /src
-
-# The conformance suite is data, not a package dependency. Bake it in so
-# `scyvera vectors --root /opt/scyvera/vectors` works without a checkout.
-COPY vectors /opt/scyvera/vectors
-
-USER scyvera
-WORKDIR /work
+    SCYVERA_CONTAINER=1 \
+    PYTHONPATH=/opt/python/deps:/opt/python/app \
+    PATH=/opt/python/app/bin:/usr/local/bin:/usr/bin:/bin
+LABEL org.opencontainers.image.source="https://github.com/Skull-boy/scyvera" \
+      org.opencontainers.image.title="Scyvera control plane"
+COPY --link --from=control-deps /opt/python/deps /opt/python/deps
+COPY --link --from=control-build /opt/python/app /opt/python/app
+# Match pip's console-script shebang and preserve `--entrypoint python`.
+COPY --link --from=control-build /rootfs/usr/local/bin /usr/local/bin
+COPY --link --chown=65532:65532 --from=control-build /rootfs/work /work
+COPY --link vectors /opt/scyvera/vectors
+USER nonroot:nonroot
 ENTRYPOINT ["scyvera"]
 CMD ["--help"]
 
 # ---------------------------------------------------------------------------
-# base: the universal image. Control plane plus Python, Node, and Rust
-# toolchains, so `scyvera up` can run an agent in any of the three without the
-# user choosing a runtime package.
+# base: the universal developer/agent image still needs a shell, pip, npm,
+# Cargo, and native build tools. Alpine is appropriate here; scratch is not.
 # ---------------------------------------------------------------------------
-FROM control AS base
-
-USER root
-
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      build-essential \
-      ca-certificates \
-      curl \
-      git \
- && rm -rf /var/lib/apt/lists/*
-
-# Node + npm from the digest-pinned official image. The symlinks mirror the
-# layout the official image uses so `npm` and `npx` resolve without a PATH
-# surprise.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
- && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
-
-# Rust 1.100 is copied from the digest-pinned official image instead of running
-# a curl-to-shell installer. Copying RUSTUP_HOME and CARGO_HOME preserves the
-# rustup proxies; the result is owned by the runtime user so `cargo build` can
-# write its registry cache.
-ENV RUSTUP_HOME=/usr/local/rustup \
-    CARGO_HOME=/usr/local/cargo \
-    PATH=/usr/local/cargo/bin:$PATH
-COPY --from=rust /usr/local/rustup /usr/local/rustup
-COPY --from=rust /usr/local/cargo /usr/local/cargo
-RUN chown -R scyvera:scyvera /usr/local/rustup /usr/local/cargo \
- && rustc --version \
- && cargo --version
-
-USER scyvera
+FROM python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS base
 WORKDIR /work
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    SCYVERA_CONTAINER=1 \
+    PYTHONPATH=/opt/python/deps:/opt/python/app \
+    RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/opt/python/app/bin:/usr/local/cargo/bin:$PATH
+LABEL org.opencontainers.image.source="https://github.com/Skull-boy/scyvera" \
+      org.opencontainers.image.title="Scyvera universal agent image"
+RUN --mount=type=cache,target=/etc/apk/cache,sharing=locked \
+    apk add build-base ca-certificates curl git libstdc++ \
+ && addgroup -S -g 10001 scyvera \
+ && adduser -S -D -u 10001 -G scyvera -h /home/scyvera scyvera \
+ && chown scyvera:scyvera /work
+COPY --link --from=base-deps /opt/python/deps /opt/python/deps
+COPY --link --from=base-build /opt/python/app /opt/python/app
+COPY --link vectors /opt/scyvera/vectors
+COPY --link --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --link --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+# Set ownership while copying: a later recursive chown duplicates the entire
+# Rust toolchain in another layer. Only cargo/bin is needed from CARGO_HOME.
+COPY --link --chown=10001:10001 --from=rust /usr/local/rustup /usr/local/rustup
+COPY --link --chown=10001:10001 --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
+USER scyvera
+RUN python --version && node --version && npm --version \
+ && rustc --version && cargo --version
 ENTRYPOINT ["scyvera"]
 CMD ["--help"]

@@ -10,8 +10,8 @@ any of the three supported languages without choosing a "runtime package."
 | `ghcr.io/skull-boy/scyvera:base` | `control` + Python, Node, and Rust toolchains | run an agent in any of the three inside one image |
 
 Both are published for `linux/amd64` and `linux/arm64` with SBOM and provenance
-attestations. CI builds and smoke-tests the control image on pull requests, and
-both images on `main` and tags. Publishing is a maintainer command (see below)
+attestations. CI builds and smoke-tests both images on pull requests, `main`,
+and tags. Publishing is a maintainer command (see below)
 that builds multi-arch and signs the image digest.
 
 The shared guard is specified in
@@ -42,14 +42,15 @@ The local tags are `scyvera:control` and `scyvera:base`. Use
 `--image scyvera:base` with `scyvera up` to select a local build instead of the
 published image.
 
-The `control` target is small on purpose. The `base` target adds Node 22,
-Rust 1.100, and the build tools an agent needs; it is the "one download"
-image.
+Builds require Docker with BuildKit/buildx.
 
-Every external base image is pinned by tag and digest. The Rust toolchain is
-copied from a pinned `rust:1.100-slim-bookworm` stage instead of being
-installed by a remote `curl | sh` script. Bump a digest deliberately; a moved
-tag will not silently change the build.
+- `control`: distroless Python 3.13 on Debian 13, without a shell or pip.
+- `base`: Alpine 3.23 with Python 3.12, Node 22, Rust 1.100, and native build tools.
+
+Both run as non-root. Base images are pinned by tag and SHA256 digest for
+reproducible builds; update the digests deliberately to receive upstream fixes.
+Alpine uses musl, so prebuilt glibc binaries and manylinux-only wheels may need
+compatible alternatives or a Debian-based application image.
 
 ## Publish (maintainers)
 
