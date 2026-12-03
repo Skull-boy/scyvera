@@ -52,6 +52,16 @@ reproducible builds; update the digests deliberately to receive upstream fixes.
 Alpine uses musl, so prebuilt glibc binaries and manylinux-only wheels may need
 compatible alternatives or a Debian-based application image.
 
+Dependencies are resolved once into `uv.lock`. The image build exports that lock
+with `uv export --frozen` and installs the result with hash verification, so the
+same commit produces the same runtime dependency set. Change dependencies in
+`pyproject.toml`, then refresh the lock deliberately:
+
+```bash
+uv lock
+uv lock --check
+```
+
 ## Publish (maintainers)
 
 Publishing is a host-side command, not a job in the pull-request gate. The gate

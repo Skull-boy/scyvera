@@ -3,37 +3,53 @@
 # All external images use multi-arch index digests (amd64 + arm64). Keep each
 # builder on the same Python minor version and libc as its runtime:
 # control = Python 3.13 / Debian 13 / glibc; base = Python 3.12 / Alpine / musl.
+FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
+
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS control-deps
+COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /build
-ENV PIP_DISABLE_PIP_VERSION_CHECK=1
-RUN --mount=type=bind,source=requirements-container.txt,target=requirements.txt \
-    --mount=type=cache,target=/root/.cache/pip \
-    pip install --only-binary=:all: --no-compile --target=/opt/python/deps -r requirements.txt \
- && pip install setuptools==84.2.1 wheel==0.48.0
+ENV UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+COPY --link pyproject.toml uv.lock README.md LICENSE ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv export --frozen --no-dev --no-emit-project --no-header --no-annotate \
+      --output-file /tmp/requirements.txt >/dev/null \
+ && uv pip install --python /usr/local/bin/python --target /opt/python/deps \
+      --only-binary=:all: --no-compile --require-hashes -r /tmp/requirements.txt \
+ && uv pip install --python /usr/local/bin/python \
+      --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
 
 FROM control-deps AS control-build
 COPY --link pyproject.toml README.md LICENSE ./
 COPY --link src ./src
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --no-deps --no-build-isolation --no-compile --target=/opt/python/app . \
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --python /usr/local/bin/python \
+      --no-deps --no-build-isolation --no-compile --target=/opt/python/app . \
  && mkdir -p /rootfs/usr/local/bin /rootfs/work \
  && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python \
  && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python3 \
  && ln -s /usr/bin/python3 /rootfs/usr/local/bin/python3.13
 
 FROM python:3.12-alpine3.23@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62 AS base-deps
+COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /build
-ENV PIP_DISABLE_PIP_VERSION_CHECK=1
-RUN --mount=type=bind,source=requirements-container.txt,target=requirements.txt \
-    --mount=type=cache,target=/root/.cache/pip \
-    pip install --only-binary=:all: --no-compile --target=/opt/python/deps -r requirements.txt \
- && pip install setuptools==84.2.1 wheel==0.48.0
+ENV UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+COPY --link pyproject.toml uv.lock README.md LICENSE ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv export --frozen --no-dev --no-emit-project --no-header --no-annotate \
+      --output-file /tmp/requirements.txt >/dev/null \
+ && uv pip install --python /usr/local/bin/python --target /opt/python/deps \
+      --only-binary=:all: --no-compile --require-hashes -r /tmp/requirements.txt \
+ && uv pip install --python /usr/local/bin/python \
+      --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
 
 FROM base-deps AS base-build
 COPY --link pyproject.toml README.md LICENSE ./
 COPY --link src ./src
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --no-deps --no-build-isolation --no-compile --target=/opt/python/app .
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --python /usr/local/bin/python \
+      --no-deps --no-build-isolation --no-compile --target=/opt/python/app .
 
 FROM node:22-alpine3.23@sha256:6868d4695b947ee120bffaa463fecd68cde370d7bfec92955e7c8ac576b4f475 AS node
 

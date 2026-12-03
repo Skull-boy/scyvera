@@ -106,25 +106,27 @@ def test_build_context_is_allowlisted_and_excludes_secrets() -> None:
     lines = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     rules = [line for line in lines if line and not line.startswith("#")]
     assert rules[0] == "**"
-    assert {"!src/**", "!vectors/**", "!pyproject.toml"} <= set(rules)
+    assert {"!src/**", "!vectors/**", "!pyproject.toml", "!uv.lock"} <= set(rules)
     assert rules.index("**/.env.*") > rules.index("!src/**")
 
 
-def test_container_dependency_snapshot_exists_and_is_pinned() -> None:
-    lines = (ROOT / "requirements-container.txt").read_text(encoding="utf-8").splitlines()
-    requirements = [line for line in lines if line and not line.startswith("#")]
-    assert len(requirements) == 7
-    assert all(re.fullmatch(r"[\w-]+==[\d.]+", line) for line in requirements)
-    assert any(line.startswith("PyYAML==") for line in requirements)
-    assert any(line.startswith("jsonschema==") for line in requirements)
+def test_container_dependencies_come_from_the_uv_lock() -> None:
+    lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
+    assert 'requires-python = ">=3.10"' in lock
+    assert 'name = "scyvera"' in lock
+    assert 'name = "pyyaml"' in lock
+    assert 'name = "jsonschema"' in lock
+
+    text = _text()
+    assert "requirements-container.txt" not in text
+    assert text.count("uv export --frozen --no-dev --no-emit-project") == 2
 
 
 def test_dependency_builds_are_cached_and_runtime_only() -> None:
     text = _text()
-    assert text.count("type=bind,source=requirements-container.txt") == 2
-    assert text.count("--only-binary=:all: --no-compile --target=/opt/python/deps") == 2
+    assert text.count("--only-binary=:all: --no-compile --require-hashes -r /tmp/requirements.txt") == 2
     assert text.count("--no-deps --no-build-isolation --no-compile --target=/opt/python/app") == 2
-    assert "type=cache,target=/root/.cache/pip" in text
+    assert "type=cache,target=/root/.cache/uv" in text
     assert "type=cache,target=/etc/apk/cache,sharing=locked" in text
 
 

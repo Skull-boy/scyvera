@@ -9,7 +9,7 @@ on:
       - .github/workflows/container.yml
       - src/**
       - pyproject.toml
-      - requirements-container.txt
+      - uv.lock
       - tests/test_containerfile.py
       - vectors/**
   push:

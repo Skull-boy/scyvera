@@ -3,7 +3,7 @@
 # the build context. Keep README.md/LICENSE: setuptools needs the package metadata.
 **
 !Containerfile
-!requirements-container.txt
+!uv.lock
 !pyproject.toml
 !README.md
 !LICENSE
