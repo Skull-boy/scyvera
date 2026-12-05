@@ -5,7 +5,7 @@ no registry credential, and a new publish workflow would add a governed
 ``AU-CI-002`` finding and change the pinned 92/82/2 covenant. Making that
 change is a contract decision, not a side effect of shipping an image.
 
-The command builds both targets for ``linux/amd64`` and ``linux/arm64`` with
+The command builds all targets for ``linux/amd64`` and ``linux/arm64`` with
 BuildKit SBOM and provenance attestations, pushes them, and signs the resulting
 digest with ``cosign`` (keyless). It never handles a registry token: log in
 with ``docker login ghcr.io`` first.
@@ -39,7 +39,7 @@ __all__ = [
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = "ghcr.io/skull-boy/scyvera"
 PLATFORMS = "linux/amd64,linux/arm64"
-TARGETS = ("control", "base")
+TARGETS = ("control", "base", "base-alpine")
 
 _VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -153,9 +153,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--target",
-        choices=(*TARGETS, "both"),
-        default="both",
-        help="Image target to publish (default: both)",
+        choices=(*TARGETS, "all", "both"),
+        default="all",
+        help="Image target to publish (default: all; both: control and base only)",
     )
     parser.add_argument(
         "--push",
@@ -170,7 +170,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     sha = args.sha or _git_sha()
-    targets = TARGETS if args.target == "both" else (args.target,)
+    if args.target == "all":
+        targets = TARGETS
+    elif args.target == "both":
+        # Preserve the original two-image selection for existing callers.
+        targets = ("control", "base")
+    else:
+        targets = (args.target,)
 
     if args.push:
         _require("docker", "install Docker with buildx")

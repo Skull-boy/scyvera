@@ -25,8 +25,10 @@ pip install scyvera && scyvera audit .
 ```
 
 `ghcr.io/skull-boy/scyvera:control` is the full control plane: `audit`, `init`, `validate`, `lint`,
-`check`, and `vectors`. `ghcr.io/skull-boy/scyvera:base` adds Python, Node, and Rust toolchains and
-runs `scyvera up`. Both are multi-arch (`amd64`/`arm64`) with SBOM and provenance attestations. The
+`check`, and `vectors`. The default `base` target adds Python, Node, and Rust toolchains on
+Debian/glibc and runs `scyvera up`; `base-alpine` is the smaller, opt-in Alpine/musl variant.
+See [container builds and publishing](./docs/container.md) for local builds and registry availability.
+All targets support multi-arch (`amd64`/`arm64`) publishing with SBOM and provenance attestations. The
 native packages remain for teams that want in-process enforcement or cannot run containers.
 
 ## See it run
@@ -226,7 +228,7 @@ are there ([docs/mcp.md](./docs/mcp.md)).
   pinned by a covenant test; they move only through an RFC amendment.
 - **Published images**: `:control` and `:base` are on GHCR for `amd64` and `arm64`, with SBOM and
   provenance attestations. The publish command builds multi-arch and signs the image digest.
-- **The container path is tested**: CI builds both images, runs `scyvera up` in place, and runs the
+- **The container path is tested**: CI builds all three images, runs `scyvera up` in place, and runs the
   host-to-container `scyvera up` flow against `:base`.
 - **[Performance](./docs/performance.md)** on generated 1,000–50,000-file corpora: method,
   hardware class, cache state, and every requested row, all measured.

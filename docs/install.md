@@ -26,9 +26,12 @@ From a checkout instead:
 ```bash
 git clone https://github.com/Skull-boy/scyvera.git
 cd scyvera
-pip install -e ".[dev]"
+uv sync --frozen --extra dev   # or: pip install -e ".[dev]"
 scyvera audit .
 ```
+
+`uv.lock` pins the development environment; `uv sync --frozen` reproduces it
+without changing the lock.
 
 ## Verify the installed distribution
 
