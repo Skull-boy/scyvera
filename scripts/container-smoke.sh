@@ -4,6 +4,7 @@
 # Usage:
 #   scripts/container-smoke.sh [image]        # control image
 #   SMOKE_BASE=1 scripts/container-smoke.sh scyvera:base
+#   SMOKE_BASE=1 SMOKE_LIBC=musl scripts/container-smoke.sh scyvera:base-alpine
 #
 # Requires a running Docker daemon. Exit codes: 0 pass, 1 failure.
 set -euo pipefail
@@ -40,6 +41,23 @@ run() {
 run "$IMAGE" --version
 run --entrypoint python "$IMAGE" -c \
   "import os, pathlib, ssl, sqlite3, bz2, lzma, ctypes, yaml, rpds; assert os.getuid() != 0; assert not pathlib.Path('/src').exists(); assert not pathlib.Path('/build').exists(); assert yaml.__with_libyaml__; assert ssl.create_default_context().cert_store_stats()['x509_ca'] > 0"
+
+# Verify the advertised libc, not just whether Python starts. The toolchains
+# below must compile and execute against that same runtime.
+if [ -n "${SMOKE_LIBC:-}" ]; then
+  run --entrypoint python "$IMAGE" -c '
+import os, pathlib, sys
+expected = sys.argv[1]
+if expected == "glibc":
+    assert os.confstr("CS_GNU_LIBC_VERSION").startswith("glibc ")
+elif expected == "musl":
+    assert pathlib.Path("/etc/alpine-release").is_file()
+    assert list(pathlib.Path("/lib").glob("ld-musl-*.so.1"))
+else:
+    raise AssertionError("unknown libc: " + expected)
+print("libc: " + expected)
+' "$SMOKE_LIBC"
+fi
 
 # 2. Audit is read-only. A clean fixture must score 100 and exit 0 even with a
 #    zero floor, and the read-only mount must still be intact afterwards.

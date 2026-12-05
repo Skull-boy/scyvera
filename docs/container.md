@@ -1,17 +1,18 @@
 # Container images
 
-Scyvera publishes two multi-arch container images, so a user can get the full
+Scyvera provides three multi-arch container targets, so a user can get the full
 control plane without installing a language runtime, and can run an agent in
 any of the three supported languages without choosing a "runtime package."
 
 | Image | Contains | Use |
 |---|---|---|
 | `ghcr.io/skull-boy/scyvera:control` | Python control plane | `audit` (including `--generate`), `init`, `validate`, `lint`, `check`, `vectors` |
-| `ghcr.io/skull-boy/scyvera:base` | `control` + Python, Node, and Rust toolchains | run an agent in any of the three inside one image |
+| `ghcr.io/skull-boy/scyvera:base` | control plane + Python, Node, and Rust toolchains on Debian/glibc | default; supports glibc binaries and manylinux wheels |
+| `ghcr.io/skull-boy/scyvera:base-alpine` | the same toolchains on Alpine/musl | smaller opt-in alternative for musl-compatible workloads |
 
-Both are published for `linux/amd64` and `linux/arm64` with SBOM and provenance
-attestations. CI builds and smoke-tests both images on pull requests, `main`,
-and tags. Publishing is a maintainer command (see below)
+Publishing targets `linux/amd64` and `linux/arm64` with SBOM and provenance
+attestations. CI builds and smoke-tests all three images on image-related pull
+requests, `main`, and tags. Publishing is a maintainer command (see below)
 that builds multi-arch and signs the image digest.
 
 The shared guard is specified in
@@ -30,27 +31,31 @@ The packages are public; no registry login is needed to pull.
 The current release record — index digests, tags, in-image versions, audit
 result, and signer identity — is in
 [releases/1.5.0-container-images.md](releases/1.5.0-container-images.md).
+Local changes do not update GHCR: the Debian default and new `base-alpine` tag
+require a maintainer publish before they are available from the registry.
 
 ## Build locally (maintainers)
 
 ```bash
 docker build -f Containerfile --target control -t scyvera:control .
 docker build -f Containerfile --target base    -t scyvera:base .
+docker build -f Containerfile --target base-alpine -t scyvera:base-alpine .
 ```
 
-The local tags are `scyvera:control` and `scyvera:base`. Use
-`--image scyvera:base` with `scyvera up` to select a local build instead of the
-published image.
+Use `scyvera up --image scyvera:base -- ...` for the local Debian build, or
+`scyvera up --image scyvera:base-alpine -- ...` to opt into Alpine.
 
 Builds require Docker with BuildKit/buildx.
 
 - `control`: distroless Python 3.13 on Debian 13, without a shell or pip.
-- `base`: Alpine 3.23 with Python 3.12, Node 22, Rust 1.100, and native build tools.
+- `base`: Debian 13 slim/glibc with Python 3.12, Node 22, Rust 1.100, and native build tools.
+- `base-alpine`: Alpine 3.23/musl with the same toolchain versions and native build tools.
 
-Both run as non-root. Base images are pinned by tag and SHA256 digest for
+All run as non-root. Base images are pinned by tag and SHA256 digest for
 reproducible builds; update the digests deliberately to receive upstream fixes.
-Alpine uses musl, so prebuilt glibc binaries and manylinux-only wheels may need
-compatible alternatives or a Debian-based application image.
+`base` is also the default when building without `--target`. Choose it for
+glibc compatibility; `base-alpine` requires musllinux wheels or source builds
+instead of manylinux-only wheels.
 
 Dependencies are resolved once into `uv.lock`. The image build exports that lock
 with `uv export --frozen` and installs the result with hash verification, so the
@@ -75,7 +80,7 @@ python -m tools.publish_container --version 1.5.0            # dry run
 python -m tools.publish_container --version 1.5.0 --push     # publish
 ```
 
-The command builds both targets for `linux/amd64` and `linux/arm64`, attaches
+The command builds all three targets for `linux/amd64` and `linux/arm64`, attaches
 BuildKit SBOM and provenance attestations, pushes stable, version, and commit
 tags, and signs the resulting digest with `cosign` (keyless):
 
@@ -86,12 +91,17 @@ ghcr.io/skull-boy/scyvera:control-sha-<short>
 ghcr.io/skull-boy/scyvera:base
 ghcr.io/skull-boy/scyvera:base-1.5.0
 ghcr.io/skull-boy/scyvera:base-sha-<short>
+ghcr.io/skull-boy/scyvera:base-alpine
+ghcr.io/skull-boy/scyvera:base-alpine-1.5.0
+ghcr.io/skull-boy/scyvera:base-alpine-sha-<short>
 ```
 
 It never accepts or stores a registry token. Requirements: Docker with buildx,
 `cosign`, a GHCR login, and an arm64 builder or QEMU/binfmt registered with
 buildx. `--no-sign` exists for local tests only; a release image must be
 signed.
+Use `--target base-alpine` to publish only Alpine; `--target all` is the default.
+The legacy `--target both` still selects only `control` and `base`.
 
 CI publishing is intentionally absent. If the project later decides to publish
 from CI, the contract must declare the container publish capability and the

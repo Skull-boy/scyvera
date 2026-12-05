@@ -9,6 +9,7 @@ import pytest
 from tools.publish_container import (
     DEFAULT_REGISTRY,
     PLATFORMS,
+    TARGETS,
     _digest,
     build_tags,
     buildx_command,
@@ -17,11 +18,12 @@ from tools.publish_container import (
 )
 
 
-def test_build_tags_are_stable_version_and_commit() -> None:
-    assert build_tags(DEFAULT_REGISTRY, "base", "1.4.0", "abc1234") == [
-        f"{DEFAULT_REGISTRY}:base",
-        f"{DEFAULT_REGISTRY}:base-1.4.0",
-        f"{DEFAULT_REGISTRY}:base-sha-abc1234",
+@pytest.mark.parametrize("target", ["control", "base", "base-alpine"])
+def test_build_tags_are_stable_version_and_commit(target: str) -> None:
+    assert build_tags(DEFAULT_REGISTRY, target, "1.4.0", "abc1234") == [
+        f"{DEFAULT_REGISTRY}:{target}",
+        f"{DEFAULT_REGISTRY}:{target}-1.4.0",
+        f"{DEFAULT_REGISTRY}:{target}-sha-abc1234",
     ]
 
 
@@ -38,17 +40,18 @@ def test_build_tags_reject_invalid_input(target: str, version: str, sha: str) ->
         build_tags(DEFAULT_REGISTRY, target, version, sha)
 
 
-def test_buildx_command_pins_platform_attestations_and_target(tmp_path: Path) -> None:
-    tags = build_tags(DEFAULT_REGISTRY, "base", "1.4.0", "abc1234")
-    metadata = tmp_path / "base.json"
+@pytest.mark.parametrize("target", ["control", "base", "base-alpine"])
+def test_buildx_command_pins_platform_attestations_and_target(tmp_path: Path, target: str) -> None:
+    tags = build_tags(DEFAULT_REGISTRY, target, "1.4.0", "abc1234")
+    metadata = tmp_path / f"{target}.json"
 
-    command = buildx_command("base", tags, metadata)
+    command = buildx_command(target, tags, metadata)
 
     assert command[:4] == ["docker", "buildx", "build", "--platform"]
     assert PLATFORMS in command
     assert "--sbom=true" in command
     assert "--provenance=true" in command
-    assert command[command.index("--target") + 1] == "base"
+    assert command[command.index("--target") + 1] == target
     assert command[command.index("--file") + 1] == "Containerfile"
     assert command[command.index("--metadata-file") + 1] == str(metadata)
     assert command[-2:] == ["--push", "."]
@@ -86,26 +89,39 @@ def test_digest_is_none_when_metadata_is_missing_or_empty(tmp_path: Path) -> Non
     assert _digest(empty) is None
 
 
-def test_dry_run_prints_both_targets_without_docker(
+@pytest.mark.parametrize("selection", [[], ["--target", "all"]])
+def test_dry_run_prints_all_targets_without_docker(
     capsys: pytest.CaptureFixture[str],
+    selection: list[str],
 ) -> None:
-    code = main(["--version", "1.4.0", "--sha", "abc1234"])
+    code = main(["--version", "1.4.0", "--sha", "abc1234", *selection])
 
     assert code == 0
     output = capsys.readouterr().out
     assert "docker buildx build" in output
-    assert f"{DEFAULT_REGISTRY}:control" in output
-    assert f"{DEFAULT_REGISTRY}:base" in output
+    assert set(TARGETS) == {"control", "base", "base-alpine"}
+    for target in TARGETS:
+        assert f"--target {target} " in output
+        assert f"{DEFAULT_REGISTRY}:{target}" in output
     assert "dry run" in output
 
 
-def test_dry_run_can_select_one_target(capsys: pytest.CaptureFixture[str]) -> None:
-    code = main(["--version", "1.4.0", "--sha", "abc1234", "--target", "control"])
+@pytest.mark.parametrize("target", ["control", "base", "base-alpine"])
+def test_dry_run_can_select_one_target(capsys: pytest.CaptureFixture[str], target: str) -> None:
+    code = main(["--version", "1.4.0", "--sha", "abc1234", "--target", target])
 
     assert code == 0
     output = capsys.readouterr().out
-    assert f"{DEFAULT_REGISTRY}:control" in output
-    assert f"{DEFAULT_REGISTRY}:base" not in output
+    assert f"--target {target} " in output
+    assert output.count("docker buildx build") == 1
+
+
+def test_legacy_both_selection_keeps_the_original_pair(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--version", "1.4.0", "--sha", "abc1234", "--target", "both"]) == 0
+    output = capsys.readouterr().out
+    assert "--target control " in output
+    assert "--target base " in output
+    assert "--target base-alpine " not in output
 
 
 def test_invalid_version_exits_two(capsys: pytest.CaptureFixture[str]) -> None:

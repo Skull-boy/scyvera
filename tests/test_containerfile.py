@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +22,16 @@ _CURL_PIPE = re.compile(r"curl[^\n]*\|\s*(?:ba)?sh\b", re.IGNORECASE)
 
 def _text() -> str:
     return CONTAINERFILE.read_text(encoding="utf-8")
+
+
+def _stage(name: str) -> tuple[str, str]:
+    match = re.search(
+        rf"^FROM (\S+) AS {re.escape(name)}\n(.*?)(?=^FROM |\Z)",
+        _text(),
+        re.MULTILINE | re.DOTALL,
+    )
+    assert match is not None, f"missing stage: {name}"
+    return match.group(1), match.group(2)
 
 
 def test_every_external_base_is_digest_pinned() -> None:
@@ -43,9 +54,15 @@ def test_no_curl_to_shell_installer() -> None:
     )
 
 
-def test_rust_comes_from_the_pinned_stage() -> None:
+@pytest.mark.parametrize("target,rust_stage", [("base", "rust"), ("base-alpine", "rust-alpine")])
+def test_rust_comes_from_the_pinned_stage(target: str, rust_stage: str) -> None:
     text = _text()
-    copies = [line for line in text.splitlines() if line.startswith("COPY ") and "--from=rust" in line]
+    _, runtime = _stage(target)
+    copies = [
+        line
+        for line in runtime.splitlines()
+        if line.startswith("COPY ") and f"--from={rust_stage} " in line
+    ]
     assert any(line.endswith("/usr/local/rustup /usr/local/rustup") for line in copies)
     assert any(line.endswith("/usr/local/cargo/bin /usr/local/cargo/bin") for line in copies)
     assert all("--chown=10001:10001" in line for line in copies)
@@ -53,19 +70,42 @@ def test_rust_comes_from_the_pinned_stage() -> None:
     assert "chown -R" not in text
 
 
-def test_toolchains_share_alpine_and_musl() -> None:
-    images = [
-        match.group(1)
-        for line in _text().splitlines()
-        if (match := _FROM.match(line.strip())) and "@sha256:" in match.group(1)
-    ]
-    universal_images = [image for image in images if image.startswith(("node:", "rust:", "python:3.12-"))]
-    assert len(universal_images) >= 3
-    assert all("-alpine3.23@sha256:" in image for image in universal_images)
+@pytest.mark.parametrize(
+    "target,deps,build,node,rust,python_tag,node_tag,rust_tag",
+    [
+        (
+            "base", "base-deps", "base-build", "node", "rust",
+            "python:3.12-slim-trixie", "node:22-trixie-slim", "rust:1.100-slim-trixie",
+        ),
+        (
+            "base-alpine", "alpine-deps", "alpine-build", "node-alpine", "rust-alpine",
+            "python:3.12-alpine3.23", "node:22-alpine3.23", "rust:1.100-alpine3.23",
+        ),
+    ],
+)
+def test_toolchains_match_the_runtime_libc(
+    target: str,
+    deps: str,
+    build: str,
+    node: str,
+    rust: str,
+    python_tag: str,
+    node_tag: str,
+    rust_tag: str,
+) -> None:
+    image, runtime = _stage(target)
+    assert image.startswith(python_tag + "@sha256:")
+    assert _stage(deps)[0] == image  # Same Python version, libc, and digest.
+    assert _stage(build)[0] == deps
+    assert _stage(node)[0].startswith(node_tag + "@sha256:")
+    assert _stage(rust)[0].startswith(rust_tag + "@sha256:")
+    for source in (deps, build, node, rust):
+        assert f"--from={source} " in runtime
 
 
-def test_base_preserves_runtime_defaults() -> None:
-    base = _text().split(" AS base\n", 1)[1]
+@pytest.mark.parametrize("target", ["base", "base-alpine"])
+def test_base_preserves_runtime_defaults(target: str) -> None:
+    _, base = _stage(target)
     for setting in (
         "/usr/local/cargo/bin:",
         "SCYVERA_CONTAINER=1",
@@ -78,19 +118,29 @@ def test_base_preserves_runtime_defaults() -> None:
         assert setting in base
 
 
-def test_python_build_artifacts_stay_in_the_builder() -> None:
-    text = _text()
-    build, runtime = text.split(" AS control\n", 1)
-    control = runtime.split(" AS base\n", 1)[0]
+def test_debian_is_the_default_build_target() -> None:
+    stages = [match.group(2) for line in _text().splitlines() if (match := _FROM.match(line))]
+    assert stages[-1] == "base"
+    assert "apt-get install -y --no-install-recommends" in _stage("base")[1]
+    assert "apk add build-base" in _stage("base-alpine")[1]
+
+
+@pytest.mark.parametrize(
+    "target,build_stage",
+    [("control", "control-build"), ("base", "base-build"), ("base-alpine", "alpine-build")],
+)
+def test_python_build_artifacts_stay_in_the_builder(target: str, build_stage: str) -> None:
+    _, build = _stage(build_stage)
+    _, runtime = _stage(target)
     assert "--no-build-isolation --no-compile --target=/opt/python/app" in build
-    assert "COPY --link --from=control-build /opt/python/app /opt/python/app" in control
-    assert "COPY --link src" not in control
-    assert "pip install" not in control
+    assert f"COPY --link --from={build_stage} /opt/python/app /opt/python/app" in runtime
+    assert "COPY --link src" not in runtime
+    assert "pip install" not in runtime
 
 
-def test_rust_docs_are_removed_before_copying_the_toolchain() -> None:
-    text = _text()
-    rust = text.split(" AS rust\n", 1)[1].split("FROM python:", 1)[0]
+@pytest.mark.parametrize("stage", ["rust", "rust-alpine"])
+def test_rust_docs_are_removed_before_copying_the_toolchain(stage: str) -> None:
+    _, rust = _stage(stage)
     assert "/usr/local/rustup/toolchains/*/share/doc" in rust
     assert "/usr/local/rustup/toolchains/*/share/man" in rust
     assert "strip --strip-unneeded" in rust
@@ -122,24 +172,33 @@ def test_container_dependencies_come_from_the_uv_lock() -> None:
 
     text = _text()
     assert "requirements-container.txt" not in text
-    assert text.count("uv export --frozen --no-dev --no-emit-project") == 2
+    assert text.count("uv export --frozen --no-dev --no-emit-project") == 3
 
 
 def test_dependency_builds_are_cached_and_runtime_only() -> None:
     text = _text()
-    assert text.count("--only-binary=:all: --no-compile --require-hashes -r /tmp/requirements.txt") == 2
-    assert text.count("--no-deps --no-build-isolation --no-compile --target=/opt/python/app") == 2
+    assert text.count("--only-binary=:all: --no-compile --require-hashes -r /tmp/requirements.txt") == 3
+    assert text.count("--no-deps --no-build-isolation --no-compile --target=/opt/python/app") == 3
     assert "type=cache,target=/root/.cache/uv" in text
     assert "type=cache,target=/etc/apk/cache,sharing=locked" in text
+    assert "type=cache,target=/var/cache/apt,sharing=locked" in text
+    assert "type=cache,target=/var/lib/apt/lists,sharing=locked" in text
+    for stage in ("control-deps", "base-deps", "alpine-deps"):
+        assert "COPY --link pyproject.toml uv.lock ./" in _stage(stage)[1]
+        assert "COPY --link pyproject.toml uv.lock README.md" not in _stage(stage)[1]
 
 
-def test_the_images_finish_as_a_non_root_user() -> None:
+@pytest.mark.parametrize(
+    "target,user",
+    [("control", "nonroot:nonroot"), ("base", "scyvera"), ("base-alpine", "scyvera")],
+)
+def test_the_images_finish_as_a_non_root_user(target: str, user: str) -> None:
     users = [
         line.strip()
-        for line in _text().splitlines()
+        for line in _stage(target)[1].splitlines()
         if line.strip().startswith("USER ")
     ]
-    assert users[-1] == "USER scyvera"
+    assert users[-1] == f"USER {user}"
 
 
 def test_container_workflow_runs_for_every_image_input_on_pull_requests() -> None:
@@ -173,14 +232,20 @@ def test_container_workflow_builds_targets_in_parallel_with_cache() -> None:
     assert workflow["concurrency"]["cancel-in-progress"] is True
     assert job["timeout-minutes"] == 45
 
-    # Both targets are independent, so they run as parallel matrix cells.
+    # Each target builds and runs on its own runner, with a separate cache.
     strategy = job["strategy"]
     assert strategy["fail-fast"] is False
     targets = {entry["target"]: entry for entry in strategy["matrix"]["include"]}
-    assert set(targets) == {"control", "base"}
+    assert set(targets) == {"control", "base", "base-alpine"}
     assert targets["control"]["base"] is False
-    assert targets["base"]["base"] is True
-    assert targets["base"]["host_up"] is True
+    assert targets["control"]["libc"] == "glibc"
+    for target, libc in (("base", "glibc"), ("base-alpine", "musl")):
+        assert targets[target]["base"] is True
+        assert targets[target]["host_up"] is True
+        assert targets[target]["libc"] == libc
+    smoke = next(step for step in steps if step.get("name", "").startswith("Smoke-test"))
+    assert smoke["env"]["SMOKE_LIBC"] == "${{ matrix.libc }}"
+    assert smoke["run"] == "bash scripts/container-smoke.sh scyvera:${{ matrix.target }}"
 
     buildx = [step for step in steps if step.get("uses", "").startswith("docker/setup-buildx-action@")]
     assert len(buildx) == 1

@@ -42,9 +42,9 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-    # Both targets build on every trigger: an untested image is worse than a
-    # slower check. They share no stages, so run them on separate runners
-    # instead of one after the other. fail-fast: false keeps the control
+    # All targets build on every trigger: an untested image is worse than a
+    # slower check. Run them on separate runners instead of one after the
+    # other. fail-fast: false keeps the control
     # result even if the heavier base image fails.
     strategy:
       fail-fast: false
@@ -53,9 +53,15 @@ jobs:
           - target: control
             base: false
             host_up: false
+            libc: glibc
           - target: base
             base: true
             host_up: true
+            libc: glibc
+          - target: base-alpine
+            base: true
+            host_up: true
+            libc: musl
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (pinned 2026-11-06)
@@ -94,6 +100,7 @@ jobs:
         env:
           SMOKE_BASE: ${{ matrix.base && '1' || '0' }}
           SMOKE_HOST_UP: ${{ matrix.host_up && '1' || '0' }}
+          SMOKE_LIBC: ${{ matrix.libc }}
         run: bash scripts/container-smoke.sh scyvera:${{ matrix.target }}
 
       - name: Report image size and runtime user
