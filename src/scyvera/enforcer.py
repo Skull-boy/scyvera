@@ -143,6 +143,37 @@ def _contains_irreversible_phrase(text: str) -> bool:
     return False
 
 
+def _same_action(left: str, right: str) -> bool:
+    """Exact action-identifier equality, ignoring whitespace only.
+
+    Legacy contracts sometimes write identifiers as ``github: issues:write``.
+    Removing spaces preserves that spelling without introducing substring or
+    case-insensitive matching (GHSA-525c-rqqr-5hc9).
+    """
+    return left.strip().replace(" ", "") == right.strip().replace(" ", "")
+
+
+def _qualified_identifiers(resource: str, action: str) -> tuple[str, str]:
+    """Return the two exact qualified spellings of ``resource`` + ``action``.
+
+    The runtime and the shipped gateway use ``:`` (``tasks:read``) and ``.``
+    (``github.merge``) as separators. Both are whole-identifier concatenations,
+    never substrings, so accepting both keeps existing contracts working
+    without widening authorization (GHSA-525c-rqqr-5hc9).
+    """
+    return (f"{resource}:{action}", f"{resource}.{action}")
+
+
+def _is_qualified_identifier(text: str) -> bool:
+    """Whether ``text`` already names a resource+action pair.
+
+    A v1 permission mapping such as ``github.read: read`` uses a qualified key.
+    That key may authorize exactly itself, but a bare service key such as
+    ``github`` may not, or every action on the service would be admitted.
+    """
+    return any(separator in text for separator in (":", "."))
+
+
 # =============================================================================
 # Immutability Primitives (Principle 3 & Threat T5 / T9)
 # =============================================================================
@@ -1505,7 +1536,12 @@ class ContractEnforcer:
             )
 
     def _is_action_declared(self, action_name: str, action_type: str) -> tuple[bool, str]:
-        """Check if an action is declared in the loaded contract."""
+        """Check if an action is declared in the loaded contract.
+
+        Matching is exact and structured. Free-text descriptions, substring
+        matches, prefix/remainder rules, and bare ``actions[]`` tokens never
+        authorize a gated call (GHSA-525c-rqqr-5hc9).
+        """
         clean_action = action_name.strip()
 
         if action_type == "permission":
@@ -1513,32 +1549,44 @@ class ContractEnforcer:
             declared_perms = self._frozen_contract.get("permissions", [])
             for p in declared_perms:
                 if isinstance(p, str):
-                    if clean_action == p.strip() or clean_action.replace(" ", "") == p.replace(" ", ""):
+                    if _same_action(clean_action, p):
                         return True, field_name
                 elif isinstance(p, dict):
-                    # v1 format: {"github": "issues:write"}
+                    # v1 format: {"github": "issues:write"} -> github:issues:write
+                    # or github.issues:write. A bare key or bare value never
+                    # authorizes a gated call. A key that is already qualified
+                    # ({"github.read": "read"}) authorizes exactly that key.
                     for k, v in p.items():
-                        if k != "resource" and k != "actions":
-                            combined = f"{k}:{v}".replace(" ", "")
-                            if clean_action.replace(" ", "") in (combined, f"{k}", str(v)):
+                        if k in ("resource", "actions"):
+                            continue
+                        if not (isinstance(k, str) and isinstance(v, str)):
+                            continue
+                        for identifier in _qualified_identifiers(k, v):
+                            if _same_action(clean_action, identifier):
                                 return True, field_name
-                    # v1.1 format: {"resource": "github_issues", "actions": ["read", "write"]}
+                        if _is_qualified_identifier(k) and _same_action(
+                            clean_action, k
+                        ):
+                            return True, field_name
+                    # v1.1 format: {"resource": "github_issues", "actions": ["read"]}
+                    # Only the qualified resource+action identifier matches; the
+                    # bare resource or a bare actions[] token is not enough.
                     res = p.get("resource")
                     acts = p.get("actions", [])
-                    if res:
-                        if clean_action == res:
-                            return True, field_name
+                    if isinstance(res, str):
                         for act in acts:
-                            if clean_action in (f"{res}:{act}", f"{res}: {act}", act):
-                                return True, field_name
+                            if not isinstance(act, str):
+                                continue
+                            for identifier in _qualified_identifiers(res, act):
+                                if _same_action(clean_action, identifier):
+                                    return True, field_name
             return False, field_name
 
         elif action_type == "side_effect":
             field_name = "side_effects"
             # Single source of truth. RFC 0005 §4.3 requires the irreversible
             # check to use exactly this matching algorithm, so both the gate
-            # and the draft-mode floor call it rather than duplicating the
-            # string rules.
+            # and the draft-mode floor call it rather than duplicating rules.
             matches = self._matching_side_effect_declarations(clean_action)
             return bool(matches), field_name
 
@@ -1548,44 +1596,40 @@ class ContractEnforcer:
         self,
         action_name: str,
     ) -> list[Any]:
-        """Return side-effect declarations matching ``action_name``.
+        """Return side-effect declarations matching ``action_name`` exactly.
 
-        The matching algorithm is copied verbatim from the side-effect branch
-        of :meth:`_is_action_declared`; RFC 0005 §4.3 explicitly does not
-        narrow or widen it.
+        A structured declaration matches only by exact ``type``, ``resource``,
+        or ``resource:type`` (case-insensitive, as side-effect fields are
+        normalized). A legacy v1 string declaration matches only the whole
+        string. The free-text ``description`` is never an authorization key,
+        and there is no substring or prefix/remainder fallback.
+
+        RFC 0005 §4.3's irreversibility check reuses this matcher, so the
+        security fix and the draft-mode floor stay on one algorithm.
         """
-        clean_action = action_name.strip()
-        clean_lower = clean_action.lower()
+        clean_lower = action_name.strip().lower()
         matches: list[Any] = []
 
         for se in self._frozen_contract.get("side_effects", []):
             if isinstance(se, str):
-                if (
-                    clean_lower in se.lower()
-                    or clean_action == se
-                    or se.lower() in clean_lower
-                ):
+                if clean_lower == se.strip().lower():
                     matches.append(se)
-            elif isinstance(se, dict):
-                se_type = se.get("type", "").lower()
-                se_res = se.get("resource", "").lower()
-                se_desc = se.get("description", "").lower()
-                if clean_lower in (se_type, se_res, f"{se_res}:{se_type}"):
-                    matches.append(se)
-                    continue
-                if se_res and clean_lower.startswith(se_res):
-                    remainder = clean_lower[len(se_res):].lstrip(":-_ ")
-                    if remainder and (
-                        remainder in se_type
-                        or se_type in remainder
-                        or remainder in se_desc
-                    ):
-                        matches.append(se)
-                        continue
-                if clean_lower in se_desc or (
-                    se_type and clean_lower in se_type
-                ):
-                    matches.append(se)
+                continue
+
+            if not isinstance(se, dict):
+                continue
+
+            se_type = se.get("type", "")
+            se_res = se.get("resource", "")
+            se_type = se_type.strip().lower() if isinstance(se_type, str) else ""
+            se_res = se_res.strip().lower() if isinstance(se_res, str) else ""
+
+            identifiers = {value for value in (se_type, se_res) if value}
+            if se_type and se_res:
+                identifiers.update(_qualified_identifiers(se_res, se_type))
+
+            if clean_lower in identifiers:
+                matches.append(se)
 
         return matches
 
@@ -1620,23 +1664,34 @@ class ContractEnforcer:
         return False
 
     def _check_approval_required(self, action_name: str) -> tuple[bool, dict[str, Any]]:
-        """Determine if an action hits an approval requirement."""
+        """Determine if an action hits an approval requirement.
+
+        Approval identifiers are matched exactly (whitespace-insensitive)
+        against the same identifier used at the gate. Substring matching is
+        forbidden (GHSA-525c-rqqr-5hc9): it both skipped real approvals and
+        falsely bound unrelated actions to approval rules.
+        """
         clean_action = action_name.strip()
 
         # Check v1 approval_points list
         approval_points = self._frozen_contract.get("approval_points", [])
         for ap in approval_points:
-            if isinstance(ap, str) and (clean_action == ap.strip() or ap.strip() in clean_action):
+            if isinstance(ap, str) and _same_action(clean_action, ap):
                 return True, {"channel": "manual", "timeout": "unspecified", "approver": "human"}
 
         # Check v1.1 approvals list
         approvals = self._frozen_contract.get("approvals", [])
         for ap in approvals:
-            if isinstance(ap, str) and (clean_action == ap.strip() or ap.strip() in clean_action):
-                return True, {"action": ap, "required": True, "approver": "human"}
+            if isinstance(ap, str):
+                if _same_action(clean_action, ap):
+                    return True, {"action": ap, "required": True, "approver": "human"}
             elif isinstance(ap, dict):
                 act = ap.get("action", "")
-                if ap.get("required", True) and (clean_action == act or act in clean_action or clean_action in act):
+                if (
+                    ap.get("required", True)
+                    and isinstance(act, str)
+                    and _same_action(clean_action, act)
+                ):
                     return True, dict(ap)
 
         # RFC 0005 §4.2: in draft mode an irreversible action defaults to a

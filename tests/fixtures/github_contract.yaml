@@ -30,9 +30,9 @@ outputs:
   - name: result
     type: string
 permissions:
-  - resource: github.read
+  - resource: github
     actions: [read]
-  - resource: qdrant.search
+  - resource: qdrant
     actions: [search]
 side_effects:
   - type: merge

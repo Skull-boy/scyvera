@@ -50,7 +50,7 @@ From the Telegram → GitHub → Antigravity pipeline: the boundary sits after a
 ## Runtime Enforcement in Scyvera
 
 In the `scyvera` runtime engine, approval boundaries are enforced by `ContractEnforcer`:
-1. When a gated action matches an entry in `approval_points` (v1) or `approvals` (v1.1), `ContractEnforcer` halts execution immediately and raises `ApprovalPendingError`.
+1. When a gated action matches an entry in `approval_points` (v1) or `approvals` (v1.1) exactly (whitespace-insensitive, using the same identifier as the gate), `ContractEnforcer` halts execution immediately and raises `ApprovalPendingError`.
 2. Execution cannot proceed until manual approval is recorded via `enforcer.approve(action_name)`.
 3. Every pending and granted approval creates an immutable record in the audit log (`AuditEntry`).
 4. Additionally, semantic rule `AC201` flags high- or critical-risk contracts that declare no approval boundaries, and rule `AC302` flags irreversible side effects (`irreversible: true`) lacking approvals.

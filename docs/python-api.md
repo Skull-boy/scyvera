@@ -51,6 +51,12 @@ The `ContractEnforcer` protects your agent's execution boundaries in Python by e
 **Default-Deny**: any undeclared permission or side effect raises `ContractViolationError`, and any
 action requiring approval raises `ApprovalPendingError`.
 
+Matching is exact. A side effect is declared by its `type`, `resource`, or a qualified
+`resource:type` / `resource.type` identifier; a structured permission is declared by
+`resource:action` (or `resource.action`). Free-text `description`, substrings, and bare
+`actions[]` tokens never authorize a call. Approvals are matched with the same identifier used
+at the gate.
+
 ### File-based contract gating
 
 ```python
