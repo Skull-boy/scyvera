@@ -348,7 +348,7 @@ expensive and conditional.
 
 | Task | Deliverable | Acceptance |
 |---|---|---|
-| **DA-0** | **Drafted-on 2026-12-06 on `docs/da-0-docker-agent`.** RFC 0008: Docker owns isolation; Scyvera owns contract, decision, and evidence. Decides the `tool_guard` process contract, the read-only contract/hash rule, fail-closed semantics, and the DA order. | RFC merged; no engine or schema change |
+| **DA-0** | **Shipped-on 2026-12-06 on `docs/da-0-docker-agent` (PR #123).** RFC 0008: Docker owns isolation; Scyvera owns contract, decision, and evidence. Decides the `tool_guard` process contract, the read-only contract/hash rule, fail-closed semantics, and the DA order. | RFC merged; no engine or schema change |
 | **DA-1** | `scyvera tool-guard`: Docker Agent `tool_guard` hook JSON → contract evaluation → verdict JSON; read-only mapping sidecar; trace JSONL | Allow/deny/ask, undeclared action, unmapped tool, malformed stdin, contract hash mismatch, escaping symlink, and crash tests; no network; dogfood unchanged |
 | **DA-2** | `scyvera export docker-agent`: starter agent config + mapping from a contract, with `runtime.sandbox: true` and the guard hook | `docker agent run --exec` loads it; declared read allowed; undeclared shell denied; no silent overwrite; contract staged read-only |
 | **DA-3** | `scyvera setup --host docker-agent [--project] [--uninstall]`: global hook drop-in, skill, optional `serve-mcp` config, guard-binary check | Idempotent; no shared-config edits; uninstall clean; sandboxed run fails closed with an actionable message when `scyvera` is absent |
@@ -438,4 +438,4 @@ amendment and two separate test suites, never two drifting copies.
 - GE-4/GE-4b: shipped and proven (npm `0.1.1` staged over OIDC, provenance verified).
 - GE-5: built 2026-11-21 (PR #97) and published 2026-11-23 — `0.1.0` as a maintainer bootstrap, `0.1.1` through the OIDC workflow (`runtimes/rs/PUBLISHING.md`).
 - GE-6 (Rust audit binary): conditional, deferred.
-- DA-0 (Docker Agent integration RFC): drafted 2026-12-06 (PR pending); DA-1 is next.
+- DA-0 (Docker Agent integration RFC): shipped 2026-12-06 (PR #123); DA-1 is next.
