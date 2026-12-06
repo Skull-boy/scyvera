@@ -601,6 +601,72 @@ def build_parser() -> argparse.ArgumentParser:
         help="Command to run, after --",
     )
 
+    # tool-guard subcommand (RFC 0008, DA-1). This is a protocol process, not
+    # an interactive command: Docker Agent invokes it once per tool call with
+    # the hook payload on stdin and reads one verdict from stdout.
+    tool_guard_parser = subparsers.add_parser(
+        "tool-guard",
+        help="Evaluate one Docker Agent tool_guard hook payload from stdin.",
+        description=(
+            "Read one Docker Agent tool_guard payload from stdin, map the tool "
+            "name to a contract action through a read-only mapping sidecar, "
+            "and write one allow/ask/deny verdict to stdout. Every failure is "
+            "a deny. The contract must be outside the writable workspace or "
+            "pinned with --expect-sha256; the mapping and registry must be "
+            "outside the workspace."
+        ),
+        epilog=(
+            "exit codes: 0 verdict emitted (including deny), 2 usage error. "
+            "Docker Agent treats a nonzero exit or malformed output as a deny."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+
+    tool_guard_parser.add_argument(
+        "--contract",
+        type=Path,
+        required=True,
+        help="Path to the governing contract.yaml (read-only or hash-pinned)",
+    )
+
+    tool_guard_parser.add_argument(
+        "--mapping",
+        type=Path,
+        required=True,
+        help="Path to the read-only Docker Agent mapping sidecar",
+    )
+
+    tool_guard_parser.add_argument(
+        "--expect-sha256",
+        type=str,
+        default=None,
+        help=(
+            "Expected SHA-256 of the contract; required when the contract is "
+            "inside the writable workspace"
+        ),
+    )
+
+    tool_guard_parser.add_argument(
+        "--registry",
+        type=Path,
+        default=None,
+        help="Optional registry JSONL path for the identity cross-check",
+    )
+
+    tool_guard_parser.add_argument(
+        "--mode",
+        choices=["full", "draft"],
+        default="full",
+        help="Contract load mode (default: full)",
+    )
+
+    tool_guard_parser.add_argument(
+        "--trace",
+        type=Path,
+        default=None,
+        help="Optional JSONL decision log to append to",
+    )
+
     # promote subcommand (RFC 0005 §5.5). This is a human-only surface; it is
     # deliberately not exposed as an MCP tool or skill script (§5.6).
     promote_parser = subparsers.add_parser(        "promote",
@@ -1090,6 +1156,95 @@ def run_init(
         yaml.dump(contract_data, f, sort_keys=False)
 
     print(f"CREATED {output_path} (spec version {spec_version})")
+    return 0
+
+
+def run_tool_guard(
+    contract_path: Path,
+    mapping_path: Path,
+    *,
+    expect_sha256: str | None = None,
+    registry_path: Path | None = None,
+    mode: str = "full",
+    trace_path: Path | None = None,
+    stdin=None,
+    stdout=None,
+) -> int:
+    """Evaluate one Docker Agent ``tool_guard`` payload and emit a verdict.
+
+    Exit code is ``0`` whenever a verdict is written, including a deny: Docker
+    Agent treats a nonzero exit as a guard failure, and the deny payload is the
+    actionable form. ``2`` is reserved for argument parsing, which argparse
+    handles before this function runs. A trace-write failure flips an otherwise
+    allowed decision to a deny (RFC 0008 §3.7).
+    """
+    from .tool_guard import (
+        append_trace,
+        deny_decision,
+        evaluate_hook,
+    )
+
+    source = stdin if stdin is not None else sys.stdin
+    sink = stdout if stdout is not None else sys.stdout
+
+    payload: object = {}
+    try:
+        raw = source.read()
+        payload = json.loads(raw)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        decision = deny_decision(
+            "malformed-input",
+            f"cannot read hook payload from stdin: {error}",
+            contract_path=str(contract_path),
+            mode=mode,
+        )
+    else:
+        try:
+            decision = evaluate_hook(
+                payload,
+                contract_path=contract_path,
+                mapping_path=mapping_path,
+                expect_sha256=expect_sha256,
+                registry_path=registry_path,
+                mode=mode,
+            )
+        except Exception as error:  # last-resort fail-closed boundary
+            # evaluate_hook returns denies for expected failures. This catches
+            # only the unexpected (for example a symlink loop in a path
+            # helper), so the agent still receives a valid deny payload instead
+            # of a traceback and a bare nonzero exit.
+            decision = deny_decision(
+                "internal-error",
+                f"guard crashed before a verdict: {error}",
+                contract_path=str(contract_path),
+                mode=mode,
+            )
+
+    if trace_path is not None:
+        trace_payload = payload if isinstance(payload, dict) else {}
+        try:
+            append_trace(trace_path, trace_payload, decision)
+        except OSError as error:
+            decision = deny_decision(
+                "trace-error",
+                f"cannot write decision log {trace_path}: {error}",
+                action=decision.action,
+                action_type=decision.action_type,
+                contract_path=decision.contract_path,
+                contract_sha256=decision.contract_sha256,
+                registry_entry_id=decision.registry_entry_id,
+                mode=mode,
+            )
+
+    sink.write(
+        json.dumps(
+            decision.to_payload(),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
+    sink.flush()
     return 0
 
 
@@ -1586,6 +1741,16 @@ def main() -> int:
             workspace_ro=args.workspace_ro,
             dry_run=args.dry_run,
             argv=args.argv,
+        )
+
+    if args.command == "tool-guard":
+        return run_tool_guard(
+            args.contract,
+            args.mapping,
+            expect_sha256=args.expect_sha256,
+            registry_path=args.registry,
+            mode=args.mode,
+            trace_path=args.trace,
         )
 
     if args.command == "validate":

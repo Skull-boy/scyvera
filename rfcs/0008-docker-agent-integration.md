@@ -18,7 +18,7 @@
 
 # RFC 0008: Docker Agent Integration — Docker Owns Isolation, Scyvera Owns Contract and Evidence
 
-- **Status**: Draft (DA-0)
+- **Status**: Draft (DA-0 decision; DA-1 implemented)
 - **Author**: Scyvera Core Team / Agent Contracts Working Group
 - **Created**: 2026-12-06
 - **Target**: Scyvera 1.6.0; Docker Agent (YAML/HCL agent runtime) and Docker
