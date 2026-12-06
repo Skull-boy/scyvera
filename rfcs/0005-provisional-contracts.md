@@ -412,11 +412,12 @@ Action requires human confirmation prior to execution (irreversible in draft mod
 An action is irreversible for the purpose of §4.2 if either condition holds:
 
 1. **Declared irreversible.** The matching side-effect declaration carries
-   `irreversible: true` (`side_effects[].irreversible`). Matching follows the
-   existing `_is_action_declared()` semantics for side effects: the action name
-   matches the declaration's `type`, `resource`, `resource:type`, description,
-   or the existing prefix/remainder rule. This RFC does not narrow or widen the
-   existing matching algorithm.
+   `irreversible: true` (`side_effects[].irreversible`). Matching is exact and
+   uses the same identifiers as the gate: the action name equals the
+   declaration's `type`, `resource`, or a qualified `resource:type` /
+   `resource.type` pair. A free-text `description` is never an authorization
+   key, and there is no substring or prefix/remainder rule
+   (GHSA-525c-rqqr-5hc9).
 2. **Closed verb set.** The action name or the matching side-effect
    declaration's `type`, `resource`, or `description`, after normalization,
    contains one of the following closed set members as a whole phrase:

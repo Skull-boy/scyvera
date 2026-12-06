@@ -71,10 +71,17 @@ def test_allowed_permission_passes_gate_and_logs():
 
 
 def test_allowed_side_effect_passes_gate_and_logs():
-    """An allowed side effect executes and creates an ALLOWED audit entry."""
-    enforcer = ContractEnforcer.load(DUPLICATE_ISSUE_CONTRACT)
+    """An allowed side effect executes and creates an ALLOWED audit entry.
 
-    @enforcer.gate("comment", "side_effect")
+    Uses the structured v1.1 fixture and the exact ``resource:type``
+    identifier. Free-text prose in a legacy v1 contract never authorizes a
+    short action token (GHSA-525c-rqqr-5hc9).
+    """
+    enforcer = ContractEnforcer.load(
+        LIFECYCLE_FIXTURES / "lifecycle-request-response.yaml"
+    )
+
+    @enforcer.gate("github_issues:comment", "side_effect")
     def write_comment(body: str) -> bool:
         return True
 
@@ -82,7 +89,7 @@ def test_allowed_side_effect_passes_gate_and_logs():
 
     audit = enforcer.get_audit_log()
     assert len(audit) == 1
-    assert audit[0].action_name == "comment"
+    assert audit[0].action_name == "github_issues:comment"
     assert audit[0].action_type == "side_effect"
     assert audit[0].decision == "ALLOWED"
     assert audit[0].contract_field_reference == "side_effects"
@@ -158,7 +165,7 @@ side_effects:
     resource: prod_cluster
     description: Deploys code to production
 approvals:
-  - action: prod_cluster:deploy
+  - action: prod_cluster:deployment
     required: true
     approver: secops_lead
     channel: telegram
@@ -180,7 +187,7 @@ risk:
 
     enforcer = ContractEnforcer.load(contract_file)
 
-    @enforcer.gate("prod_cluster:deploy", "side_effect")
+    @enforcer.gate("prod_cluster:deployment", "side_effect")
     def deploy_to_prod():
         return "Deployed!"
 
@@ -189,7 +196,7 @@ risk:
         deploy_to_prod()
 
     err = exc_info.value
-    assert err.action_name == "prod_cluster:deploy"
+    assert err.action_name == "prod_cluster:deployment"
     assert err.approval_config["approver"] == "secops_lead"
     assert err.approval_config["channel"] == "telegram"
     assert err.approval_config["timeout"] == "15m"
@@ -199,7 +206,7 @@ risk:
     assert audit[0].decision == "PENDING"
 
     # Manual approval unblocks the action
-    enforcer.approve("prod_cluster:deploy", token="AUTH_TOKEN_999")
+    enforcer.approve("prod_cluster:deployment", token="AUTH_TOKEN_999")
     res = deploy_to_prod()
     assert res == "Deployed!"
 

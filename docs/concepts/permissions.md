@@ -79,6 +79,8 @@ def post_comment(...):
 ```
 If `github_issues:write` is not declared in the loaded contract, `ContractViolationError` is raised immediately. Scyvera denies unauthorized actions loudly by default rather than warning or silently skipping.
 
+Permission matching is exact and qualified. For a structured entry (`resource: github_issues`, `actions: [write]`), the gate must name `github_issues:write` (or `github_issues.write`); the bare resource or a bare `write` token is not enough. Legacy v1 dict entries require the same qualified `service:value` form; a key that is already qualified (`github.read: read`) authorizes exactly that key and nothing else.
+
 ---
 
 ## Worked example
