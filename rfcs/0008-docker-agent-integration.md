@@ -175,17 +175,19 @@ tool_guard:
         args:
           - tool-guard
           - --contract
-          - ~/.config/cagent/scyvera/contract.yaml
+          - /absolute/read-only/path/contract.yaml
           - --mapping
-          - ~/.config/cagent/scyvera/mapping.yaml
+          - /absolute/read-only/path/mapping.yaml
           - --expect-sha256
           - "<64-hex>"
         timeout: 10
 ```
 
-The hook command **must** be an installed executable on a read-only path (or a
-path inside the read-only config directory), never a script in the writable
-workspace. Otherwise the agent can edit the guard itself.
+`setup` writes absolute paths; the paths above are placeholders, not a
+recommended location. The hook command **must** be an installed executable on a
+read-only path (or a path inside the read-only config directory), never a
+script in the writable workspace. Otherwise the agent can edit the guard
+itself.
 
 ### 3.4 D3 — The contract stays the authority; mapping is a sidecar
 
@@ -292,7 +294,7 @@ Every decision appends one JSONL record:
   "action_type": "side_effect",
   "decision": "deny",
   "reason": "undeclared action",
-  "contract_path": "~/.config/cagent/scyvera/contract.yaml",
+  "contract_path": "/absolute/read-only/path/contract.yaml",
   "contract_sha256": "<64-hex>",
   "registry_entry_id": null,
   "mode": "full",
