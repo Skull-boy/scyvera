@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — `scyvera tool-guard`: Docker Agent hook adapter (DA-1)
+- **`scyvera tool-guard --contract PATH --mapping PATH`** reads one Docker Agent
+  `tool_guard` payload from stdin, maps the tool name to a contract action through a
+  read-only YAML sidecar, evaluates it with the existing `ContractEnforcer`, and writes
+  one `allow` / `ask` / `deny` verdict to stdout. It is a per-call process: no server,
+  no network, and no state carried between invocations.
+- Decisions are fail-closed. An unmapped tool, undeclared action, malformed payload,
+  unsupported hook event, bad or mismatched `--expect-sha256`, missing registry,
+  unreadable mapping, escaping symlink, or unexpected engine error all deny. Exit code
+  is `0` whenever a verdict is emitted, including a deny; only argument errors exit `2`.
+- The contract must resolve outside the writable workspace **or** be pinned with
+  `--expect-sha256`; the mapping and optional registry must resolve outside it. The
+  adapter re-checks the pin on every invocation, so editing the contract between two
+  calls denies the second call.
+- **`--trace PATH`** appends one canonical JSONL record per decision. Records carry the
+  verdict, mapped action, contract hash, and registry id — never the tool input, which
+  can contain secrets or prompt-injected text.
+- See [RFC 0008](rfcs/0008-docker-agent-integration.md) for the interface and threat
+  model.
+
 ## [1.5.0] — 2026-11-30
 
 The first release since 1.4.0 to ship the container lane and governed findings to PyPI.
