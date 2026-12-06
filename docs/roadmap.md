@@ -47,7 +47,7 @@ This is the **single source of truth** for what to build next, in what order, an
 | **M1.2** | **Trace schema layer** (`src/scyvera/trace.py`): JSON trace record compatible with existing `AuditEntry` | Any AuditEntry round-trips losslessly to a Trace record | `tests/test_trace.py`: round-trip + malformed-trace rejection <br>M1.2 shipped on `feat/trace-schema-eval-harness`: `src/scyvera/trace.py` defines the RFC 0003 C4 `TraceEntry` (`node_id`, `action_name`, `action_type`, `declared`, `result` = allowed/pending_approval/violation, `hash_of_contract`, `timestamp`, plus `reason` and `contract_field_reference`) with lossless `trace_from_audit()` / `audit_from_trace()` conversions and a frozen `TraceLog` whose canonical JSONL rejects malformed lines with line numbers. `declared` is derived from default-deny reasons; the module is pure (no I/O, printing, or wall clock). **done (pending merge).** |
 | **M1.3** | **Contract identity pinning** at `ContractEnforcer.load()`: enforcer computes canonical absolute path, refuses symlink escapes, cross-checks `contract_hash` against registry latest (T12/T14) | Loader raises `ContractViolationError` on symlink-escape contract; registers identity-warning when contract was never registry-registered | `tests/test_contract_identity.py`: symlink escape attempt, symlink-replacement post-load, unregistered-contract warning<br>M1.3 shipped on `feat/identity-pinning-reseal`: `ContractIdentity` pins `canonical_path` + load-time SHA-256 + `resolved_symlink`; `load()` refuses symlink escapes with `ContractViolationError` before reading content; the optional `registry=` cross-check records `matches-registry` / `stale-registry` / `unregistered` / `divergent-registry` receipts (warnings logged and typed); `verify_integrity()` detects a post-load symlink swap. **done (pending merge).** |
 | **M1.4** | **Re-seal ritual** (`src/scyvera/reseal.py`): regeneration flow requiring re-validate → re-lint → re-register (new version) → warning-audit record | No path rebuilds an enforcer without going through `reseal()` or explicitly disabling via documented dev flag | `tests/test_reseal.py`: valid regeneration passes; skipped-registration regeneration is rejected<br>M1.4 shipped on `feat/identity-pinning-reseal`: `reseal()` runs validate → lint with zero errors → chain-verified register → frozen, timestamp-free `ResealRecord` → fresh enforcer; identical content reuses the entry, changed content produces version N+1, and skipped/partial registration raises `ResealError`; `allow_unsealed_reseal=True` (default `False`) is the documented dev/test escape hatch. **done (pending merge).** |
-| **M1.5** | **Distribution threat-model doc completeness**: `docs/threat-model-distribution.md` statuses move from *Planned* → *Enforced for M1.x scope, remaining noted* | All T11–T14 statuses reflect reality after Phase 1 | Manual doc review |
+| **M1.5** | **Distribution threat-model doc completeness**: `docs/threat-model-distribution.md` statuses move from *Planned* → *Enforced for M1.x scope, remaining noted* | All T11–T14 statuses reflect reality after Phase 1 | Manual doc review<br>M1.5 done 2026-12-06: T11–T14 now carry "Enforced for M1.x scope" with the residual limits recorded — T11 optional extras are not exact-pinned, T12 registry cross-check is opt-in, T13 has no external chain anchor, T14 covers the contract path only. |
 
 **Gate:** Phase 1 DoD = "a Scyvera consumer can prove (a) which contract governed a given node historically via a verifiable chain, (b) that the loaded contract matched the registered intent, and (c) that the verifying package itself is intact → verified by `scyvera verify-chain` and `scyvera self-check`."
 
@@ -198,7 +198,7 @@ in the root contract; and the set of gaps is pinned (`{"pypi-publish"}` today).
 | **P0** | Release Hygiene | 3/3 | v1.2.0 released |
 | **P2A** | Adoption Funnel (RFC 0004) | 4/4 | `scyvera audit` front door live — shipped in v1.3.0 (2026-11-05) |
 | **Growth** | Flywheel ops (RFC 0004 + positioning) | 1/4 (G2 film rendered, publication pending) | G1 done; launch film rendered (`/brag`, 2026-11-05) |
-| **P1** | Core Hardening (C1, C2) | 4/5 (M1.5 open — threat-model doc status refresh; tracked to ride with GE-1) | Hash chain, identity pinning, re-seal shipped (PRs #58, #60, #64); T12/T14 pinned |
+| **P1** | Core Hardening (C1, C2) | 5/5 (M1.5 closed 2026-12-06 — threat-model statuses refreshed) | Hash chain, identity pinning, re-seal shipped (PRs #58, #60, #64); T12/T14 pinned; M1.5 residuals recorded |
 | **P2** | Conformance & Evals (C3, C4) + Guardrails (C5) | 7/7 (M2.0a–c + M2.1–M2.7) | `check` end-to-end, eval harness, unified report, guardrails v1.2 (PRs #53–#66) |
 | **P3** | Distribution (C6) | 5/5 (M3.1–M3.5) | Skill, kits, attestation, self-check, docs surface (PRs #61, #62, #75, #77) |
 | **P4** | Post-release enforcer upgrades (optional) | 0/3 | M4.1 sliding-window throttling is the security-real item — candidate mini-lane inside the GEP |
@@ -369,7 +369,7 @@ amendment and two separate test suites, never two drifting copies.
 
 ---
 
-## Current status (2026-11-21)
+## Current status (2026-12-06)
 
 **Shipped**
 
@@ -404,6 +404,8 @@ amendment and two separate test suites, never two drifting copies.
 - **Trust-surface ledger**: `docs/trust-surfaces.yaml` records npm, crates.io, the PyPI gap, the
   Action, MCP, the skill, and `self-check`; `tests/test_trust_surfaces.py` pins coverage, authority,
   and the gap set.
+- **Distribution threat model (M1.5)**: T11–T14 state "Enforced for M1.x scope" with the residual
+  limits recorded (2026-12-06).
 
 **Lane status** (see the GE table above for evidence)
 
