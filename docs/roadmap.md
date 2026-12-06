@@ -332,6 +332,32 @@ IDs below are new (GE-prefix) and never collide with `M`/`PD`/`R`/`G` tasks.
 | GE-5 | `scyvera-rs` (bin `scyvera-rs`) | **built-on 2026-11-21** (`feat/ge5-scyvera-rs`, PR #97): suite v1, 33/33 locally, 78 cargo tests, `clippy`/`fmt` clean; CI workflow committed (MSRV 1.85 + stable, suite-drift check). **Published 2026-11-23**: `0.1.0` by maintainer bootstrap, then `0.1.1` through `.github/workflows/publish-scyvera-rs.yml` (run `45251923718`, tag `scyvera-rs-v0.1.1`, human approval at `crates-io-production`, OIDC token, attested `.crate`, `trustpub_only` on) |
 | GE-6 | Rust audit binary | conditional, deferred |
 
+## Docker Agent Integration (DA lane, post-1.5.0)
+
+**Goal:** make Docker Agent the first external runner Scyvera governs, without
+building a second agent loop or a second sandbox. Docker owns isolation; Scyvera
+owns the contract, the allow/deny/ask decision, and the decision record. The
+decision record is [RFC 0008](../rfcs/0008-docker-agent-integration.md) (DA-0).
+
+**Why this lane is next:** it is cheap, it tests the product thesis on a real
+agent runtime, and it fixes the process interface that the consolidated core
+(CP lane) must satisfy. It is deliberately ordered before GE-6/CP-2, which are
+expensive and conditional.
+
+### DA task rows
+
+| Task | Deliverable | Acceptance |
+|---|---|---|
+| **DA-0** | **Shipped-on 2026-12-06 on `docs/da-0-docker-agent` (PR #123).** RFC 0008: Docker owns isolation; Scyvera owns contract, decision, and evidence. Decides the `tool_guard` process contract, the read-only contract/hash rule, fail-closed semantics, and the DA order. | RFC merged; no engine or schema change |
+| **DA-1** | `scyvera tool-guard`: Docker Agent `tool_guard` hook JSON → contract evaluation → verdict JSON; read-only mapping sidecar; trace JSONL | Allow/deny/ask, undeclared action, unmapped tool, malformed stdin, contract hash mismatch, escaping symlink, and crash tests; no network; dogfood unchanged |
+| **DA-2** | `scyvera export docker-agent`: starter agent config + mapping from a contract, with `runtime.sandbox: true` and the guard hook | `docker agent run --exec` loads it; declared read allowed; undeclared shell denied; no silent overwrite; contract staged read-only |
+| **DA-3** | `scyvera setup --host docker-agent [--project] [--uninstall]`: global hook drop-in, skill, optional `serve-mcp` config, guard-binary check | Idempotent; no shared-config edits; uninstall clean; sandboxed run fails closed with an actionable message when `scyvera` is absent |
+| **DA-4** | Sandbox end-to-end demo + evidence sink + docs | Undeclared shell denied; declared read allowed; host path unreachable; egress denied; no Docker socket; decision log records the contract hash; host-only run documented as policy-only |
+
+**Lane rule:** DA-1 before DA-2/DA-3 — the exporter and setup command have
+nothing to call until the guard exists. DA-4 is the exit gate; no CP work
+starts until it passes.
+
 ### Adoption-kit follow-up (not a GEP lane)
 
 Issue #85 adds contributor-facing kit scaffolding and one new reference kit.
@@ -412,3 +438,4 @@ amendment and two separate test suites, never two drifting copies.
 - GE-4/GE-4b: shipped and proven (npm `0.1.1` staged over OIDC, provenance verified).
 - GE-5: built 2026-11-21 (PR #97) and published 2026-11-23 — `0.1.0` as a maintainer bootstrap, `0.1.1` through the OIDC workflow (`runtimes/rs/PUBLISHING.md`).
 - GE-6 (Rust audit binary): conditional, deferred.
+- DA-0 (Docker Agent integration RFC): shipped 2026-12-06 (PR #123); DA-1 is next.
