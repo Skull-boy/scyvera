@@ -114,6 +114,32 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   );
 }
 
+/** Exact action-identifier equality, ignoring whitespace only. */
+function sameAction(left: string, right: string): boolean {
+  return (
+    left.trim().replaceAll(" ", "") === right.trim().replaceAll(" ", "")
+  );
+}
+
+/** Canonical comparison key for an action or approval identifier. */
+function identifierKey(text: string): string {
+  return text.trim().toLowerCase().replaceAll(" ", "");
+}
+
+function isQualifiedIdentifier(text: string): boolean {
+  return text.includes(":") || text.includes(".");
+}
+
+/** The two exact qualified spellings of a resource+action pair. */
+function qualifiedIdentifiers(resource: string, action: string): string[] {
+  return [`${resource}:${action}`, `${resource}.${action}`];
+}
+
+interface ActionMatch {
+  readonly canonical: string;
+  readonly aliases: readonly string[];
+}
+
 function freezeEntry(entry: AuditEntry): AuditEntry {
   return Object.freeze(entry);
 }
@@ -281,10 +307,21 @@ export class ContractEnforcer {
       );
     }
 
-    const approval = this.checkApprovalRequired(actionName);
-    if (approval.required && !this.grantedApprovals.has(actionName)) {
+    const requiredApprovals = this.requiredApprovalIds(
+      actionName,
+      effectiveType,
+    );
+    let missingApproval: string | undefined;
+    for (const canonical of requiredApprovals.keys()) {
+      if (!this.grantedApprovals.has(canonical)) {
+        missingApproval = canonical;
+        break;
+      }
+    }
+    if (missingApproval !== undefined) {
+      const approvalConfig = requiredApprovals.get(missingApproval) ?? {};
       const impliedIrreversible =
-        approval.config["source"] === "implicit-irreversible";
+        approvalConfig["source"] === "implicit-irreversible";
       const pendingReason = impliedIrreversible
         ? "Action requires human confirmation prior to execution " +
           "(irreversible in draft mode)."
@@ -298,7 +335,7 @@ export class ContractEnforcer {
         contractFieldReference: "approval_points / approvals",
         provisional: this.mode === "draft",
       });
-      throw new ApprovalPendingError(actionName, { ...approval.config });
+      throw new ApprovalPendingError(actionName, { ...approvalConfig });
     }
 
     if (guardrailMoment !== undefined) {
@@ -342,7 +379,22 @@ export class ContractEnforcer {
 
   approve(actionName: string, token = ""): void {
     const clean = actionName.trim();
-    this.grantedApprovals.add(clean);
+    // Canonicalize the approved spelling to every declaration it names, so
+    // approving "notify", "mailbox:notify", or "mailbox.notify" grants the
+    // same requirement (GHSA-525c-rqqr-5hc9).
+    const targets = new Set<string>();
+    for (const match of this.sideEffectActions(clean)) {
+      targets.add(match.canonical);
+    }
+    for (const match of this.permissionActions(clean)) {
+      targets.add(match.canonical);
+    }
+    if (targets.size === 0) {
+      targets.add(clean);
+    }
+    for (const target of targets) {
+      this.grantedApprovals.add(target);
+    }
     this.appendAudit({
       timestamp: new Date().toISOString(),
       actionName: clean,
@@ -371,60 +423,137 @@ export class ContractEnforcer {
     actionName: string,
     actionType: EffectiveActionType,
   ): { declared: boolean; fieldReference: string } {
-    const cleanAction = actionName.trim();
-
     if (actionType === "permission") {
-      const fieldReference = "permissions";
-      for (const permission of this.fieldArray("permissions")) {
-        if (typeof permission === "string") {
-          if (
-            cleanAction === permission.trim() ||
-            cleanAction.replaceAll(" ", "") ===
-              permission.replaceAll(" ", "")
-          ) {
-            return { declared: true, fieldReference };
-          }
-        } else if (isPlainObject(permission)) {
-          for (const [key, value] of Object.entries(permission)) {
-            if (key === "resource" || key === "actions") continue;
-            const combined = `${key}:${String(value)}`.replaceAll(" ", "");
-            if (
-              cleanAction.replaceAll(" ", "") === combined ||
-              cleanAction === key ||
-              cleanAction === String(value)
-            ) {
-              return { declared: true, fieldReference };
-            }
-          }
-          const resource = permission["resource"];
-          const actions = permission["actions"];
-          if (typeof resource === "string" && resource.length > 0) {
-            if (cleanAction === resource) {
-              return { declared: true, fieldReference };
-            }
-            if (Array.isArray(actions)) {
-              for (const action of actions) {
-                const text = String(action);
-                if (
-                  cleanAction === `${resource}:${text}` ||
-                  cleanAction === `${resource}: ${text}` ||
-                  cleanAction === text
-                ) {
-                  return { declared: true, fieldReference };
-                }
-              }
-            }
+      return {
+        declared: this.permissionActions(actionName).length > 0,
+        fieldReference: "permissions",
+      };
+    }
+
+    return {
+      declared: this.sideEffectActions(actionName).length > 0,
+      fieldReference: "side_effects",
+    };
+  }
+
+  /**
+   * Return ``(canonicalId, aliases)`` for matching permissions.
+   *
+   * Aliases are the exact accepted gate spellings. They never include a bare
+   * ``actions[]`` token or a bare v1 service key.
+   */
+  private permissionActions(actionName: string): ActionMatch[] {
+    const cleanAction = actionName.trim();
+    const matches: ActionMatch[] = [];
+
+    for (const permission of this.fieldArray("permissions")) {
+      if (typeof permission === "string") {
+        if (sameAction(cleanAction, permission)) {
+          const identifier = permission.trim();
+          matches.push({ canonical: identifier, aliases: [identifier] });
+        }
+        continue;
+      }
+
+      if (!isPlainObject(permission)) continue;
+
+      // v1 format: {"github": "issues:write"} -> github:issues:write or
+      // github.issues:write. A key that is already qualified
+      // ({"github.read": "read"}) authorizes exactly that key.
+      for (const [key, value] of Object.entries(permission)) {
+        if (key === "resource" || key === "actions") continue;
+        if (typeof value !== "string") continue;
+        const resource = key.trim();
+        const action = value.trim();
+        const aliases = new Set(qualifiedIdentifiers(resource, action));
+        if (isQualifiedIdentifier(key)) {
+          aliases.add(resource);
+        }
+        if ([...aliases].some((alias) => sameAction(cleanAction, alias))) {
+          matches.push({
+            canonical: isQualifiedIdentifier(key)
+              ? resource
+              : `${resource}:${action}`,
+            aliases: [...aliases],
+          });
+        }
+      }
+
+      // v1.1 format: {"resource": "github_issues", "actions": ["read"]}.
+      // Only the qualified resource+action identifier matches.
+      const resource = permission["resource"];
+      const actions = permission["actions"];
+      if (typeof resource === "string") {
+        for (const action of Array.isArray(actions) ? actions : []) {
+          if (typeof action !== "string") continue;
+          const canonical =
+            `${resource.trim()}:${action.trim()}`;
+          const aliases = qualifiedIdentifiers(
+            resource.trim(),
+            action.trim(),
+          );
+          if (aliases.some((alias) => sameAction(cleanAction, alias))) {
+            matches.push({ canonical, aliases });
           }
         }
       }
-      return { declared: false, fieldReference };
     }
 
-    const fieldReference = "side_effects";
-    return {
-      declared: this.matchingSideEffectDeclarations(cleanAction).length > 0,
-      fieldReference,
-    };
+    return matches;
+  }
+
+  /**
+   * Return ``(canonicalId, aliases)`` for one side-effect declaration.
+   *
+   * A structured declaration accepts its ``type``, ``resource``, and both
+   * qualified spellings. A legacy v1 string accepts only the whole string.
+   */
+  private sideEffectIdentifiers(sideEffect: unknown): ActionMatch | undefined {
+    if (typeof sideEffect === "string") {
+      const canonical = sideEffect.trim().toLowerCase();
+      if (canonical.length === 0) return undefined;
+      return { canonical, aliases: [canonical] };
+    }
+
+    if (!isPlainObject(sideEffect)) return undefined;
+
+    const type = typeof sideEffect["type"] === "string"
+      ? sideEffect["type"].trim().toLowerCase()
+      : "";
+    const resource = typeof sideEffect["resource"] === "string"
+      ? sideEffect["resource"].trim().toLowerCase()
+      : "";
+
+    const aliases = new Set<string>();
+    if (type.length > 0) aliases.add(type);
+    if (resource.length > 0) aliases.add(resource);
+    if (type.length > 0 && resource.length > 0) {
+      for (const alias of qualifiedIdentifiers(resource, type)) {
+        aliases.add(alias);
+      }
+    }
+    if (aliases.size === 0) return undefined;
+
+    const canonical = type.length > 0 && resource.length > 0
+      ? `${resource}:${type}`
+      : (type || resource);
+    return { canonical, aliases: [...aliases] };
+  }
+
+  /** Return ``(canonicalId, aliases)`` for matching side effects. */
+  private sideEffectActions(actionName: string): ActionMatch[] {
+    const key = identifierKey(actionName);
+    const matches: ActionMatch[] = [];
+
+    for (const sideEffect of this.fieldArray("side_effects")) {
+      const match = this.sideEffectIdentifiers(sideEffect);
+      if (match === undefined) continue;
+      if (match.aliases.some((alias) => identifierKey(alias) === key)) {
+        matches.push(match);
+      }
+    }
+
+    return matches;
   }
 
   /**
@@ -432,54 +561,14 @@ export class ContractEnforcer {
    * side-effect matching algorithm, so this is the single implementation.
    */
   private matchingSideEffectDeclarations(actionName: string): unknown[] {
-    const cleanAction = actionName.trim();
-    const cleanLower = cleanAction.toLowerCase();
+    const key = identifierKey(actionName);
     const matches: unknown[] = [];
 
     for (const sideEffect of this.fieldArray("side_effects")) {
-      if (typeof sideEffect === "string") {
-        if (
-          cleanLower.includes(sideEffect.toLowerCase()) ||
-          cleanAction === sideEffect ||
-          sideEffect.toLowerCase().includes(cleanLower)
-        ) {
-          matches.push(sideEffect);
-        }
-      } else if (isPlainObject(sideEffect)) {
-        const type = String(sideEffect["type"] ?? "").toLowerCase();
-        const resource = String(sideEffect["resource"] ?? "").toLowerCase();
-        const description = String(
-          sideEffect["description"] ?? "",
-        ).toLowerCase();
-
-        if (
-          cleanLower === type ||
-          cleanLower === resource ||
-          cleanLower === `${resource}:${type}`
-        ) {
-          matches.push(sideEffect);
-          continue;
-        }
-        if (resource.length > 0 && cleanLower.startsWith(resource)) {
-          const remainder = cleanLower
-            .slice(resource.length)
-            .replace(/^[:\-_ ]+/, "");
-          if (
-            remainder.length > 0 &&
-            (type.includes(remainder) ||
-              remainder.includes(type) ||
-              description.includes(remainder))
-          ) {
-            matches.push(sideEffect);
-            continue;
-          }
-        }
-        if (
-          description.includes(cleanLower) ||
-          (type.length > 0 && type.includes(cleanLower))
-        ) {
-          matches.push(sideEffect);
-        }
+      const match = this.sideEffectIdentifiers(sideEffect);
+      if (match === undefined) continue;
+      if (match.aliases.some((alias) => identifierKey(alias) === key)) {
+        matches.push(sideEffect);
       }
     }
     return matches;
@@ -512,71 +601,108 @@ export class ContractEnforcer {
     return false;
   }
 
-  private checkApprovalRequired(actionName: string): {
-    required: boolean;
-    config: Record<string, unknown>;
-  } {
-    const cleanAction = actionName.trim();
+  /**
+   * Map one approval spelling to the canonical ids it applies to.
+   *
+   * An approval matches a declaration when its normalized identifier equals
+   * any accepted alias of that declaration. This is what makes ``notify``,
+   * ``mailbox:notify``, and ``mailbox.notify`` name the same approval
+   * requirement without substring matching.
+   */
+  private approvalTargets(
+    candidate: string,
+    matched: readonly ActionMatch[],
+  ): Set<string> {
+    const key = identifierKey(candidate);
+    const targets = new Set<string>();
+    for (const { canonical, aliases } of matched) {
+      if (aliases.some((alias) => identifierKey(alias) === key)) {
+        targets.add(canonical);
+      }
+    }
+    return targets;
+  }
+
+  /**
+   * Return ``canonicalId -> approval config`` for an action.
+   *
+   * Every matched declaration is canonicalized before approval matching, so a
+   * gate may use any accepted spelling while approvals and granted approvals
+   * stay on one identifier per declaration.
+   */
+  private requiredApprovalIds(
+    actionName: string,
+    actionType: EffectiveActionType,
+  ): Map<string, Record<string, unknown>> {
+    const matched: ActionMatch[] = [];
+    if (actionType === "side_effect") {
+      matched.push(...this.sideEffectActions(actionName));
+    } else {
+      matched.push(...this.permissionActions(actionName));
+    }
+
+    const required = new Map<string, Record<string, unknown>>();
+    const add = (candidate: string, config: Record<string, unknown>): void => {
+      for (const canonical of this.approvalTargets(candidate, matched)) {
+        if (!required.has(canonical)) {
+          required.set(canonical, config);
+        }
+      }
+    };
 
     for (const point of this.fieldArray("approval_points")) {
-      if (
-        typeof point === "string" &&
-        (cleanAction === point.trim() || cleanAction.includes(point.trim()))
-      ) {
-        return {
-          required: true,
-          config: {
-            channel: "manual",
-            timeout: "unspecified",
-            approver: "human",
-          },
-        };
+      if (typeof point === "string") {
+        add(point, {
+          channel: "manual",
+          timeout: "unspecified",
+          approver: "human",
+        });
       }
     }
 
     for (const approval of this.fieldArray("approvals")) {
       if (typeof approval === "string") {
-        if (
-          cleanAction === approval.trim() ||
-          cleanAction.includes(approval.trim())
-        ) {
-          return {
-            required: true,
-            config: {
-              action: approval,
-              required: true,
-              approver: "human",
-            },
-          };
-        }
+        add(approval, {
+          action: approval,
+          required: true,
+          approver: "human",
+        });
       } else if (isPlainObject(approval)) {
         const action = approval["action"];
-        const actionText = typeof action === "string" ? action : "";
-        const required = approval["required"] ?? true;
         if (
-          Boolean(required) &&
-          (cleanAction === actionText ||
-            (actionText.length > 0 && cleanAction.includes(actionText)) ||
-            (actionText.length > 0 && actionText.includes(cleanAction)))
+          Boolean(approval["required"] ?? true) &&
+          typeof action === "string"
         ) {
-          return { required: true, config: { ...approval } };
+          add(action, { ...approval });
         }
       }
     }
 
-    if (this.mode === "draft" && this.isActionIrreversible(actionName)) {
-      return {
-        required: true,
-        config: {
+    // RFC 0005 §4.2: in draft mode an irreversible action defaults to a human
+    // approval gate even when the draft declares no approval points or
+    // approvals at all. An explicit matching approval above wins.
+    if (
+      required.size === 0 &&
+      this.mode === "draft" &&
+      this.isActionIrreversible(actionName)
+    ) {
+      const ids = this.sideEffectActions(actionName).map(
+        (match) => match.canonical,
+      );
+      if (ids.length === 0) {
+        ids.push(identifierKey(actionName));
+      }
+      for (const canonical of ids) {
+        required.set(canonical, {
           action: actionName,
           required: true,
           approver: "human",
           source: "implicit-irreversible",
-        },
-      };
+        });
+      }
     }
 
-    return { required: false, config: {} };
+    return required;
   }
 
   private guardrailContractPath(): string {
