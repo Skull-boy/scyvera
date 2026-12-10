@@ -1,6 +1,6 @@
 # scyvera-ts
 
-**Native TypeScript runtime for Agent Contracts — v0.1.1 (pre-release).**
+**Native TypeScript runtime for Agent Contracts — v0.1.2 (pre-release).**
 
 The npm package is **`@scyvera/scyvera-ts`** (scoped, public). The installed
 command remains **`scyvera-ts`**: the `bin` mapping is independent of the

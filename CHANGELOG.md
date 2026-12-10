@@ -51,6 +51,19 @@ Security patch for GHSA-525c-rqqr-5hc9.
 - See [RFC 0008](rfcs/0008-docker-agent-integration.md) for the interface and threat
   model.
 
+### Security — exact action and approval matching in the TypeScript and Rust runtimes (GHSA-3m29-v6pm-qg93)
+- The TypeScript (`@scyvera/scyvera-ts`) and Rust (`scyvera-rs`) runtimes no
+  longer authorize a gated action by a substring of a side-effect
+  `description`, a bare `actions[]` token, a bare v1 service key or value, or a
+  bare permission resource.
+- Structured actions match only an exact `type`, `resource`, `resource:type`,
+  `resource.type`, or `resource:action` identifier.
+- Approval requirements and granted approvals are keyed by the canonical
+  matched declaration, so every accepted spelling of the same action shares one
+  approval.
+- Regression coverage was added in both runtimes. The patched versions are
+  `@scyvera/scyvera-ts` 0.1.2 and `scyvera-rs` 0.1.2.
+
 ## [1.5.0] — 2026-11-30
 
 The first release since 1.4.0 to ship the container lane and governed findings to PyPI.
