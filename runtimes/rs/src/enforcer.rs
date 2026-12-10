@@ -5,6 +5,7 @@
 //! implicit human-approval gate even when the draft declares no approvals.
 //! Every other check is unchanged, matching the Python reference.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::contract::{field_array, load_contract_file, LoadedContract, Mode};
@@ -12,7 +13,7 @@ use crate::errors::Error;
 use crate::guardrails::{
     Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE, RATE_LIMIT_WINDOW_SECONDS,
 };
-use crate::json::{compact, Json};
+use crate::json::Json;
 use crate::sha256;
 use crate::time;
 
@@ -169,31 +170,33 @@ fn contains_irreversible_phrase(text: &str) -> bool {
     false
 }
 
-fn text_of(value: &Json) -> String {
-    match value {
-        Json::String(text) => text.clone(),
-        Json::Bool(true) => "true".to_string(),
-        Json::Bool(false) => "false".to_string(),
-        Json::Null => "null".to_string(),
-        Json::Number(number) => number.as_text().to_string(),
-        Json::Array(items) => items.iter().map(text_of).collect::<Vec<_>>().join(","),
-        Json::Object(_) => compact(value),
-    }
+/// Exact action-identifier equality, ignoring whitespace only.
+fn same_action(left: &str, right: &str) -> bool {
+    left.trim().replace(' ', "") == right.trim().replace(' ', "")
 }
 
-fn field_text(entries: &std::collections::BTreeMap<String, Json>, key: &str) -> String {
-    entries.get(key).map(text_of).unwrap_or_default()
+/// Canonical comparison key for an action or approval identifier.
+fn identifier_key(text: &str) -> String {
+    text.trim().to_lowercase().replace(' ', "")
 }
 
-fn empty_object() -> Json {
-    Json::Object(std::collections::BTreeMap::new())
+fn is_qualified_identifier(text: &str) -> bool {
+    text.contains(':') || text.contains('.')
+}
+
+/// The two exact qualified spellings of a resource+action pair.
+fn qualified_identifiers(resource: &str, action: &str) -> [String; 2] {
+    [
+        format!("{resource}:{action}"),
+        format!("{resource}.{action}"),
+    ]
 }
 
 pub struct ContractEnforcer {
     loaded: LoadedContract,
     clock: Clock,
     audit_log: Vec<AuditEntry>,
-    granted_approvals: std::collections::BTreeSet<String>,
+    granted_approvals: BTreeSet<String>,
     guardrail_attempts: Vec<i64>,
     guardrail_admissions: Vec<i64>,
 }
@@ -360,10 +363,12 @@ impl ContractEnforcer {
             ));
         }
 
-        let approval = self.check_approval_required(action_name);
-        if approval.required && !self.granted_approvals.contains(action_name.trim()) {
-            let implied = approval
-                .config
+        let required_approvals = self.required_approval_ids(action_name, effective);
+        if let Some((_, config)) = required_approvals
+            .iter()
+            .find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))
+        {
+            let implied = config
                 .get("source")
                 .and_then(Json::as_str)
                 .is_some_and(|source| source == "implicit-irreversible");
@@ -381,7 +386,7 @@ impl ContractEnforcer {
                 pending_reason.to_string(),
                 "approval_points / approvals",
             );
-            return Err(Error::approval_pending(action_name, &approval.config));
+            return Err(Error::approval_pending(action_name, config));
         }
 
         if let Some(moment) = moment {
@@ -428,7 +433,20 @@ impl ContractEnforcer {
 
     pub fn approve(&mut self, action_name: &str, token: &str) {
         let clean = action_name.trim().to_string();
-        self.granted_approvals.insert(clean.clone());
+        // Canonicalize the approved spelling to every declaration it names, so
+        // approving "notify", "mailbox:notify", or "mailbox.notify" grants the
+        // same requirement (GHSA-525c-rqqr-5hc9).
+        let mut targets: BTreeSet<String> = BTreeSet::new();
+        for (canonical, _) in self.side_effect_actions(&clean) {
+            targets.insert(canonical);
+        }
+        for (canonical, _) in self.permission_actions(&clean) {
+            targets.insert(canonical);
+        }
+        if targets.is_empty() {
+            targets.insert(clean.clone());
+        }
+        self.granted_approvals.extend(targets);
         let timestamp = time::now_iso8601();
         self.record(
             timestamp,
@@ -441,110 +459,166 @@ impl ContractEnforcer {
     }
 
     fn is_action_declared(&self, action_name: &str, action_type: EffectiveActionType) -> bool {
-        let clean = action_name.trim();
         match action_type {
-            EffectiveActionType::Permission => {
-                for permission in field_array(&self.loaded.contract, "permissions") {
-                    match permission {
-                        Json::String(text) => {
-                            if clean == text.trim()
-                                || clean.replace(' ', "") == text.replace(' ', "")
-                            {
-                                return true;
-                            }
-                        }
-                        Json::Object(entries) => {
-                            for (key, value) in entries {
-                                if key == "resource" || key == "actions" {
-                                    continue;
-                                }
-                                let value_text = text_of(value);
-                                let combined = format!("{key}:{value_text}").replace(' ', "");
-                                if clean.replace(' ', "") == combined
-                                    || clean == key.as_str()
-                                    || clean == value_text.as_str()
-                                {
-                                    return true;
-                                }
-                            }
-                            let resource = field_text(entries, "resource");
-                            if !resource.is_empty() {
-                                if clean == resource.as_str() {
-                                    return true;
-                                }
-                                if let Some(Json::Array(actions)) = entries.get("actions") {
-                                    for action in actions {
-                                        let text = text_of(action);
-                                        if clean == format!("{resource}:{text}")
-                                            || clean == format!("{resource}: {text}")
-                                            || clean == text.as_str()
-                                        {
-                                            return true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        _ => {}
+            EffectiveActionType::Permission => !self.permission_actions(action_name).is_empty(),
+            EffectiveActionType::SideEffect => !self.side_effect_actions(action_name).is_empty(),
+        }
+    }
+
+    /// Return `(canonical_id, aliases)` for matching permissions.
+    ///
+    /// Aliases are the exact accepted gate spellings. They never include a
+    /// bare `actions[]` token or a bare v1 service key.
+    fn permission_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+        let clean = action_name.trim();
+        let mut matches = Vec::new();
+
+        for permission in field_array(&self.loaded.contract, "permissions") {
+            match permission {
+                Json::String(text) => {
+                    if same_action(clean, text) {
+                        let identifier = text.trim().to_string();
+                        matches.push((identifier.clone(), BTreeSet::from([identifier])));
                     }
                 }
-                false
+                Json::Object(entries) => {
+                    // v1 format: {"github": "issues:write"} -> github:issues:write
+                    // or github.issues:write. A key that is already qualified
+                    // ({"github.read": "read"}) authorizes exactly that key.
+                    for (key, value) in entries {
+                        if key == "resource" || key == "actions" {
+                            continue;
+                        }
+                        let Json::String(action) = value else {
+                            continue;
+                        };
+                        let resource = key.trim();
+                        let action = action.trim();
+                        let mut aliases: BTreeSet<String> =
+                            qualified_identifiers(resource, action).into();
+                        if is_qualified_identifier(key) {
+                            aliases.insert(resource.to_string());
+                        }
+                        if aliases.iter().any(|alias| same_action(clean, alias)) {
+                            let canonical = if is_qualified_identifier(key) {
+                                resource.to_string()
+                            } else {
+                                format!("{resource}:{action}")
+                            };
+                            matches.push((canonical, aliases));
+                        }
+                    }
+
+                    // v1.1 format: {"resource": "github_issues", "actions": ["read"]}.
+                    // Only the qualified resource+action identifier matches.
+                    let Some(Json::String(resource)) = entries.get("resource") else {
+                        continue;
+                    };
+                    let Some(Json::Array(actions)) = entries.get("actions") else {
+                        continue;
+                    };
+                    for action in actions {
+                        let Some(action) = action.as_str() else {
+                            continue;
+                        };
+                        let resource = resource.trim();
+                        let action = action.trim();
+                        let canonical = format!("{resource}:{action}");
+                        let aliases: BTreeSet<String> =
+                            qualified_identifiers(resource, action).into();
+                        if aliases.iter().any(|alias| same_action(clean, alias)) {
+                            matches.push((canonical, aliases));
+                        }
+                    }
+                }
+                _ => {}
             }
-            EffectiveActionType::SideEffect => !self
-                .matching_side_effect_declarations(action_name)
-                .is_empty(),
         }
+
+        matches
+    }
+
+    /// Return `(canonical_id, aliases)` for one side-effect declaration.
+    ///
+    /// A structured declaration accepts its `type`, `resource`, and both
+    /// qualified spellings. A legacy v1 string accepts only the whole string.
+    fn side_effect_identifiers(declaration: &Json) -> Option<(String, BTreeSet<String>)> {
+        match declaration {
+            Json::String(text) => {
+                let canonical = text.trim().to_lowercase();
+                if canonical.is_empty() {
+                    return None;
+                }
+                Some((canonical.clone(), BTreeSet::from([canonical])))
+            }
+            Json::Object(entries) => {
+                let side_type = entries
+                    .get("type")
+                    .and_then(Json::as_str)
+                    .map(|text| text.trim().to_lowercase())
+                    .unwrap_or_default();
+                let resource = entries
+                    .get("resource")
+                    .and_then(Json::as_str)
+                    .map(|text| text.trim().to_lowercase())
+                    .unwrap_or_default();
+
+                let mut aliases = BTreeSet::new();
+                if !side_type.is_empty() {
+                    aliases.insert(side_type.clone());
+                }
+                if !resource.is_empty() {
+                    aliases.insert(resource.clone());
+                }
+                if !side_type.is_empty() && !resource.is_empty() {
+                    aliases.extend(qualified_identifiers(&resource, &side_type));
+                }
+                if aliases.is_empty() {
+                    return None;
+                }
+
+                let canonical = if !side_type.is_empty() && !resource.is_empty() {
+                    format!("{resource}:{side_type}")
+                } else if !side_type.is_empty() {
+                    side_type
+                } else {
+                    resource
+                };
+                Some((canonical, aliases))
+            }
+            _ => None,
+        }
+    }
+
+    /// Return `(canonical_id, aliases)` for matching side effects.
+    fn side_effect_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+        let key = identifier_key(action_name);
+        let mut matches = Vec::new();
+
+        for side_effect in field_array(&self.loaded.contract, "side_effects") {
+            let Some((canonical, aliases)) = Self::side_effect_identifiers(side_effect) else {
+                continue;
+            };
+            if aliases.iter().any(|alias| identifier_key(alias) == key) {
+                matches.push((canonical, aliases));
+            }
+        }
+
+        matches
     }
 
     /// RFC 0005 §4.3 requires the irreversible check to use exactly the gate's
     /// side-effect matching algorithm, so this is the single implementation.
     fn matching_side_effect_declarations<'a>(&'a self, action_name: &str) -> Vec<&'a Json> {
-        let clean = action_name.trim();
-        let clean_lower = clean.to_lowercase();
+        let key = identifier_key(action_name);
         let mut matches = Vec::new();
 
         for side_effect in field_array(&self.loaded.contract, "side_effects") {
-            match side_effect {
-                Json::String(text) => {
-                    let declared = text.to_lowercase();
-                    if clean_lower.contains(&declared)
-                        || clean == text.as_str()
-                        || declared.contains(&clean_lower)
-                    {
-                        matches.push(side_effect);
-                    }
-                }
-                Json::Object(entries) => {
-                    let side_type = field_text(entries, "type").to_lowercase();
-                    let resource = field_text(entries, "resource").to_lowercase();
-                    let description = field_text(entries, "description").to_lowercase();
-
-                    if clean_lower == side_type
-                        || clean_lower == resource
-                        || clean_lower == format!("{resource}:{side_type}")
-                    {
-                        matches.push(side_effect);
-                        continue;
-                    }
-                    if !resource.is_empty() && clean_lower.starts_with(&resource) {
-                        let remainder = clean_lower[resource.len()..]
-                            .trim_start_matches(&[':', '-', '_', ' '][..]);
-                        if !remainder.is_empty()
-                            && (side_type.contains(remainder)
-                                || remainder.contains(&side_type)
-                                || description.contains(remainder))
-                        {
-                            matches.push(side_effect);
-                            continue;
-                        }
-                    }
-                    if description.contains(&clean_lower)
-                        || (!side_type.is_empty() && side_type.contains(&clean_lower))
-                    {
-                        matches.push(side_effect);
-                    }
-                }
-                _ => {}
+            let Some((_, aliases)) = Self::side_effect_identifiers(side_effect) else {
+                continue;
+            };
+            if aliases.iter().any(|alias| identifier_key(alias) == key) {
+                matches.push(side_effect);
             }
         }
         matches
@@ -575,74 +649,128 @@ impl ContractEnforcer {
         false
     }
 
-    fn check_approval_required(&self, action_name: &str) -> ApprovalRequirement {
-        let clean = action_name.trim();
+    /// Map one approval spelling to the canonical ids it applies to.
+    ///
+    /// An approval matches a declaration when its normalized identifier equals
+    /// any accepted alias of that declaration. This is what makes `notify`,
+    /// `mailbox:notify`, and `mailbox.notify` name the same approval
+    /// requirement without substring matching.
+    fn approval_targets(
+        candidate: &str,
+        matched: &[(String, BTreeSet<String>)],
+    ) -> BTreeSet<String> {
+        let key = identifier_key(candidate);
+        matched
+            .iter()
+            .filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))
+            .map(|(canonical, _)| canonical.clone())
+            .collect()
+    }
+
+    fn insert_approval_targets(
+        required: &mut BTreeMap<String, Json>,
+        matched: &[(String, BTreeSet<String>)],
+        candidate: &str,
+        config: Json,
+    ) {
+        for canonical in Self::approval_targets(candidate, matched) {
+            required.entry(canonical).or_insert_with(|| config.clone());
+        }
+    }
+
+    /// Return `canonical_id -> approval config` for an action.
+    ///
+    /// Every matched declaration is canonicalized before approval matching, so
+    /// a gate may use any accepted spelling while approvals and granted
+    /// approvals stay on one identifier per declaration.
+    fn required_approval_ids(
+        &self,
+        action_name: &str,
+        action_type: EffectiveActionType,
+    ) -> BTreeMap<String, Json> {
+        let matched = match action_type {
+            EffectiveActionType::SideEffect => self.side_effect_actions(action_name),
+            EffectiveActionType::Permission => self.permission_actions(action_name),
+        };
+
+        let mut required: BTreeMap<String, Json> = BTreeMap::new();
 
         for point in field_array(&self.loaded.contract, "approval_points") {
             if let Json::String(text) = point {
-                let point = text.trim();
-                if clean == point || clean.contains(point) {
-                    return ApprovalRequirement {
-                        required: true,
-                        config: Json::from_pairs([
-                            ("channel", Json::String("manual".to_string())),
-                            ("timeout", Json::String("unspecified".to_string())),
-                            ("approver", Json::String("human".to_string())),
-                        ]),
-                    };
-                }
+                Self::insert_approval_targets(
+                    &mut required,
+                    &matched,
+                    text,
+                    Json::from_pairs([
+                        ("channel", Json::String("manual".to_string())),
+                        ("timeout", Json::String("unspecified".to_string())),
+                        ("approver", Json::String("human".to_string())),
+                    ]),
+                );
             }
         }
 
         for approval in field_array(&self.loaded.contract, "approvals") {
             match approval {
                 Json::String(text) => {
-                    let text = text.trim();
-                    if clean == text || clean.contains(text) {
-                        return ApprovalRequirement {
-                            required: true,
-                            config: Json::from_pairs([
-                                ("action", Json::String(text.to_string())),
-                                ("required", Json::Bool(true)),
-                                ("approver", Json::String("human".to_string())),
-                            ]),
-                        };
-                    }
+                    Self::insert_approval_targets(
+                        &mut required,
+                        &matched,
+                        text,
+                        Json::from_pairs([
+                            ("action", Json::String(text.trim().to_string())),
+                            ("required", Json::Bool(true)),
+                            ("approver", Json::String("human".to_string())),
+                        ]),
+                    );
                 }
                 Json::Object(entries) => {
-                    let action = field_text(entries, "action");
-                    let required = !matches!(entries.get("required"), Some(Json::Bool(false)));
-                    if required
-                        && (clean == action.as_str()
-                            || (!action.is_empty() && clean.contains(&action))
-                            || (!action.is_empty() && action.contains(clean)))
-                    {
-                        return ApprovalRequirement {
-                            required: true,
-                            config: Json::Object(entries.clone()),
-                        };
+                    let Some(Json::String(action)) = entries.get("action") else {
+                        continue;
+                    };
+                    let required_flag = !matches!(entries.get("required"), Some(Json::Bool(false)));
+                    if required_flag {
+                        Self::insert_approval_targets(
+                            &mut required,
+                            &matched,
+                            action,
+                            Json::Object(entries.clone()),
+                        );
                     }
                 }
                 _ => {}
             }
         }
 
-        if self.mode() == Mode::Draft && self.is_action_irreversible(action_name) {
-            return ApprovalRequirement {
-                required: true,
-                config: Json::from_pairs([
-                    ("action", Json::String(action_name.to_string())),
-                    ("required", Json::Bool(true)),
-                    ("approver", Json::String("human".to_string())),
-                    ("source", Json::String("implicit-irreversible".to_string())),
-                ]),
-            };
+        // RFC 0005 §4.2: in draft mode an irreversible action defaults to a
+        // human approval gate even when the draft declares no approval points
+        // or approvals at all. An explicit matching approval above wins.
+        if required.is_empty()
+            && self.mode() == Mode::Draft
+            && self.is_action_irreversible(action_name)
+        {
+            let mut ids: BTreeSet<String> = self
+                .side_effect_actions(action_name)
+                .into_iter()
+                .map(|(canonical, _)| canonical)
+                .collect();
+            if ids.is_empty() {
+                ids.insert(identifier_key(action_name));
+            }
+            for canonical in ids {
+                required.insert(
+                    canonical,
+                    Json::from_pairs([
+                        ("action", Json::String(action_name.to_string())),
+                        ("required", Json::Bool(true)),
+                        ("approver", Json::String("human".to_string())),
+                        ("source", Json::String("implicit-irreversible".to_string())),
+                    ]),
+                );
+            }
         }
 
-        ApprovalRequirement {
-            required: false,
-            config: empty_object(),
-        }
+        required
     }
 
     fn record_guardrail_attempt(&mut self) -> Option<i64> {
@@ -735,11 +863,6 @@ impl ContractEnforcer {
         // path here that could bypass it.
         Ok(())
     }
-}
-
-struct ApprovalRequirement {
-    required: bool,
-    config: Json,
 }
 
 #[cfg(test)]
