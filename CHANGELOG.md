@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security — exact action matching (GHSA-525c-rqqr-5hc9)
+## [1.5.1] — 2026-12-10
+
+Security patch for GHSA-525c-rqqr-5hc9.
+
+### Security — exact action and approval matching (GHSA-525c-rqqr-5hc9)
 - Fixed an authorization bypass in `ContractEnforcer` where a gated action could
   be admitted by a substring of a side-effect `description`, a bare
   `actions[]` token, or an unrelated approval entry.
@@ -19,11 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   legacy v1 dict entries. A legacy key that is already qualified
   (`github.read: read`) authorizes exactly that key. A bare resource or bare
   `actions[]` token is denied.
-- Approval points and approvals match exactly (whitespace-insensitive), using the
-  same identifier as the gate. A short action can no longer be bound to an
-  unrelated approval rule, and a real action can no longer skip one.
+- Approval requirements are keyed by the canonical declaration. Every accepted
+  gate spelling (`type`, `resource`, `resource:type`, `resource.type`) resolves
+  to the same approval, and `approve()` canonicalizes its argument too. This
+  closes the gap where approving one spelling did not gate another spelling of
+  the same declaration.
 - Added regression coverage for the advisory's `delete`, `email`, `send`, and
-  `a` cases.
+  `a` cases, plus approval matching across side-effect and permission spellings.
 
 ### Added — `scyvera tool-guard`: Docker Agent hook adapter (DA-1)
 - **`scyvera tool-guard --contract PATH --mapping PATH`** reads one Docker Agent

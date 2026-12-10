@@ -181,7 +181,7 @@ shared corpus.
 | Artifact | Install | Status | Vectors |
 |---|---|---|---|
 | **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | 33/33 |
-| **Python** (reference) | `pip install scyvera` | `1.5.0` on PyPI | 33/33 |
+| **Python** (reference) | `pip install scyvera` | `1.5.1` on PyPI | 33/33 |
 | **TypeScript** | `npm install @scyvera/scyvera-ts` | `0.1.1` on npm, OIDC + SLSA provenance | 33/33 |
 | **Rust** | `cargo install scyvera-rs` | `0.1.1` on crates.io — OIDC trusted publishing, human-gated, attested `.crate` | 33/33 |
 
