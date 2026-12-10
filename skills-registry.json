@@ -10,11 +10,11 @@
         "skills/scyvera-governance/scripts/audit.ps1": "a846751403137377ba99e087bb170efeb5c6761e98d10f5aa0a3fb2985b1e6ea",
         "skills/scyvera-governance/scripts/audit.sh": "ef7f4da12245488cfa5c058f925435db774163d043079aaa7f99c4d03bb22207"
       },
-      "locked_at_version": "1.5.0",
+      "locked_at_version": "1.5.1",
       "skillPath": "skills/scyvera-governance/SKILL.md",
       "source": "Skull-boy/scyvera",
       "sourceType": "github",
-      "version": "1.5.0"
+      "version": "1.5.1"
     }
   },
   "version": 1

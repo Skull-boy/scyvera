@@ -174,6 +174,17 @@ def _is_qualified_identifier(text: str) -> bool:
     return any(separator in text for separator in (":", "."))
 
 
+def _identifier_key(text: str) -> str:
+    """Canonical comparison key for an action or approval identifier.
+
+    Lowercasing and whitespace removal make approval matching agree with the
+    case-insensitive side-effect matcher. Separators are not rewritten here;
+    callers compare against aliases that already include both ``:`` and ``.``
+    spellings, so no substring or cross-declaration normalization is possible.
+    """
+    return text.strip().lower().replace(" ", "")
+
+
 # =============================================================================
 # Immutability Primitives (Principle 3 & Threat T5 / T9)
 # =============================================================================
@@ -1293,8 +1304,17 @@ class ContractEnforcer:
             )
 
         # Step 2: Check approval boundary
-        requires_approval, approval_config = self._check_approval_required(action_name)
-        if requires_approval and action_name not in self._granted_approvals:
+        required_approvals = self._required_approval_ids(action_name, action_type)
+        missing_approval = next(
+            (
+                canonical
+                for canonical in required_approvals
+                if canonical not in self._granted_approvals
+            ),
+            None,
+        )
+        if missing_approval is not None:
+            approval_config = required_approvals[missing_approval]
             implied_irreversible = (
                 approval_config.get("source") == "implicit-irreversible"
             )
@@ -1545,52 +1565,108 @@ class ContractEnforcer:
         clean_action = action_name.strip()
 
         if action_type == "permission":
-            field_name = "permissions"
-            declared_perms = self._frozen_contract.get("permissions", [])
-            for p in declared_perms:
-                if isinstance(p, str):
-                    if _same_action(clean_action, p):
-                        return True, field_name
-                elif isinstance(p, dict):
-                    # v1 format: {"github": "issues:write"} -> github:issues:write
-                    # or github.issues:write. A bare key or bare value never
-                    # authorizes a gated call. A key that is already qualified
-                    # ({"github.read": "read"}) authorizes exactly that key.
-                    for k, v in p.items():
-                        if k in ("resource", "actions"):
-                            continue
-                        if not (isinstance(k, str) and isinstance(v, str)):
-                            continue
-                        for identifier in _qualified_identifiers(k, v):
-                            if _same_action(clean_action, identifier):
-                                return True, field_name
-                        if _is_qualified_identifier(k) and _same_action(
-                            clean_action, k
-                        ):
-                            return True, field_name
-                    # v1.1 format: {"resource": "github_issues", "actions": ["read"]}
-                    # Only the qualified resource+action identifier matches; the
-                    # bare resource or a bare actions[] token is not enough.
-                    res = p.get("resource")
-                    acts = p.get("actions", [])
-                    if isinstance(res, str):
-                        for act in acts:
-                            if not isinstance(act, str):
-                                continue
-                            for identifier in _qualified_identifiers(res, act):
-                                if _same_action(clean_action, identifier):
-                                    return True, field_name
-            return False, field_name
+            return bool(self._permission_actions(clean_action)), "permissions"
 
-        elif action_type == "side_effect":
-            field_name = "side_effects"
+        if action_type == "side_effect":
             # Single source of truth. RFC 0005 §4.3 requires the irreversible
             # check to use exactly this matching algorithm, so both the gate
             # and the draft-mode floor call it rather than duplicating rules.
             matches = self._matching_side_effect_declarations(clean_action)
-            return bool(matches), field_name
+            return bool(matches), "side_effects"
 
         return False, "unknown"
+
+    def _permission_actions(
+        self,
+        action_name: str,
+    ) -> list[tuple[str, frozenset[str]]]:
+        """Return ``(canonical_id, aliases)`` for matching permissions.
+
+        Aliases are the exact accepted gate spellings. They never include a
+        bare ``actions[]`` token or a bare v1 service key.
+        """
+        clean_action = action_name.strip()
+        matches: list[tuple[str, frozenset[str]]] = []
+
+        for p in self._frozen_contract.get("permissions", []):
+            if isinstance(p, str):
+                if _same_action(clean_action, p):
+                    identifier = p.strip()
+                    matches.append((identifier, frozenset({identifier})))
+                continue
+
+            if not isinstance(p, dict):
+                continue
+
+            # v1 format: {"github": "issues:write"} -> github:issues:write
+            # or github.issues:write. A key that is already qualified
+            # ({"github.read": "read"}) authorizes exactly that key.
+            for k, v in p.items():
+                if k in ("resource", "actions"):
+                    continue
+                if not (isinstance(k, str) and isinstance(v, str)):
+                    continue
+                aliases = set(_qualified_identifiers(k.strip(), v.strip()))
+                if _is_qualified_identifier(k):
+                    aliases.add(k.strip())
+                if any(_same_action(clean_action, alias) for alias in aliases):
+                    canonical = (
+                        k.strip()
+                        if _is_qualified_identifier(k)
+                        else f"{k.strip()}:{v.strip()}"
+                    )
+                    matches.append((canonical, frozenset(aliases)))
+
+            # v1.1 format: {"resource": "github_issues", "actions": ["read"]}
+            # Only the qualified resource+action identifier matches.
+            res = p.get("resource")
+            acts = p.get("actions", [])
+            if isinstance(res, str):
+                for act in acts:
+                    if not isinstance(act, str):
+                        continue
+                    canonical = f"{res.strip()}:{act.strip()}"
+                    aliases = frozenset(
+                        _qualified_identifiers(res.strip(), act.strip())
+                    )
+                    if any(_same_action(clean_action, alias) for alias in aliases):
+                        matches.append((canonical, aliases))
+
+        return matches
+
+    @staticmethod
+    def _side_effect_identifiers(
+        declaration: Any,
+    ) -> tuple[str | None, frozenset[str]]:
+        """Return ``(canonical_id, aliases)`` for one side-effect declaration.
+
+        A structured declaration accepts its ``type``, ``resource``, and both
+        qualified spellings. A legacy v1 string accepts only the whole string.
+        The canonical id is always the qualified ``resource:type`` form when
+        both fields exist.
+        """
+        if isinstance(declaration, str):
+            canonical = declaration.strip().lower()
+            if not canonical:
+                return None, frozenset()
+            return canonical, frozenset({canonical})
+
+        if not isinstance(declaration, dict):
+            return None, frozenset()
+
+        se_type = declaration.get("type", "")
+        se_res = declaration.get("resource", "")
+        se_type = se_type.strip().lower() if isinstance(se_type, str) else ""
+        se_res = se_res.strip().lower() if isinstance(se_res, str) else ""
+
+        aliases = {value for value in (se_type, se_res) if value}
+        if se_type and se_res:
+            aliases.update(_qualified_identifiers(se_res, se_type))
+        if not aliases:
+            return None, frozenset()
+
+        canonical = f"{se_res}:{se_type}" if se_type and se_res else (se_type or se_res)
+        return canonical, frozenset(aliases)
 
     def _matching_side_effect_declarations(
         self,
@@ -1607,29 +1683,30 @@ class ContractEnforcer:
         RFC 0005 §4.3's irreversibility check reuses this matcher, so the
         security fix and the draft-mode floor stay on one algorithm.
         """
-        clean_lower = action_name.strip().lower()
+        key = _identifier_key(action_name)
         matches: list[Any] = []
 
         for se in self._frozen_contract.get("side_effects", []):
-            if isinstance(se, str):
-                if clean_lower == se.strip().lower():
-                    matches.append(se)
-                continue
-
-            if not isinstance(se, dict):
-                continue
-
-            se_type = se.get("type", "")
-            se_res = se.get("resource", "")
-            se_type = se_type.strip().lower() if isinstance(se_type, str) else ""
-            se_res = se_res.strip().lower() if isinstance(se_res, str) else ""
-
-            identifiers = {value for value in (se_type, se_res) if value}
-            if se_type and se_res:
-                identifiers.update(_qualified_identifiers(se_res, se_type))
-
-            if clean_lower in identifiers:
+            _, aliases = self._side_effect_identifiers(se)
+            if any(_identifier_key(alias) == key for alias in aliases):
                 matches.append(se)
+
+        return matches
+
+    def _side_effect_actions(
+        self,
+        action_name: str,
+    ) -> list[tuple[str, frozenset[str]]]:
+        """Return ``(canonical_id, aliases)`` for matching side effects."""
+        key = _identifier_key(action_name)
+        matches: list[tuple[str, frozenset[str]]] = []
+
+        for se in self._frozen_contract.get("side_effects", []):
+            canonical, aliases = self._side_effect_identifiers(se)
+            if canonical is None:
+                continue
+            if any(_identifier_key(alias) == key for alias in aliases):
+                matches.append((canonical, aliases))
 
         return matches
 
@@ -1663,49 +1740,112 @@ class ContractEnforcer:
                     return True
         return False
 
-    def _check_approval_required(self, action_name: str) -> tuple[bool, dict[str, Any]]:
-        """Determine if an action hits an approval requirement.
+    @staticmethod
+    def _approval_targets(
+        candidate: str,
+        matched: list[tuple[str, frozenset[str]]],
+    ) -> set[str]:
+        """Map one approval spelling to the canonical ids it applies to.
 
-        Approval identifiers are matched exactly (whitespace-insensitive)
-        against the same identifier used at the gate. Substring matching is
-        forbidden (GHSA-525c-rqqr-5hc9): it both skipped real approvals and
-        falsely bound unrelated actions to approval rules.
+        An approval matches a declaration when its normalized identifier equals
+        any accepted alias of that declaration. This is what makes
+        ``notify``, ``mailbox:notify``, and ``mailbox.notify`` name the same
+        approval requirement without substring matching.
         """
-        clean_action = action_name.strip()
+        key = _identifier_key(candidate)
+        return {
+            canonical
+            for canonical, aliases in matched
+            if any(_identifier_key(alias) == key for alias in aliases)
+        }
+
+    def _required_approval_ids(
+        self,
+        action_name: str,
+        action_type: str | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Return ``{canonical_id: approval_config}`` for an action.
+
+        Every matched declaration is canonicalized before approval matching, so
+        a gate may use any accepted spelling while approvals and granted
+        approvals stay on one identifier per declaration.
+        """
+        matched: list[tuple[str, frozenset[str]]] = []
+        if action_type in (None, "side_effect"):
+            matched.extend(self._side_effect_actions(action_name))
+        if action_type in (None, "permission", "read"):
+            matched.extend(self._permission_actions(action_name))
+
+        required: dict[str, dict[str, Any]] = {}
+
+        def add(candidate: str, config: dict[str, Any]) -> None:
+            for canonical in self._approval_targets(candidate, matched):
+                required.setdefault(canonical, config)
 
         # Check v1 approval_points list
-        approval_points = self._frozen_contract.get("approval_points", [])
-        for ap in approval_points:
-            if isinstance(ap, str) and _same_action(clean_action, ap):
-                return True, {"channel": "manual", "timeout": "unspecified", "approver": "human"}
+        for ap in self._frozen_contract.get("approval_points", []):
+            if isinstance(ap, str):
+                add(
+                    ap,
+                    {
+                        "channel": "manual",
+                        "timeout": "unspecified",
+                        "approver": "human",
+                    },
+                )
 
         # Check v1.1 approvals list
-        approvals = self._frozen_contract.get("approvals", [])
-        for ap in approvals:
+        for ap in self._frozen_contract.get("approvals", []):
             if isinstance(ap, str):
-                if _same_action(clean_action, ap):
-                    return True, {"action": ap, "required": True, "approver": "human"}
+                add(
+                    ap,
+                    {"action": ap, "required": True, "approver": "human"},
+                )
             elif isinstance(ap, dict):
-                act = ap.get("action", "")
-                if (
-                    ap.get("required", True)
-                    and isinstance(act, str)
-                    and _same_action(clean_action, act)
-                ):
-                    return True, dict(ap)
+                act = ap.get("action")
+                if ap.get("required", True) and isinstance(act, str):
+                    add(act, dict(ap))
 
         # RFC 0005 §4.2: in draft mode an irreversible action defaults to a
         # human approval gate even when the draft declares no approval points
         # or approvals at all. An explicit matching approval above wins; this
         # implicit configuration is the deterministic fallback.
-        if self._mode == "draft" and self._is_action_irreversible(action_name):
-            return True, {
-                "action": action_name,
-                "required": True,
-                "approver": "human",
-                "source": "implicit-irreversible",
+        if (
+            not required
+            and self._mode == "draft"
+            and self._is_action_irreversible(action_name)
+        ):
+            ids = {
+                canonical
+                for canonical, _ in self._side_effect_actions(action_name)
             }
+            if not ids:
+                ids = {_identifier_key(action_name)}
+            for canonical in ids:
+                required[canonical] = {
+                    "action": action_name,
+                    "required": True,
+                    "approver": "human",
+                    "source": "implicit-irreversible",
+                }
 
+        return required
+
+    def _check_approval_required(
+        self,
+        action_name: str,
+        action_type: str | None = None,
+    ) -> tuple[bool, dict[str, Any]]:
+        """Determine if an action hits an approval requirement.
+
+        Approval identifiers are canonicalized to the matched declaration and
+        compared exactly against its accepted spellings. Substring matching is
+        forbidden (GHSA-525c-rqqr-5hc9): it both skipped real approvals and
+        falsely bound unrelated actions to approval rules.
+        """
+        required = self._required_approval_ids(action_name, action_type)
+        if required:
+            return True, next(iter(required.values()))
         return False, {}
 
     def _log_execution(self, action_name: str, action_type: str, success: bool, error: str | None = None) -> None:
@@ -1732,7 +1872,19 @@ class ContractEnforcer:
         their own approval routing until the async approval runtime ships.
         """
         clean_action = action_name.strip()
-        self._granted_approvals.add(clean_action)
+        # Canonicalize the approved spelling to every declaration it names, so
+        # approving "notify", "mailbox:notify", or "mailbox.notify" grants the
+        # same requirement (GHSA-525c-rqqr-5hc9).
+        targets = {
+            canonical
+            for canonical, _ in self._side_effect_actions(clean_action)
+        } | {
+            canonical
+            for canonical, _ in self._permission_actions(clean_action)
+        }
+        if not targets:
+            targets = {clean_action}
+        self._granted_approvals.update(targets)
         now = datetime.now(timezone.utc).isoformat()
         entry = AuditEntry(
             timestamp=now,

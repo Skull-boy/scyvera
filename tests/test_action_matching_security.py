@@ -26,6 +26,7 @@ from scyvera import (
 
 def _write(tmp_path: Path, data: dict) -> Path:
     path = tmp_path / "contract.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     return path
 
@@ -155,7 +156,8 @@ def test_approval_matching_is_exact_not_substring(tmp_path: Path) -> None:
     # not become PENDING merely because "a" is a substring of the approval.
     assert enforcer._check_approval_required("a") == (False, {})
     assert _outcome(enforcer, "a", "side_effect") == "allowed"
-    assert enforcer._check_approval_required("mailbox:notify")[0] is True
+    # An approval string for an undeclared action is inert, not a wildcard.
+    assert enforcer._check_approval_required("mailbox:notify") == (False, {})
 
 
 def test_side_effect_matching_is_exact_type_resource_or_pair(tmp_path: Path) -> None:
@@ -227,3 +229,65 @@ def test_v1_qualified_key_authorizes_only_itself(tmp_path: Path) -> None:
     assert _outcome(enforcer, "github", "permission") == "denied"
     assert _outcome(enforcer, "github.write", "permission") == "denied"
     assert _outcome(enforcer, "read", "permission") == "denied"
+
+
+def test_side_effect_approval_applies_to_every_accepted_spelling(
+    tmp_path: Path,
+) -> None:
+    """A side-effect approval binds to the declaration, not one spelling."""
+    enforcer = _poc_enforcer(tmp_path)
+    spellings = ("notify", "mailbox", "mailbox:notify", "mailbox.notify")
+
+    for action in spellings:
+        assert _outcome(enforcer, action, "side_effect") == "pending", action
+
+    # Approving the bare type grants the same canonical requirement.
+    enforcer.approve("notify")
+    for action in spellings:
+        assert _outcome(enforcer, action, "side_effect") == "allowed", action
+
+
+def test_side_effect_approval_grant_canonicalizes_dotted_spelling(
+    tmp_path: Path,
+) -> None:
+    """Approving ``resource.type`` unblocks a gate using the bare type."""
+    enforcer = _poc_enforcer(tmp_path / "dotted")
+    assert _outcome(enforcer, "notify", "side_effect") == "pending"
+
+    enforcer.approve("mailbox.notify")
+    assert _outcome(enforcer, "notify", "side_effect") == "allowed"
+    assert _outcome(enforcer, "mailbox:notify", "side_effect") == "allowed"
+
+
+def test_permission_approval_matches_separator_spellings(tmp_path: Path) -> None:
+    """``qdrant:search`` approval covers a ``qdrant.search`` permission gate."""
+    enforcer = ContractEnforcer.load(
+        _v11(
+            tmp_path,
+            permissions=[{"resource": "qdrant", "actions": ["search"]}],
+            side_effects=[],
+            approvals=[
+                {"action": "qdrant:search", "required": True, "approver": "human"}
+            ],
+        )
+    )
+
+    assert _outcome(enforcer, "qdrant.search", "permission") == "pending"
+    assert _outcome(enforcer, "qdrant:search", "permission") == "pending"
+
+    enforcer.approve("qdrant.search")
+    assert _outcome(enforcer, "qdrant:search", "permission") == "allowed"
+
+
+def test_triage_bare_comment_gate_requires_its_declared_approval() -> None:
+    """The shipped triage example's ``comment`` gate must not skip approval."""
+    root = Path(__file__).resolve().parents[1]
+    enforcer = ContractEnforcer.load(
+        root / "examples" / "triage-agent" / "contract.yaml"
+    )
+
+    assert _outcome(enforcer, "comment", "side_effect") == "pending"
+    assert _outcome(enforcer, "github:issues:comment", "side_effect") == "pending"
+
+    enforcer.approve("comment")
+    assert _outcome(enforcer, "github:issues:comment", "side_effect") == "allowed"
