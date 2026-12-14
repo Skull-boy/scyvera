@@ -25,6 +25,13 @@ from .conformance import (
     extract_contract_declarations,
     render_check,
 )
+from .docker_agent import (
+    DockerAgentExport,
+    ExportError,
+    ExportRefused,
+    default_output_dir,
+    export_docker_agent,
+)
 from .enforcer import (
     AuditEntry,
     ContractEnforcer,
@@ -172,7 +179,10 @@ __all__ = [
     "ContractViolationError",
     "ChainInterval",
     "DeclarationValidationError",
+    "DockerAgentExport",
     "DraftContract",
+    "ExportError",
+    "ExportRefused",
     "Finding",
     "GENESIS_HASH",
     "GatewayError",
@@ -261,10 +271,12 @@ __all__ = [
     "check_status",
     "compute_chain_intervals",
     "declaration_token",
+    "default_output_dir",
     "detect_contract_version",
     "diff_sha256",
     "eval_status",
     "evaluate_hook",
+    "export_docker_agent",
     "extract_contract_declarations",
     "from_audit_report",
     "from_check_report",

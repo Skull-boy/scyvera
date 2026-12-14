@@ -18,6 +18,12 @@ from .conformance import (
     render_check,
     resolve_tier,
 )
+from .docker_agent import (
+    DEFAULT_MODEL,
+    ExportError,
+    ExportRefused,
+    export_docker_agent,
+)
 from .exceptions import (
     ContractFileNameError,
     PromotionIntentError,
@@ -667,6 +673,71 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional JSONL decision log to append to",
     )
 
+    # export subcommand (RFC 0008, DA-2). The runtime name is a subcommand so a
+    # future exporter for another runner does not become a second top-level
+    # surface with divergent flags.
+    export_parser = subparsers.add_parser(
+        "export",
+        help="Export a contract as an external agent-runtime starter config.",
+        description=(
+            "Generate runtime-specific starter files from a validated contract. "
+            "The exporter translates tool names; the contract remains the "
+            "authority."
+        ),
+    )
+    export_subparsers = export_parser.add_subparsers(
+        dest="export_target",
+        required=True,
+    )
+    docker_agent_parser = export_subparsers.add_parser(
+        "docker-agent",
+        help="Stage a Docker Agent config, tool mapping, and contract copy.",
+        description=(
+            "Copy the contract to a read-only staging directory, derive a "
+            "default-deny Docker Agent tool mapping from the actions the "
+            "contract declares, and write a starter agent.yaml with "
+            "runtime.sandbox: true and a pinned tool_guard hook."
+        ),
+        epilog=(
+            "exit codes: 0 staged, 1 refused (existing files without --force), "
+            "2 usage, contract, or IO error. The output directory must be "
+            "read-only to the agent; the Docker Agent config directory is."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    docker_agent_parser.add_argument(
+        "--contract",
+        type=Path,
+        required=True,
+        help="Path to the governing contract.yaml to validate and stage",
+    )
+    docker_agent_parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help=(
+            "Staging directory (default: "
+            "$DOCKER_AGENT_CONFIG_DIR/scyvera/<contract-name>)"
+        ),
+    )
+    docker_agent_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing staged files, including an agent model/instruction",
+    )
+    docker_agent_parser.add_argument(
+        "--model",
+        type=str,
+        default=DEFAULT_MODEL,
+        help=f"Docker Agent model reference for the starter config (default: {DEFAULT_MODEL})",
+    )
+    docker_agent_parser.add_argument(
+        "--mode",
+        choices=["full", "draft"],
+        default="full",
+        help="Contract load mode; draft pins the guard to draft mode too",
+    )
+
     # promote subcommand (RFC 0005 §5.5). This is a human-only surface; it is
     # deliberately not exposed as an MCP tool or skill script (§5.6).
     promote_parser = subparsers.add_parser(        "promote",
@@ -1248,6 +1319,43 @@ def run_tool_guard(
     return 0
 
 
+def run_export_docker_agent(
+    contract_path: Path,
+    *,
+    output_dir: Path | None = None,
+    force: bool = False,
+    model: str = DEFAULT_MODEL,
+    mode: str = "full",
+) -> int:
+    """Stage a Docker Agent starter config and print the next commands.
+
+    Exit code ``1`` means the exporter refused to overwrite existing files;
+    ``2`` means the contract, path, or write failed. The exporter itself writes
+    nothing to stdout, so the CLI owns all operator-facing text.
+    """
+    try:
+        result = export_docker_agent(
+            contract_path,
+            output_dir=output_dir,
+            force=force,
+            model=model,
+            mode=mode,
+        )
+    except ExportRefused as error:
+        print(f"scyvera export docker-agent: refused: {error}", file=sys.stderr)
+        return 1
+    except ExportError as error:
+        print(f"scyvera export docker-agent: error: {error}", file=sys.stderr)
+        return 2
+
+    for line in result.summary_lines():
+        print(line)
+    print(
+        f"NOTE    model is {model!r}; edit {result.agent_path} or re-run with --model."
+    )
+    return 0
+
+
 def run_promote(
     contract_path: Path,
     registry_path: Path,
@@ -1751,6 +1859,17 @@ def main() -> int:
             registry_path=args.registry,
             mode=args.mode,
             trace_path=args.trace,
+        )
+
+    if args.command == "export":
+        if args.export_target != "docker-agent":
+            parser.error(f"unknown export target: {args.export_target}")
+        return run_export_docker_agent(
+            args.contract,
+            output_dir=args.out,
+            force=args.force,
+            model=args.model,
+            mode=args.mode,
         )
 
     if args.command == "validate":

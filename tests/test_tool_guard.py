@@ -228,6 +228,23 @@ def test_mapping_default_must_be_deny(guard_env, tmp_path: Path) -> None:
     assert decision.code == "mapping-error"
 
 
+def test_empty_mapping_denies_every_tool(guard_env, tmp_path: Path) -> None:
+    """An empty ``tools`` list is valid and denies everything.
+
+    DA-2 emits this form when a contract declares none of the standard Docker
+    Agent tool actions. It is strictly more restrictive than a populated
+    mapping, so accepting it does not widen authorization.
+    """
+    workspace, _config, contract, _mapping = guard_env
+    empty = _write_mapping(tmp_path / "empty.yaml", rules=())
+
+    decision = _decide(_payload("read_file", workspace=workspace), contract, empty)
+
+    assert load_mapping(empty) == ()
+    assert decision.verdict == "deny"
+    assert decision.code == "unmapped-tool"
+
+
 def test_invalid_hash_pin_is_denied(guard_env) -> None:
     workspace, _config, contract, mapping = guard_env
 
@@ -413,7 +430,8 @@ def test_read_alias_normalizes_to_permission(guard_env, tmp_path: Path) -> None:
     assert decision.action_type == "permission"
 
 
-def test_decision_payload_deny_has_both_forms() -> None:
+def test_decision_payload_deny_uses_event_specific_verdict() -> None:
+    """One verdict, one place: no duplicated top-level reason."""
     decision = GuardDecisionDirect(
         verdict="deny",
         code="undeclared",
@@ -422,8 +440,13 @@ def test_decision_payload_deny_has_both_forms() -> None:
 
     payload = decision.to_payload()
 
-    assert payload["decision"] == "block"
-    assert payload["hook_specific_output"]["permission_decision"] == "deny"
+    assert payload == {
+        "hook_specific_output": {
+            "hook_event_name": "tool_guard",
+            "permission_decision": "deny",
+            "permission_decision_reason": "missing",
+        }
+    }
 
 
 def test_trace_records_decision_without_tool_input(guard_env, tmp_path: Path) -> None:
@@ -473,7 +496,7 @@ def test_malformed_stdin_emits_deny(guard_env) -> None:
     assert exit_code == 0
     verdict = json.loads(stdout.getvalue())
     assert verdict["hook_specific_output"]["permission_decision"] == "deny"
-    assert "cannot read hook payload" in verdict["reason"]
+    assert "cannot read hook payload" in verdict["hook_specific_output"]["permission_decision_reason"]
 
 
 def test_trace_write_failure_flips_to_deny(guard_env, tmp_path: Path) -> None:
@@ -492,7 +515,7 @@ def test_trace_write_failure_flips_to_deny(guard_env, tmp_path: Path) -> None:
     assert exit_code == 0
     verdict = json.loads(stdout.getvalue())
     assert verdict["hook_specific_output"]["permission_decision"] == "deny"
-    assert "cannot write decision log" in verdict["reason"]
+    assert "cannot write decision log" in verdict["hook_specific_output"]["permission_decision_reason"]
 
 
 def test_cli_tool_guard_is_registered(guard_env, monkeypatch, capsys) -> None:
