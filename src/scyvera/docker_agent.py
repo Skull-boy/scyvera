@@ -458,7 +458,16 @@ def _write_bytes(path: Path, payload: bytes, *, mode: int) -> None:
     try:
         temporary.write_bytes(payload)
         os.chmod(temporary, mode)
-        os.replace(temporary, path)
+        try:
+            os.replace(temporary, path)
+        except PermissionError:
+            # Windows refuses to replace a read-only file. ``--force`` is
+            # explicit, and the target is ours, so clear the attribute and
+            # retry once; on POSIX a writable directory is enough.
+            if os.name != "nt" or not path.exists():
+                raise
+            os.chmod(path, 0o644)
+            os.replace(temporary, path)
     except OSError:
         try:
             temporary.unlink()
@@ -571,7 +580,7 @@ def export_docker_agent(
             f"staged contract hash {staged_digest} does not match source {digest}"
         )
 
-    mapped_actions = tuple(rule.action for rule in rules)
+    mapped_actions = tuple(dict.fromkeys(rule.action for rule in rules))
     return DockerAgentExport(
         directory=directory,
         contract_path=contract_target,

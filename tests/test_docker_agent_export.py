@@ -16,7 +16,6 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
-import shlex
 
 import pytest
 import yaml
@@ -30,6 +29,7 @@ from scyvera import (
     load_mapping,
 )
 from scyvera.cli import main, run_export_docker_agent
+from scyvera.docker_agent import _shell_command
 
 
 def _write_contract(
@@ -106,6 +106,7 @@ def test_export_stages_contract_mapping_and_agent(tmp_path: Path) -> None:
     assert result.mapped_actions
     assert "process:execute" in result.mapped_actions
     assert "filesystem:read" in result.mapped_actions
+    assert len(set(result.mapped_actions)) == len(result.mapped_actions)
 
     mapping = yaml.safe_load(result.mapping_path.read_text(encoding="utf-8"))
     assert mapping["version"] == 1
@@ -126,16 +127,22 @@ def test_export_stages_contract_mapping_and_agent(tmp_path: Path) -> None:
     assert {"type": "filesystem"} in root["toolsets"]
     assert {"type": "shell"} in root["toolsets"]
     guard = root["hooks"]["tool_guard"][0]["hooks"][0]
-    guard_command = guard["command"]
-    assert "args" not in guard
     assert guard["strict_output"] is True
-    tokens = shlex.split(guard_command)
-    assert tokens[:2] == ["scyvera", "tool-guard"]
-    assert "--contract" in tokens
-    assert str(result.contract_path) in tokens
-    assert str(result.mapping_path) in tokens
-    assert tokens[tokens.index("--expect-sha256") + 1] == result.contract_sha256
-    assert "--mode" not in tokens
+    assert "args" not in guard
+    expected = _shell_command(
+        [
+            "scyvera",
+            "tool-guard",
+            "--contract",
+            str(result.contract_path),
+            "--mapping",
+            str(result.mapping_path),
+            "--expect-sha256",
+            result.contract_sha256,
+        ]
+    )
+    assert guard["command"] == expected
+    assert "--mode" not in guard["command"]
 
     if os.name != "nt":
         assert (result.contract_path.stat().st_mode & 0o777) == 0o444
@@ -297,8 +304,7 @@ def test_draft_mode_pins_the_guard_to_draft(tmp_path: Path) -> None:
 
     agent = yaml.safe_load(result.agent_path.read_text(encoding="utf-8"))
     command = agent["agents"]["root"]["hooks"]["tool_guard"][0]["hooks"][0]["command"]
-    args = shlex.split(command)
-    assert args[args.index("--mode") + 1] == "draft"
+    assert command.endswith("--mode draft")
 
 
 def test_cli_export_docker_agent_is_registered(
