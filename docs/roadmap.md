@@ -350,7 +350,7 @@ expensive and conditional.
 |---|---|---|
 | **DA-0** | **Shipped-on 2026-12-06 on `docs/da-0-docker-agent` (PR #123).** RFC 0008: Docker owns isolation; Scyvera owns contract, decision, and evidence. Decides the `tool_guard` process contract, the read-only contract/hash rule, fail-closed semantics, and the DA order. | RFC merged; no engine or schema change |
 | **DA-1** | **Shipped-on 2026-12-06 on `feat/da-1-tool-guard` (PR #124).** `scyvera tool-guard`: Docker Agent `tool_guard` hook JSON → contract evaluation → verdict JSON; read-only mapping sidecar; trace JSONL; fail-closed on every configuration and engine failure | Allow/deny/ask, undeclared action, unmapped tool, malformed stdin, contract hash mismatch, escaping symlink, and crash tests; no network; dogfood unchanged |
-| **DA-2** | **Shipped on 2026-12-14 on `feat/da-2-export-docker-agent`.** `scyvera export docker-agent`: starter agent config + mapping from a contract, with `runtime.sandbox: true` and the guard hook | `docker agent run --exec` loads it; declared read allowed; undeclared shell denied; no silent overwrite; contract staged read-only |
+| **DA-2** | **Shipped on 2026-12-14 on `feat/da-2-export-docker-agent` (PR #125).** `scyvera export docker-agent`: starter agent config + mapping from a contract, with `runtime.sandbox: true` and the guard hook | `docker agent run --exec` loads it; declared read allowed; undeclared shell denied; no silent overwrite; contract staged read-only |
 | **DA-3** | `scyvera setup --host docker-agent [--project] [--uninstall]`: global hook drop-in, skill, optional `serve-mcp` config, guard-binary check | Idempotent; no shared-config edits; uninstall clean; sandboxed run fails closed with an actionable message when `scyvera` is absent |
 | **DA-4** | Sandbox end-to-end demo + evidence sink + docs | Undeclared shell denied; declared read allowed; host path unreachable; egress denied; no Docker socket; decision log records the contract hash; host-only run documented as policy-only |
 
@@ -440,4 +440,4 @@ amendment and two separate test suites, never two drifting copies.
 - GE-6 (Rust audit binary): conditional, deferred.
 - DA-0 (Docker Agent integration RFC): shipped 2026-12-06 (PR #123).
 - DA-1 (`scyvera tool-guard`): shipped 2026-12-06 (PR #124).
-- DA-2 (`scyvera export docker-agent`): shipped 2026-12-14; DA-3 is next.
+- DA-2 (`scyvera export docker-agent`): shipped 2026-12-14 (PR #125); DA-3 is next.
