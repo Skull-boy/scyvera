@@ -171,17 +171,18 @@ tool_guard:
   - matcher: "*"
     hooks:
       - type: command
-        command: scyvera
-        args:
-          - tool-guard
-          - --contract
-          - /absolute/read-only/path/contract.yaml
-          - --mapping
-          - /absolute/read-only/path/mapping.yaml
-          - --expect-sha256
-          - "<64-hex>"
+        command: >-
+          scyvera tool-guard
+          --contract /absolute/read-only/path/contract.yaml
+          --mapping /absolute/read-only/path/mapping.yaml
+          --expect-sha256 <64-hex>
         timeout: 10
 ```
+
+Docker Agent executes `command` hooks through the platform shell and ignores a
+structured `args` list (that field is for builtin and future handler kinds), so
+the guard invocation is one self-contained command string. The exporter quotes
+paths for the host platform.
 
 `setup` writes absolute paths; the paths above are placeholders, not a
 recommended location. The hook command **must** be an installed executable on a
@@ -267,8 +268,6 @@ The guard output is the Docker Agent hook shape:
 
 ```json
 {
-  "decision": "block",
-  "reason": "action 'process:execute' is not declared in contract.yaml",
   "hook_specific_output": {
     "hook_event_name": "tool_guard",
     "permission_decision": "deny",
@@ -276,6 +275,10 @@ The guard output is the Docker Agent hook shape:
   }
 }
 ```
+
+The event-specific verdict is the enforcement signal; Docker Agent sets the
+call's allowed flag from it. The guard does not also emit a top-level
+`decision: block`, because Docker Agent would display the same reason twice.
 
 The guard exits `0` after writing a valid verdict, including a deny. A crash
 before output exits nonzero and Docker Agent denies, which is the desired

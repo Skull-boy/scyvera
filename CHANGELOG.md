@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — one `tool_guard` verdict shape
+- `scyvera tool-guard` now emits only the event-specific
+  `hook_specific_output.permission_decision` verdict. It no longer also emits a
+  top-level `decision: block` + `reason`, which Docker Agent displayed as a
+  duplicated reason. The enforcement result is unchanged: `permission_decision`
+  `deny` rejects the call.
+
+### Added — `scyvera export docker-agent`: starter config + mapping (DA-2)
+- **`scyvera export docker-agent --contract PATH [--out DIR] [--force]`** validates
+  the contract, copies it byte-for-byte to a read-only staging directory, derives a
+  default-deny Docker Agent tool mapping from the actions the contract declares, and
+  writes a starter `agent.yaml` with `runtime.sandbox: true` and a pinned
+  `tool_guard` hook.
+- The exporter translates tool names, never authority. A mapping entry exists only
+  when the contract already declares the action; undeclared standard actions are
+  reported as `NOT MAPPED` and denied at runtime. MCP names are not inferred and
+  must be added explicitly.
+- The staged contract and mapping are written with mode `0444` and referenced by
+  absolute path. The hook carries `--expect-sha256`, so editing the contract
+  between two tool calls is detected by the guard.
+- Existing files are never overwritten without `--force`. An existing agent model
+  or instruction block gets its own refusal message. The default staging path is
+  the Docker Agent config directory (`$DOCKER_AGENT_CONFIG_DIR` or
+  `~/.config/cagent`), which Docker Agent mounts read-only in sandbox mode.
+- An empty mapping is now valid and denies every tool; this is the form emitted
+  when a contract declares none of the standard Docker Agent actions.
+- See [docs/docker-agent.md](docs/docker-agent.md) and
+  [RFC 0008](rfcs/0008-docker-agent-integration.md).
+
 ## [1.5.1] — 2026-12-10
 
 Security patch for GHSA-525c-rqqr-5hc9.

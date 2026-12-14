@@ -103,21 +103,18 @@ class GuardDecision:
     def to_payload(self) -> dict[str, Any]:
         """Return the Docker Agent ``tool_guard`` hook output object.
 
-        A deny carries both the top-level ``decision: block`` form and the
-        ``hook_specific_output`` verdict. Docker Agent accepts either; emitting
-        both keeps the failure visible in clients that read only one.
+        The event-specific ``permission_decision`` is the enforcement signal:
+        Docker Agent sets the call's allowed flag from it. Emitting a top-level
+        ``decision: block`` as well is redundant and makes Docker Agent display
+        the same reason twice, so the guard emits one verdict in one place.
         """
-        output: dict[str, Any] = {
+        return {
             "hook_specific_output": {
                 "hook_event_name": "tool_guard",
                 "permission_decision": self.verdict,
                 "permission_decision_reason": self.reason,
             }
         }
-        if self.verdict == GUARD_DENY:
-            output["decision"] = "block"
-            output["reason"] = self.reason
-        return output
 
 
 def _utc_now() -> str:
@@ -191,8 +188,8 @@ def load_mapping(path: Path) -> tuple[ToolRule, ...]:
         )
 
     items = raw.get("tools")
-    if not isinstance(items, list) or not items:
-        raise MappingError(f"mapping {path} must declare a non-empty 'tools' list")
+    if not isinstance(items, list):
+        raise MappingError(f"mapping {path} must declare a 'tools' list")
 
     rules: list[ToolRule] = []
     seen: set[str] = set()
