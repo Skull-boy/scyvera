@@ -81,5 +81,7 @@ scyvera = [
     "schemas/*/*.json",
     "schemas/report/*/*.json",
     "packs/*.yaml",
+    "skills/*/*",
+    "skills/*/*/*",
     "_self_manifest.json",
 ]

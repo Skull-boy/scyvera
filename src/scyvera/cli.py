@@ -738,6 +738,90 @@ def build_parser() -> argparse.ArgumentParser:
         help="Contract load mode; draft pins the guard to draft mode too",
     )
 
+    # setup subcommand (RFC 0008, DA-3). Host is a choice, not a positional,
+    # so a second runner cannot silently inherit Docker Agent defaults.
+    setup_parser = subparsers.add_parser(
+        "setup",
+        help="Install the Scyvera hook and skill for an external agent runtime.",
+        description=(
+            "Install a global or project-scoped Docker Agent hook drop-in, a "
+            "fail-closed guard wrapper, the staged contract, and the "
+            "scyvera-governance skill. Never edits a shared config file."
+        ),
+        epilog=(
+            "exit codes: 0 installed or uninstalled, 1 refused or a modified "
+            "file was kept, 2 usage, contract, or IO error. "
+            "--uninstall removes only files recorded by a previous setup."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    setup_parser.add_argument(
+        "--host",
+        choices=["docker-agent"],
+        required=True,
+        help="Agent runtime to configure",
+    )
+    setup_parser.add_argument(
+        "--contract",
+        type=Path,
+        default=None,
+        help="Path to the governing contract.yaml (required unless --uninstall)",
+    )
+    setup_parser.add_argument(
+        "--project",
+        action="store_true",
+        help=(
+            "Install into the project instead of the user config: "
+            "<project>/.scyvera/docker-agent and <project>/.agents/skills"
+        ),
+    )
+    setup_parser.add_argument(
+        "--project-dir",
+        type=Path,
+        default=None,
+        help="Project root for --project (default: the current directory)",
+    )
+    setup_parser.add_argument(
+        "--config-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Docker Agent config directory (default: the user config for a "
+            "global install, <project>/.scyvera/docker-agent for --project)"
+        ),
+    )
+    setup_parser.add_argument(
+        "--guard",
+        type=str,
+        default=None,
+        help=(
+            "Absolute path to the scyvera binary the hook runs (default: "
+            "resolve scyvera on PATH)"
+        ),
+    )
+    setup_parser.add_argument(
+        "--uninstall",
+        action="store_true",
+        help="Remove exactly the files a previous setup recorded",
+    )
+    setup_parser.add_argument(
+        "--model",
+        type=str,
+        default=DEFAULT_MODEL,
+        help=f"Starter model reference (default: {DEFAULT_MODEL})",
+    )
+    setup_parser.add_argument(
+        "--mode",
+        choices=["full", "draft"],
+        default="full",
+        help="Contract load mode; draft pins the guard to draft mode too",
+    )
+    setup_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace files that setup did not write or that were modified",
+    )
+
     # promote subcommand (RFC 0005 §5.5). This is a human-only surface; it is
     # deliberately not exposed as an MCP tool or skill script (§5.6).
     promote_parser = subparsers.add_parser(        "promote",
@@ -1356,6 +1440,117 @@ def run_export_docker_agent(
     return 0
 
 
+def run_setup(
+    *,
+    host: str,
+    contract_path: Path | None,
+    project: bool = False,
+    project_dir: Path | None = None,
+    config_dir: Path | None = None,
+    guard: str | None = None,
+    uninstall: bool = False,
+    model: str = DEFAULT_MODEL,
+    mode: str = "full",
+    force: bool = False,
+) -> int:
+    """Install or uninstall the Docker Agent hook surface (RFC 0008, DA-3)."""
+    from .docker_agent_setup import (
+        SetupError,
+        SetupRefused,
+        install_docker_agent,
+        uninstall_docker_agent,
+    )
+
+    if host != "docker-agent":
+        print(f"scyvera setup: error: unknown host {host!r}", file=sys.stderr)
+        return 2
+
+    if uninstall:
+        try:
+            result = uninstall_docker_agent(
+                project=project,
+                project_dir=project_dir,
+                config_dir=config_dir,
+                force=force,
+            )
+        except SetupRefused as error:
+            print(f"scyvera setup: refused: {error}", file=sys.stderr)
+            return 1
+        except SetupError as error:
+            print(f"scyvera setup: error: {error}", file=sys.stderr)
+            return 2
+
+        print(f"SCOPE    {result.scope}")
+        print(f"CONFIG   {result.config_dir}")
+        if not result.removed and not result.kept:
+            print(
+                f"NOTE     no setup manifest at {result.config_dir / 'scyvera' / 'setup.json'}; "
+                "nothing to uninstall"
+            )
+            return 0
+        for path in result.removed:
+            print(f"REMOVED  {path}")
+        for path in result.kept:
+            print(f"KEPT     {path} (modified or outside this install; not removed)")
+        if result.kept:
+            print(
+                "scyvera setup: error: some files were kept; inspect them and "
+                "re-run with --force to remove them",
+                file=sys.stderr,
+            )
+            return 1
+        return 0
+
+    if contract_path is None:
+        print(
+            "scyvera setup: error: --contract is required unless --uninstall",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        result = install_docker_agent(
+            contract_path,
+            project=project,
+            project_dir=project_dir,
+            config_dir=config_dir,
+            guard=guard,
+            model=model,
+            mode=mode,
+            force=force,
+        )
+    except SetupRefused as error:
+        print(f"scyvera setup: refused: {error}", file=sys.stderr)
+        return 1
+    except SetupError as error:
+        print(f"scyvera setup: error: {error}", file=sys.stderr)
+        return 2
+
+    print(f"SCOPE    {result.scope}")
+    print(f"CONFIG   {result.config_dir}")
+    print(f"GUARD    {result.guard}")
+    print(
+        f"CONTRACT {result.contract_name} (sha256 {result.contract_sha256})"
+    )
+    for path in result.files:
+        print(f"WROTE    {path}")
+    if result.dropin_path is not None:
+        print(f"HOOK     {result.dropin_path}")
+    if result.skill_dir is not None:
+        print(f"SKILL    {result.skill_dir}")
+    if result.agent_path is not None:
+        print(f"STAGE    {result.agent_path.parent}")
+        print(
+            f'NEXT     docker agent --config-dir {result.config_dir} run --exec '
+            f'{result.agent_path} "Read README.md and summarize it"'
+        )
+    print(
+        "NOTE     the hook and stage must stay on a read-only mount; in "
+        "sandbox mode the Docker Agent config directory is mounted read-only."
+    )
+    return 0
+
+
 def run_promote(
     contract_path: Path,
     registry_path: Path,
@@ -1870,6 +2065,20 @@ def main() -> int:
             force=args.force,
             model=args.model,
             mode=args.mode,
+        )
+
+    if args.command == "setup":
+        return run_setup(
+            host=args.host,
+            contract_path=args.contract,
+            project=args.project,
+            project_dir=args.project_dir,
+            config_dir=args.config_dir,
+            guard=args.guard,
+            uninstall=args.uninstall,
+            model=args.model,
+            mode=args.mode,
+            force=args.force,
         )
 
     if args.command == "validate":

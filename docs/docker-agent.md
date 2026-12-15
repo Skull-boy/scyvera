@@ -1,4 +1,4 @@
-# Docker Agent integration (DA-1/DA-2)
+# Docker Agent integration (DA-1/DA-2/DA-3)
 
 Scyvera integrates with [Docker Agent](https://docs.docker.com/ai/docker-agent/)
 as an external runner. Docker Agent owns the agent loop, models, approval UI, and
@@ -8,7 +8,7 @@ claims it.
 
 The design and threat model are in
 [RFC 0008](../rfcs/0008-docker-agent-integration.md). This page is the operator
-guide for the two shipped commands.
+guide for the three shipped commands.
 
 ## 1. Evaluate one hook payload: `scyvera tool-guard`
 
@@ -172,3 +172,68 @@ print(verdict.verdict, verdict.code)
 
 `read_file` returns `allow` only when the contract declares `filesystem:read`;
 `shell` returns `deny` unless the contract declares `process:execute`.
+
+## 3. Install the hook and skill: `scyvera setup`
+
+```bash
+scyvera setup --host docker-agent --contract ./contract.yaml
+```
+
+This installs everything a governed Docker Agent run needs without editing any
+shared config:
+
+| File | Location (global) | Purpose |
+|---|---|---|
+| Hook drop-in | `<config>/hooks.d/50-scyvera.yaml` | additive `tool_guard` hook for every run |
+| Guard wrapper | `<config>/scyvera/50-scyvera-guard.sh` (`.cmd` on Windows) | checks the guard binary and runs it |
+| Staged contract | `<config>/scyvera/<contract-name>/` | DA-2 export: contract, mapping, starter `agent.yaml` |
+| Skill | `~/.agents/skills/scyvera-governance/` | Scyvera knowledge for harnesses that scan `.agents/skills` |
+| Manifest | `<config>/scyvera/setup.json` | SHA-256 of every file setup wrote |
+
+`<config>` is `$DOCKER_AGENT_CONFIG_DIR`, then `$CAGENT_CONFIG_DIR`, then
+`~/.config/cagent` — the directory Docker Agent mounts read-only in sandbox
+mode. The hook command uses absolute paths and runs the wrapper, never a bare
+`scyvera` resolved from `PATH`.
+
+`--project` installs the same surface under `<project>/.scyvera/docker-agent/`
+and `<project>/.agents/skills/scyvera-governance/` instead of the user config.
+Use `--project-dir` to target a project other than the current directory. A
+project install requires passing the same config dir to Docker Agent:
+
+```bash
+docker agent --config-dir <project>/.scyvera/docker-agent \
+  run --exec <project>/.scyvera/docker-agent/scyvera/<contract-name>/agent.yaml
+```
+
+### Guard binary check
+
+Setup resolves `--guard` (or `scyvera` on `PATH`) and refuses a missing,
+non-executable, or workspace-local binary. The installed wrapper repeats the
+check in the environment that actually runs the hook: if the binary is absent,
+the wrapper exits `2` with an actionable message, and Docker Agent turns that
+nonzero hook exit into a denial. That keeps a sandbox without `scyvera`
+fail-closed instead of silently running without a guard.
+
+In Docker Sandboxes the agent loop runs inside the VM. Install `scyvera` in the
+sandbox image or kit at the same absolute path the wrapper records. The wrapper
+pins that path, so a different sandbox path is a denial — rebuild the image with
+the binary at the pinned path rather than relaxing the check. A global skill
+under `~/.agents/skills` is not visible in sandbox mode, because Docker Agent
+scans only the sandbox kit's skills directory there.
+
+### Idempotence and uninstall
+
+Re-running setup is safe: it regenerates byte-identical managed files. If a
+file recorded in `setup.json` was modified, or an unowned file occupies one of
+setup's paths, setup refuses and exits `1`; `--force` replaces it.
+
+```bash
+scyvera setup --host docker-agent --uninstall
+scyvera setup --host docker-agent --project --uninstall
+```
+
+Uninstall removes only the files recorded by the matching manifest, and only
+when their bytes still match. Modified files are kept and reported with exit
+`1`; `--force` removes them anyway. Other `hooks.d` drop-ins and `config.yaml`
+are never touched. Setup does not add an MCP server to the shared user config;
+MCP tool mapping remains explicit in the mapping sidecar, as described above.
