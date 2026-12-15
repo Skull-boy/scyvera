@@ -262,18 +262,24 @@ from this procedure is attached to issue #126.
 | `probe.py` | In-VM probe run through declared `shell`; checks the sibling host canary, Docker socket paths, and egress to `https://example.com` |
 | `contracts/sbx-policy.yaml` | Declares only `filesystem:read`, so `read_file` is allowed and `shell` is unmapped/denied |
 | `contracts/sbx-probe.yaml` | Declares `filesystem:read` and `process:execute`, so the bounded shell probe is allowed |
-| `check_evidence.py` | Evidence gate; rejects host-only reports and writes `evidence.json` and `evidence.md` |
+| `check_evidence.py` | Evidence gate; rejects host-only reports, records tool versions, and writes `evidence.json` and `evidence.md` |
 
 `OPENAI_API_KEY` is deliberately not forwarded by Docker Agent into the
 sandbox. The template wrapper exports a dummy key and `OPENAI_BASE_URL` for the
 inner run, and the mock endpoint binds VM loopback only. Host API keys are
 never needed or sent to the mock.
 
+> **Verification-only template:** this template embeds a scripted mock
+> endpoint, a dummy model credential, and a trace-recording wrapper. Do not use
+> it as a production agent image or publish it as a general Docker Agent
+> template. It exists to produce the issue #126 containment evidence.
+
 ### Prerequisites
 
+- Linux or macOS host with Bash (Docker Sandboxes local `sbx` workflow).
 - Docker daemon available (`docker info`).
-- `uv` available (to build the wheel and hash-pinned requirements from
-  `uv.lock`).
+- `uv` and Python 3 available (to build the wheel and hash-pinned requirements
+  from `uv.lock`).
 - Docker Agent available on the host as `docker agent` or `docker-agent`
   (override with `DOCKER_AGENT`).
 - `sbx` available and signed in (`sbx login`). `verify.sh` exits early if
@@ -367,6 +373,7 @@ The run directory contains:
 | `evidence.json` | Machine-readable checks, contract hashes, decisions, and probe observations |
 | `policy-trace.jsonl`, `probe-trace.jsonl` | Raw guard decision logs collected from the VM |
 | `probes.json` | Raw in-VM probe report |
+| `tool-versions.json` | Recorded `sbx`, Docker, Docker Agent, Scyvera, and template image ID for reproducibility |
 | `policy.out`, `probe.out`, `*.err`, `*-export.txt`, `*-mock-requests.jsonl` | Supporting run logs for troubleshooting |
 
 Attach `evidence.md` and `evidence.json`, and sanitized copies of the raw

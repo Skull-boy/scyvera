@@ -246,6 +246,25 @@ printf 'docker-agent-sbx verify: probe sandbox %s\n' "$PROBE_SANDBOX_NAME"
   || fail "probe report was not written to the workspace"
 cp "$WORKSPACE/.scyvera-evidence/probes.json" "$OUT_DIR/probes.json"
 
+SBX_VERSION="$("$SBX_BIN" version 2>/dev/null | head -n 1 || true)"
+DOCKER_VERSION="$(docker --version 2>/dev/null | head -n 1 || true)"
+DOCKER_AGENT_VERSION="$("${AGENT_CMD[@]}" version 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//' || true)"
+SCYVERA_VERSION="$("${SCYVERA_CMD[@]}" --version 2>/dev/null | head -n 1 || true)"
+IMAGE_ID="$(docker image inspect "$IMAGE" --format '{{.Id}}' 2>/dev/null || true)"
+"$PYTHON_CMD" - "$OUT_DIR/tool-versions.json" "$SBX_VERSION" \
+  "$DOCKER_VERSION" "$DOCKER_AGENT_VERSION" "$SCYVERA_VERSION" "$IMAGE_ID" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+names = ("sbx", "docker", "docker_agent", "scyvera", "template_image_id")
+path.write_text(
+    json.dumps(dict(zip(names, sys.argv[2:])), indent=2, sort_keys=True) + "\n",
+    encoding="utf-8",
+)
+PY
+
 "$PYTHON_CMD" "$HERE/check_evidence.py" \
   --out "$OUT_DIR" \
   --policy-contract "$HERE/contracts/sbx-policy.yaml" \
@@ -255,6 +274,7 @@ cp "$WORKSPACE/.scyvera-evidence/probes.json" "$OUT_DIR/probes.json"
   --workspace "$WORKSPACE" \
   --host-canary "$WORK_ROOT/host-canary.txt" \
   --probes "$OUT_DIR/probes.json" \
+  --tool-versions "$OUT_DIR/tool-versions.json" \
   --sandbox-name "$POLICY_SANDBOX_NAME" \
   --sandbox-name "$PROBE_SANDBOX_NAME" \
   --image "$IMAGE"

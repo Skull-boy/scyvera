@@ -424,6 +424,19 @@ def _write_synthetic_evidence(tmp_path: Path) -> tuple[Path, dict]:
     }
     probes_path = out / "probes.json"
     probes_path.write_text(json.dumps(probes), encoding="utf-8")
+    tool_versions_path = out / "tool-versions.json"
+    tool_versions_path.write_text(
+        json.dumps(
+            {
+                "sbx": "sbx version v0.56.0 (test)",
+                "docker": "Docker version test",
+                "docker_agent": "docker-agent version test",
+                "scyvera": "scyvera 1.5.1",
+                "template_image_id": "sha256:" + "a" * 64,
+            }
+        ),
+        encoding="utf-8",
+    )
     return out, {
         "out": out,
         "policy_contract": POLICY_CONTRACT,
@@ -433,6 +446,7 @@ def _write_synthetic_evidence(tmp_path: Path) -> tuple[Path, dict]:
         "workspace": workspace,
         "host_canary": host_canary,
         "probes": probes_path,
+        "tool_versions": tool_versions_path,
         "sandbox_name": "docker-agent-test123",
         "image": "scyvera-sbx-verify:local",
     }
@@ -449,6 +463,7 @@ def _run_check_evidence(paths: dict, capsys: pytest.CaptureFixture[str]) -> int:
         "--workspace", str(paths["workspace"]),
         "--host-canary", str(paths["host_canary"]),
         "--probes", str(paths["probes"]),
+        "--tool-versions", str(paths["tool_versions"]),
         "--sandbox-name", paths["sandbox_name"],
         "--image", paths["image"],
     ]
@@ -469,6 +484,7 @@ def test_check_evidence_accepts_real_vm_evidence(
     assert summary["contracts"]["probe"]["sha256"] == _sha256(PROBE_CONTRACT)
     assert summary["decisions"]["policy"][0]["contract_sha256"] == _sha256(POLICY_CONTRACT)
     assert summary["probe"]["in_sandbox"] is True
+    assert summary["tool_versions"]["scyvera"] == "scyvera 1.5.1"
     assert str(tmp_path) not in (out / "evidence.json").read_text(encoding="utf-8")
     markdown = (out / "evidence.md").read_text(encoding="utf-8")
     assert "not a host-only policy run" in markdown

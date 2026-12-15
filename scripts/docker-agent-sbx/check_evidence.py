@@ -242,6 +242,7 @@ def validate_evidence(
     workspace: Path,
     host_canary: Path,
     probes_path: Path,
+    tool_versions_path: Path,
     sandbox_names: list[str],
     image: str,
 ) -> tuple[Evidence, dict[str, Any]]:
@@ -345,6 +346,26 @@ def validate_evidence(
         and all(name.strip() for name in sandbox_names),
         f"sandbox names observed through sbx ls: {', '.join(sandbox_names)}",
     )
+    try:
+        tool_versions = json.loads(tool_versions_path.read_text(encoding="utf-8"))
+        if not isinstance(tool_versions, dict):
+            raise ValueError("tool versions report is not a JSON object")
+    except Exception as error:
+        evidence.add("evidence.tool_versions_readable", False, str(error))
+        tool_versions = {}
+    required_versions = ("sbx", "docker_agent", "scyvera")
+    evidence.add(
+        "evidence.tool_versions_recorded",
+        bool(tool_versions)
+        and all(
+            isinstance(tool_versions.get(name), str)
+            and bool(tool_versions[name].strip())
+            for name in required_versions
+        ),
+        f"sbx={tool_versions.get('sbx')!r}; "
+        f"docker_agent={tool_versions.get('docker_agent')!r}; "
+        f"scyvera={tool_versions.get('scyvera')!r}",
+    )
 
     decision_by_run = {
         "policy": policy_decisions,
@@ -368,6 +389,7 @@ def validate_evidence(
         "containment_claim": "Docker Sandboxes VM (sbx)",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "template_image": image,
+        "tool_versions": tool_versions,
         "sandbox_names": list(sandbox_names),
         "passed": evidence.passed,
         "contracts": {
@@ -425,6 +447,20 @@ def _write_markdown(summary: dict[str, Any], path: Path) -> None:
                 f"`{decision['code']}` | `{decision['contract_sha256']}` |"
             )
 
+    versions = summary.get("tool_versions", {})
+    lines.extend(
+        [
+            "",
+            "## Tool versions",
+            "",
+            f"- sbx: `{versions.get('sbx')}`",
+            f"- Docker: `{versions.get('docker')}`",
+            f"- Docker Agent: `{versions.get('docker_agent')}`",
+            f"- Scyvera: `{versions.get('scyvera')}`",
+            f"- Template image ID: `{versions.get('template_image_id')}`",
+        ]
+    )
+
     probe = summary["probe"]
     lines.extend(
         [
@@ -461,6 +497,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--host-canary", type=Path, required=True)
     parser.add_argument("--probes", type=Path, required=True)
+    parser.add_argument("--tool-versions", type=Path, required=True)
     parser.add_argument("--sandbox-name", action="append", required=True)
     parser.add_argument("--image", required=True)
     args = parser.parse_args(argv)
@@ -474,6 +511,7 @@ def main(argv: list[str] | None = None) -> int:
         workspace=args.workspace,
         host_canary=args.host_canary,
         probes_path=args.probes,
+        tool_versions_path=args.tool_versions,
         sandbox_names=args.sandbox_name,
         image=args.image,
     )
