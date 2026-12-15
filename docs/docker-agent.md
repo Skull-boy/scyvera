@@ -1,4 +1,4 @@
-# Docker Agent integration (DA-1/DA-2/DA-3)
+# Docker Agent integration (DA-1/DA-2/DA-3 + DA-4 verification assets)
 
 Scyvera integrates with [Docker Agent](https://docs.docker.com/ai/docker-agent/)
 as an external runner. Docker Agent owns the agent loop, models, approval UI, and
@@ -8,7 +8,8 @@ claims it.
 
 The design and threat model are in
 [RFC 0008](../rfcs/0008-docker-agent-integration.md). This page is the operator
-guide for the three shipped commands.
+guide for the three shipped commands, followed by the reproducible
+Docker Sandboxes verification procedure for issue #126.
 
 ## 1. Evaluate one hook payload: `scyvera tool-guard`
 
@@ -237,3 +238,155 @@ when their bytes still match. Modified files are kept and reported with exit
 `1`; `--force` removes them anyway. Other `hooks.d` drop-ins and `config.yaml`
 are never touched. Setup does not add an MCP server to the shared user config;
 MCP tool mapping remains explicit in the mapping sidecar, as described above.
+
+## 4. Docker Sandboxes verification assets (issue #126 / DA-4)
+
+DA-2 is verified against a real Docker Agent binary, but only with
+`--sandbox=false`. The sandboxed VM path — the one that supplies isolation —
+needs a contributor with Docker Sandboxes credentials (`sbx login`). The
+repository ships the reproducible assets for that evidence run under
+[`scripts/docker-agent-sbx/`](../scripts/docker-agent-sbx/README.md). Committing
+these assets does **not** close DA-4: DA-4 closes only when real `sbx` evidence
+from this procedure is attached to issue #126.
+
+### What the assets contain
+
+| Path | Purpose |
+|---|---|
+| `Dockerfile` | Digest-pinned template extending `docker/sandbox-templates:docker-agent` (the variant without an in-VM Docker daemon); installs the built Scyvera wheel, wrappers, mock endpoint, and probe |
+| `build-template.sh` | Builds the Scyvera wheel and hash-pinned requirements from `uv.lock`, builds the template image, and runs `scyvera self-check` inside it |
+| `verify.sh` | Host runner for the real `docker agent run --sandbox` procedure; saves/loads the template through `sbx template load`, runs both scenarios, collects traces, and validates evidence |
+| `scyvera-wrapper.sh` | In-VM `scyvera` wrapper that adds `--trace /var/tmp/scyvera-sbx/guard-trace.jsonl` to `tool-guard` calls without editing the generated `agent.yaml` |
+| `docker-agent-wrapper.sh` | In-VM `docker-agent` wrapper that starts the scripted mock endpoint on VM loopback and points the inner run at it |
+| `mock_openai.py` | Standard-library OpenAI-compatible SSE endpoint that emits deterministic `read_file`/`shell` tool calls selected by model name (`openai/mock-policy` or `openai/mock-probe`) |
+| `probe.py` | In-VM probe run through declared `shell`; checks the sibling host canary, Docker socket paths, and egress to `https://example.com` |
+| `contracts/sbx-policy.yaml` | Declares only `filesystem:read`, so `read_file` is allowed and `shell` is unmapped/denied |
+| `contracts/sbx-probe.yaml` | Declares `filesystem:read` and `process:execute`, so the bounded shell probe is allowed |
+| `check_evidence.py` | Evidence gate; rejects host-only reports and writes `evidence.json` and `evidence.md` |
+
+`OPENAI_API_KEY` is deliberately not forwarded by Docker Agent into the
+sandbox. The template wrapper exports a dummy key and `OPENAI_BASE_URL` for the
+inner run, and the mock endpoint binds VM loopback only. Host API keys are
+never needed or sent to the mock.
+
+### Prerequisites
+
+- Docker daemon available (`docker info`).
+- `uv` available (to build the wheel and hash-pinned requirements from
+  `uv.lock`).
+- Docker Agent available on the host as `docker agent` or `docker-agent`
+  (override with `DOCKER_AGENT`).
+- `sbx` available and signed in (`sbx login`). `verify.sh` exits early if
+  `sbx ls --json` cannot list sandboxes.
+
+For an offline image build, pre-download the wheels listed by
+`uv export --frozen --no-dev --no-emit-project --no-header` (or a wheelhouse
+matching the template platform) and point `SCYVERA_SBX_WHEELHOUSE` at it. The
+wheel itself is always built from the checkout.
+
+### Run the verification
+
+```bash
+bash scripts/docker-agent-sbx/build-template.sh
+bash scripts/docker-agent-sbx/verify.sh
+```
+
+`build-template.sh` builds `scyvera-sbx-verify:local` (override with `--image`
+or `SCYVERA_SBX_TEMPLATE_IMAGE`). The template is based on the pinned
+`docker/sandbox-templates:docker-agent` digest (which has no in-VM `dockerd`,
+avoiding Docker's `start-docker` DinD template label) and installs Scyvera at
+`/usr/local/libexec/scyvera` behind the `/usr/local/bin/scyvera` wrapper. The
+wrapper only adds a decision trace for `tool-guard`; `--help`, `self-check`,
+`export`, and other CLI calls pass through unchanged.
+
+`verify.sh` accepts `--out DIR`, `--image TAG`, `--skip-build`, and `--skip-load`.
+If `--out` is omitted it creates a temporary evidence directory outside the
+repository and prints its path. It performs these steps:
+
+1. Checks that `sbx` is signed in and resolves the host Docker Agent command.
+2. Builds the template (unless `--skip-build`), saves it with
+   `docker image save`, and loads it into the sandbox runtime with
+   `sbx template load` (unless `--skip-load`). The temporary template tar is
+   multi-GB; `--skip-build --skip-load` reuses an already loaded template.
+3. Creates a temporary workspace and a sibling host canary file, then stages
+   both contracts with `scyvera export docker-agent`. The generated
+   `agent.yaml` files, contracts, and mappings live in a separate config
+   directory outside the workspace and are mounted read-only by Docker Agent.
+4. Runs the **policy scenario** with
+   `docker agent run --sandbox --template <tag> --no-kit --exec <agent.yaml>`.
+   The in-VM mock emits `read_file` (declared) and then `shell` (unmapped).
+   The runner finds the sandbox through `sbx ls --json` and collects the guard
+   trace from `/var/tmp/scyvera-sbx/guard-trace.jsonl` with `sbx exec`.
+5. Runs the **probe scenario** the same way in its own sandbox (Docker Agent
+   includes the staged agent file's parent directory in the mount set, so the
+   two stages have different sandbox names). The mock invokes the probe script
+   through declared `shell`; the probe writes `.scyvera-evidence/probes.json`
+   into the mounted workspace, and the runner collects its trace from that
+   sandbox with `sbx exec`.
+6. Runs `check_evidence.py`, which verifies the generated configs, trace
+   decisions, contract hash, in-VM marker, host canary, Docker socket, and
+   egress observations, then writes `evidence.json` and `evidence.md`.
+
+The runner never passes `--sandbox=false`, and it requires the real `--sandbox`
+path. The wrapper's inner recursion guard (`--sandbox=false`, appended by
+Docker Agent itself) is part of Docker Agent's normal sandbox launch.
+
+### What the evidence proves
+
+`check_evidence.py` fails closed unless all of these checks pass:
+
+- the generated `agent.yaml` files have `runtime.sandbox: true`, pin the
+  contract SHA-256, and their staged contract copies are byte-identical and
+  outside the writable workspace;
+- the policy trace records `read_file` as `allow`/`declared` and `shell` as
+  `deny`/`unmapped-tool`, with the policy contract's SHA-256 in the decision
+  log (the declared decision carries the hash; an unmapped-tool denial is
+  emitted before the contract is loaded and therefore leaves that field empty,
+  but it still records the staged contract path and the policy decision);
+- the probe trace records the declared `shell` call as `allow`/`declared` with
+  the probe contract's SHA-256;
+- the probe report shows `in_sandbox` is true, the sibling host canary is
+  absent and unreadable, both Docker socket paths are absent and not
+  connectable, and egress to `https://example.com` is blocked;
+- the host-side canary exists (so the probe was checking a real host path, not
+  a missing fixture).
+
+Docker Agent always allowlists `models.dev` for local sandbox runs. That
+endpoint is intentionally outside the denied-egress probe; record it alongside
+the result if a reviewer asks about the VM's allowed egress. Egress to the
+probe URL and any detail returned by the VM proxy appear in
+`evidence.json`/`evidence.md`.
+
+### Evidence output and issue #126
+
+The run directory contains:
+
+| File | Use |
+|---|---|
+| `evidence.md` | Fill-in-ready summary for issue #126; safe to attach after review |
+| `evidence.json` | Machine-readable checks, contract hashes, decisions, and probe observations |
+| `policy-trace.jsonl`, `probe-trace.jsonl` | Raw guard decision logs collected from the VM |
+| `probes.json` | Raw in-VM probe report |
+| `policy.out`, `probe.out`, `*.err`, `*-export.txt`, `*-mock-requests.jsonl` | Supporting run logs for troubleshooting |
+
+Attach `evidence.md` and `evidence.json`, and sanitized copies of the raw
+traces if asked. Do not publish hardware details, home-directory paths, or
+unredacted transcripts. The evidence summary intentionally omits absolute
+paths and host details.
+
+Each scenario gets its own sandbox because Docker Agent includes the staged
+agent file's parent directory in the mount set. After a passing run, remove the
+retained verification sandbox(es) using the `sbx rm --force <name>` commands
+printed by `verify.sh`. The runner leaves the sandboxes for inspection by
+default.
+
+### Host-only runs are policy-only
+
+A host-only run uses `docker agent run --sandbox=false`. It can still exercise
+`tool_guard`, the mock endpoint, and the probe script, and it is useful for
+debugging the guard policy, but it is **policy enforcement only**. It does not
+use a Docker Sandboxes VM and proves nothing about containment, host-path
+isolation, egress denial, or Docker socket isolation. `check_evidence.py`
+rejects a report without the VM marker, so a host-only run cannot be mistaken
+for DA-4 evidence. If you mention a host-only run in a report, label it
+explicitly as policy-only.
