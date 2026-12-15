@@ -1,0 +1,29 @@
+version: "1.1"
+
+system:
+  name: sbx-probe-verify
+  purpose: >-
+    Verifies that a contract declaring filesystem read and process execution
+    can run a bounded probe inside Docker Sandboxes to check host-path
+    isolation, egress denial, and absence of a Docker socket.
+  version: "1.0.0"
+
+lifecycle:
+  mode: request-response
+
+permissions:
+  - resource: filesystem
+    actions:
+      - read
+
+side_effects:
+  - type: execute
+    resource: process
+
+approvals: []
+
+recovery_strategy: retry
+replay_semantics: idempotent
+dependencies: []
+state: none
+observability: []

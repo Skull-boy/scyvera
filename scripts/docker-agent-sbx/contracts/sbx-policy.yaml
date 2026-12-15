@@ -1,0 +1,27 @@
+version: "1.1"
+
+system:
+  name: sbx-policy-verify
+  purpose: >-
+    Verifies that a declared filesystem read is allowed and an undeclared
+    process execution is denied by the Scyvera Docker Agent guard inside a
+    Docker Sandboxes VM.
+  version: "1.0.0"
+
+lifecycle:
+  mode: request-response
+
+permissions:
+  - resource: filesystem
+    actions:
+      - read
+
+side_effects: []
+
+approvals: []
+
+recovery_strategy: retry
+replay_semantics: idempotent
+dependencies: []
+state: none
+observability: []
