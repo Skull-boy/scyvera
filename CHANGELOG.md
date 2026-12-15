@@ -14,6 +14,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   duplicated reason. The enforcement result is unchanged: `permission_decision`
   `deny` rejects the call.
 
+### Added — `scyvera setup --host docker-agent`: hook + skill install (DA-3)
+- **`scyvera setup --host docker-agent --contract PATH [--project] [--uninstall]`**
+  installs a `tool_guard` drop-in at `<config>/hooks.d/50-scyvera.yaml`, a
+  fail-closed guard wrapper, the DA-2 stage, and the `scyvera-governance` skill.
+  It never edits `config.yaml` or another tool's drop-in.
+- The hook runs an absolute wrapper, not a bare `scyvera` from `PATH`. If the
+  guard binary is absent in the environment that runs the hook, the wrapper
+  exits `2` with an actionable message and Docker Agent denies the call.
+- Setup resolves the guard binary up front and refuses a missing, non-executable,
+  or writable-workspace copy.
+- Every written file is recorded with its SHA-256 in `<config>/scyvera/setup.json`.
+  `--uninstall` removes exactly those files while their bytes still match;
+  modified files are kept and reported. Re-running install is idempotent.
+- `--project` installs under `<project>/.scyvera/docker-agent/` and
+  `<project>/.agents/skills/`; pass that config dir to Docker Agent with
+  `--config-dir`.
+- See [docs/docker-agent.md](docs/docker-agent.md).
+
 ### Added — `scyvera export docker-agent`: starter config + mapping (DA-2)
 - **`scyvera export docker-agent --contract PATH [--out DIR] [--force]`** validates
   the contract, copies it byte-for-byte to a read-only staging directory, derives a

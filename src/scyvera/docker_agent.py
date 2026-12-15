@@ -43,6 +43,8 @@ __all__ = [
     "ExportRefused",
     "default_output_dir",
     "export_docker_agent",
+    "guard_command",
+    "stage_directory_name",
 ]
 
 #: Docker Agent's configuration schema version used by the starter config.
@@ -227,7 +229,20 @@ def _contract_name(contract: Mapping[str, Any], contract_path: Path) -> str:
 
 def default_output_dir(contract: Mapping[str, Any], contract_path: Path) -> Path:
     """Return the default staging directory for one contract."""
-    return default_config_dir() / "scyvera" / _slugify(_contract_name(contract, contract_path))
+    return (
+        default_config_dir()
+        / "scyvera"
+        / stage_directory_name(contract, contract_path)
+    )
+
+
+def stage_directory_name(contract: Mapping[str, Any], contract_path: Path) -> str:
+    """Return the exporter's directory name for one contract.
+
+    DA-3 reuses it so a setup install and a manual export land in the same
+    place instead of creating two stages for the same contract.
+    """
+    return _slugify(_contract_name(contract, contract_path))
 
 
 def _alternate_spelling(action: str) -> str | None:
@@ -329,6 +344,36 @@ def _shell_command(args: list[str]) -> str:
     return shlex.join(args)
 
 
+def guard_command(
+    contract_path: Path,
+    mapping_path: Path,
+    digest: str,
+    *,
+    mode: str = "full",
+    executable: str | Path = "scyvera",
+) -> str:
+    """Return the single shell string Docker Agent runs for one tool call.
+
+    Docker Agent executes command hooks through the platform shell and ignores
+    a structured argument list, so the invocation is built as one string.
+    ``executable`` lets a caller point at an installed absolute path (DA-3's
+    checked wrapper) instead of relying on ``PATH`` inside a sandbox.
+    """
+    args = [
+        str(executable),
+        "tool-guard",
+        "--contract",
+        str(contract_path),
+        "--mapping",
+        str(mapping_path),
+        "--expect-sha256",
+        digest,
+    ]
+    if mode == "draft":
+        args.extend(("--mode", "draft"))
+    return _shell_command(args)
+
+
 def _agent_document(
     *,
     name: str,
@@ -338,6 +383,7 @@ def _agent_document(
     mapping_path: Path,
     digest: str,
     mode: str,
+    guard_executable: str | Path = "scyvera",
 ) -> str:
     instruction_lines = [
         f'You operate under the Scyvera contract "{name}".',
@@ -353,18 +399,13 @@ def _agent_document(
         )
     )
 
-    args = [
-        "scyvera",
-        "tool-guard",
-        "--contract",
-        str(contract_path),
-        "--mapping",
-        str(mapping_path),
-        "--expect-sha256",
+    command = guard_command(
+        contract_path,
+        mapping_path,
         digest,
-    ]
-    if mode == "draft":
-        args.extend(("--mode", "draft"))
+        mode=mode,
+        executable=guard_executable,
+    )
 
     data = {
         "version": DOCKER_AGENT_CONFIG_VERSION,
@@ -383,7 +424,7 @@ def _agent_document(
                                 {
                                     "name": "scyvera-contract-guard",
                                     "type": "command",
-                                    "command": _shell_command(args),
+                                    "command": command,
                                     "timeout": GUARD_TIMEOUT_SECONDS,
                                     "strict_output": True,
                                 }
@@ -483,11 +524,14 @@ def export_docker_agent(
     force: bool = False,
     model: str = DEFAULT_MODEL,
     mode: str = "full",
+    guard_executable: str | Path = "scyvera",
 ) -> DockerAgentExport:
     """Stage a Docker Agent starter config for one contract.
 
     Raises :class:`ExportRefused` when a target exists and ``force`` is false,
     and :class:`ExportError` for contract, path, or write failures.
+    ``guard_executable`` overrides the hook's first argument; DA-3 passes the
+    absolute wrapper it installs so the hook does not depend on ``PATH``.
     """
     if mode not in ("full", "draft"):
         raise ExportError(f"unsupported mode {mode!r}; expected 'full' or 'draft'")
@@ -554,6 +598,7 @@ def export_docker_agent(
         mapping_path=mapping_target,
         digest=digest,
         mode=mode,
+        guard_executable=guard_executable,
     )
 
     # Stage the contract first, then the sidecar, then the config. A failure

@@ -18,6 +18,11 @@ does not give the agent governance authority.
 
 `skills-registry.json` at the repository root hash-locks every file.
 
+The installed wheel carries an identical copy under
+`src/scyvera/skills/scyvera-governance/` so `scyvera setup --host docker-agent`
+can install the skill without a git checkout. A test pins the bundled copy
+byte-for-byte against `skills/scyvera-governance/`.
+
 ## Install into a harness
 
 Copy the directory into the harness's skills path, keeping the directory name. Every host below
