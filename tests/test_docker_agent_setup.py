@@ -73,6 +73,8 @@ def _home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    # pathlib.Path.home() uses USERPROFILE on Windows, HOME elsewhere.
+    monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.delenv("DOCKER_AGENT_CONFIG_DIR", raising=False)
     monkeypatch.delenv("CAGENT_CONFIG_DIR", raising=False)
     return home
