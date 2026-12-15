@@ -160,7 +160,7 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 | Score what an agent actually did | `scyvera eval` — four axes over RFC 0003 traces | [Evals](./docs/evals.md) |
 | Prove which contract governed what | Hash-chained registry, time-travel queries, re-seal, human promotion | [Python API](./docs/python-api.md) |
 | Expose tools to an agent host | `scyvera serve-mcp` — five MCP tools over stdio | [MCP server](./docs/mcp.md) |
-| Gate an external agent runner | `scyvera export docker-agent` — starter config + default-deny tool guard | [Docker Agent](./docs/docker-agent.md) |
+| Gate an external agent runner | `scyvera export docker-agent` for a starter config; `scyvera setup --host docker-agent` to install the hook and skill | [Docker Agent](./docs/docker-agent.md) |
 | Gate CI and adopt a runtime | `scyvera-gate` Action, harness skill, per-target kits (n8n, LangGraph) | [Kits](./kits/README.md) |
 
 ## How it works
@@ -233,7 +233,7 @@ are there ([docs/mcp.md](./docs/mcp.md)).
   host-to-container `scyvera up` flow against `:base`.
 - **[Performance](./docs/performance.md)** on generated 1,000–50,000-file corpora: method,
   hardware class, cache state, and every requested row, all measured.
-- **Signed installs**: `scyvera self-check` verifies 39 shipped files, and releases carry Sigstore
+- **Signed installs**: `scyvera self-check` verifies 48 shipped files, and releases carry Sigstore
   build provenance plus a CycloneDX 1.5 SBOM.
 - **Same suite everywhere**: Linux and Windows on Python 3.10–3.14 gate every pull request (10
   cells, `fail-fast: false`); macOS runs all five versions in a
