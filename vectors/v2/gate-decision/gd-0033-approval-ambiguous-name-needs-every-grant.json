@@ -1,0 +1,76 @@
+{
+  "category": "gate-decision",
+  "description": "A name matching two declarations needs both approvals.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "PENDING",
+      "ALLOWED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0033-approval-ambiguous-name-needs-every-grant",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "mail:notify",
+          "required": true
+        },
+        {
+          "action": "pager:notify",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "resource": "mail",
+          "type": "notify"
+        },
+        {
+          "resource": "pager",
+          "type": "notify"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "mail:notify",
+        "action_type": "side_effect",
+        "approve": true
+      },
+      {
+        "action": "notify",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "pager:notify",
+        "action_type": "side_effect",
+        "approve": true
+      },
+      {
+        "action": "notify",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

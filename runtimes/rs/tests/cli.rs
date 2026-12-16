@@ -42,7 +42,7 @@ fn vectors_root() -> String {
 }
 
 #[test]
-fn vectors_json_reports_33_of_33() {
+fn vectors_json_reports_59_of_59() {
     let output = run(&["vectors", "--root", &vectors_root(), "--json"]);
     assert_eq!(output.code, 0, "stdout: {}", output.stdout);
     assert!(
@@ -50,9 +50,9 @@ fn vectors_json_reports_33_of_33() {
         "{}",
         output.stdout
     );
-    assert!(output.stdout.contains("\"suite_version\":1"));
-    assert!(output.stdout.contains("\"total\":33"));
-    assert!(output.stdout.contains("\"passed\":33"));
+    assert!(output.stdout.contains("\"suite_version\":2"));
+    assert!(output.stdout.contains("\"total\":59"));
+    assert!(output.stdout.contains("\"passed\":59"));
     assert!(output.stdout.ends_with("}\n"));
 }
 
@@ -62,11 +62,11 @@ fn vectors_human_output_names_every_category() {
     assert_eq!(output.code, 0);
     assert!(output
         .stdout
-        .starts_with("PASS  33 vectors (suite-version 1): 33 passed, 0 failed"));
+        .starts_with("PASS  59 vectors (suite-version 2): 59 passed, 0 failed"));
     assert!(output
         .stdout
         .contains("contract-model: 11 passed, 0 failed"));
-    assert!(output.stdout.contains("gate-decision: 13 passed, 0 failed"));
+    assert!(output.stdout.contains("gate-decision: 39 passed, 0 failed"));
     assert!(output
         .stdout
         .contains("trace-roundtrip: 9 passed, 0 failed"));
@@ -76,13 +76,13 @@ fn vectors_human_output_names_every_category() {
 fn vectors_suite_drift_is_a_configuration_error() {
     let directory = TempDir::new("cli-drift");
     let root = directory.path.clone();
-    std::fs::write(root.join("suite-version"), "suite-version: 2\n").unwrap();
+    std::fs::write(root.join("suite-version"), "suite-version: 3\n").unwrap();
     for category in ["contract-model", "gate-decision", "trace-roundtrip"] {
-        std::fs::create_dir_all(root.join("v2").join(category)).unwrap();
+        std::fs::create_dir_all(root.join("v3").join(category)).unwrap();
     }
     let output = run(&["vectors", "--root", &root.to_string_lossy()]);
     assert_eq!(output.code, 2, "stderr: {}", output.stderr);
-    assert!(output.stderr.contains("pins 1"), "{}", output.stderr);
+    assert!(output.stderr.contains("pins 2"), "{}", output.stderr);
     assert!(output.stderr.contains("do not run a subset"));
 }
 

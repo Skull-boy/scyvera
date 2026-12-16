@@ -54,7 +54,7 @@ jobs:
       run:
         working-directory: runtimes/ts
     env:
-      PINNED_SUITE_VERSION: "1"
+      PINNED_SUITE_VERSION: "2"
       NPM_CLI_MAJOR: "11"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

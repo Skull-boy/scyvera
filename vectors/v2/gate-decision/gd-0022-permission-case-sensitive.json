@@ -1,0 +1,59 @@
+{
+  "category": "gate-decision",
+  "description": "Permission identifiers are case-sensitive and side effects are not.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "ALLOWED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0022-permission-case-sensitive",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "mail:send"
+      ],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "Mail:Send",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail:send",
+        "action_type": "permission"
+      },
+      {
+        "action": "GitHub:Issues:Comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

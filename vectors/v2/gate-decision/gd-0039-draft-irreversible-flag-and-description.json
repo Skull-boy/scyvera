@@ -1,0 +1,73 @@
+{
+  "category": "gate-decision",
+  "description": "Draft mode holds a side effect marked irreversible or described as such.",
+  "expect": {
+    "decisions": [
+      "PENDING",
+      "PENDING",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 0,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0039-draft-irreversible-flag-and-description",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "provisional": true,
+      "side_effects": [
+        {
+          "irreversible": true,
+          "resource": "docs",
+          "type": "archive"
+        },
+        {
+          "description": "May delete old messages.",
+          "resource": "inbox",
+          "type": "tidy"
+        },
+        {
+          "description": "Adds a label to undeleted issues.",
+          "resource": "github:issues",
+          "type": "label"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "draft",
+    "scenario": [
+      {
+        "action": "docs:archive",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "inbox:tidy",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "label",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

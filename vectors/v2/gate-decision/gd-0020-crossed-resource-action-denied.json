@@ -1,0 +1,75 @@
+{
+  "category": "gate-decision",
+  "description": "An action declared on one resource is undeclared on another.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0020-crossed-resource-action-denied",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        {
+          "actions": [
+            "read",
+            "comment"
+          ],
+          "resource": "github:issues"
+        },
+        "mail:send"
+      ],
+      "side_effects": [],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "mail:read",
+        "action_type": "permission"
+      },
+      {
+        "action": "github:issues:send",
+        "action_type": "permission"
+      },
+      {
+        "action": "send:mail",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail:send",
+        "action_type": "permission"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

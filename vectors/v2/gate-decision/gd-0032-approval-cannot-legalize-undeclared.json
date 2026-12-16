@@ -1,0 +1,70 @@
+{
+  "category": "gate-decision",
+  "description": "Approving an undeclared action leaves it denied.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0032-approval-cannot-legalize-undeclared",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "prod:deploy",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "prod:read"
+      ],
+      "side_effects": [],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "prod:deploy",
+        "action_type": "permission",
+        "approve": true
+      },
+      {
+        "action": "prod:deploy",
+        "action_type": "permission"
+      },
+      {
+        "action": "deploy",
+        "action_type": "side_effect",
+        "approve": true
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

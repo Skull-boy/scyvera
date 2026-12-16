@@ -49,18 +49,19 @@ def test_suite_version_is_pinned() -> None:
     # checkout's line-ending artifact.
     assert not raw.startswith(b"\xef\xbb\xbf")
     normalized = raw.replace(b"\r\n", b"\n")
-    assert normalized == b"suite-version: 1\n"
+    assert normalized == b"suite-version: 2\n"
     assert re.fullmatch(rb"suite-version: (0|[1-9][0-9]*)\n", normalized)
-    assert int(normalized.decode("ascii").split(": ", 1)[1]) == 1
-    # GE-3 populated the first non-empty suite at v1.
+    assert int(normalized.decode("ascii").split(": ", 1)[1]) == 2
+    # Version 1 stays frozen; R1 added the near-miss vectors as version 2.
     assert (VECTORS / "v1").is_dir()
+    assert (VECTORS / "v2").is_dir()
 
 
 def test_vectors_readme_points_at_rfc_0005_section_6() -> None:
     text = README.read_text(encoding="utf-8")
     assert "RFC 0005" in text
     assert "RFC 0005 §6" in text
-    assert "Suite version 1" in text
+    assert "Suite version 2" in text
     assert "GE-3" in text
 
 

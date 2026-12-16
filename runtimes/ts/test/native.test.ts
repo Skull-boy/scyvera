@@ -77,7 +77,7 @@ test("the CI workflow pins the suite version as a checked constant", () => {
     join("..", "..", ".github", "workflows", "scyvera-ts.yml"),
     "utf8",
   );
-  assert.match(workflow, /PINNED_SUITE_VERSION: "1"/);
+  assert.match(workflow, /PINNED_SUITE_VERSION: "2"/);
   assert.match(workflow, /suite-version/);
   assert.match(workflow, /node-version: \[20, 22\]/);
 });

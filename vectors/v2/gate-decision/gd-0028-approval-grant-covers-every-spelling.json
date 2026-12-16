@@ -1,0 +1,68 @@
+{
+  "category": "gate-decision",
+  "description": "One grant covers every accepted spelling of the same side effect.",
+  "expect": {
+    "decisions": [
+      "PENDING",
+      "ALLOWED",
+      "ALLOWED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 0,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0028-approval-grant-covers-every-spelling",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "comment",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "github:issues:comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "comment",
+        "action_type": "side_effect",
+        "approve": true
+      },
+      {
+        "action": "github:issues:comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues.comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

@@ -47,7 +47,7 @@ export const SUITE_VERSION_FILENAME = "suite-version";
  * each runtime to pin the integer in its own CI configuration and fail on
  * drift. The CLI enforces the same pin before running any vector.
  */
-export const PINNED_SUITE_VERSION = 1;
+export const PINNED_SUITE_VERSION = 2;
 
 const CATEGORY_PREFIX: Record<Category, string> = {
   "contract-model": "cm",

@@ -37,9 +37,9 @@ test("no arguments is a usage error (exit 2)", () => {
 test("vectors prints PASS and per-category counts (exit 0)", () => {
   const result = run(["vectors", "--root", VECTORS]);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /PASS {2}33 vectors \(suite-version 1\)/);
+  assert.match(result.stdout, /PASS {2}59 vectors \(suite-version 2\)/);
   assert.match(result.stdout, /contract-model: 11 passed, 0 failed/);
-  assert.match(result.stdout, /gate-decision: 13 passed, 0 failed/);
+  assert.match(result.stdout, /gate-decision: 39 passed, 0 failed/);
   assert.match(result.stdout, /trace-roundtrip: 9 passed, 0 failed/);
 });
 
@@ -48,7 +48,7 @@ test("vectors --json emits the canonical RFC 0005 result", () => {
   assert.equal(result.status, 0);
   assert.equal(
     result.stdout,
-    '{"failed":0,"failures":[],"passed":33,"suite_version":1,"total":33}\n',
+    '{"failed":0,"failures":[],"passed":59,"suite_version":2,"total":59}\n',
   );
 });
 
@@ -66,13 +66,13 @@ test("a missing suite is a configuration error (exit 2)", () => {
 
 test("a different suite version fails the runtime pin (exit 2)", () => {
   const root = tempDir("scyvera-cli-suite-");
-  writeFileSync(join(root, "suite-version"), "suite-version: 2\n");
+  writeFileSync(join(root, "suite-version"), "suite-version: 3\n");
   for (const category of CATEGORIES) {
-    mkdirSync(join(root, "v2", category), { recursive: true });
+    mkdirSync(join(root, "v3", category), { recursive: true });
   }
   const result = run(["vectors", "--root", root]);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /pins 1/);
+  assert.match(result.stderr, /pins 2/);
 });
 
 test("draft gate on an irreversible side effect is PENDING (exit 1)", () => {

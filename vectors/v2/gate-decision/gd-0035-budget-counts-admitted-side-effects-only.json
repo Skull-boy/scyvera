@@ -1,0 +1,99 @@
+{
+  "category": "gate-decision",
+  "description": "Permission, undeclared and pending calls use no side-effect budget.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "PENDING",
+      "DENIED",
+      "ALLOWED",
+      "ALLOWED",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "GuardrailViolationError",
+        "index": 5,
+        "message_contains": "Guardrail 'budgets' denied action"
+      }
+    ]
+  },
+  "id": "gd-0035-budget-counts-admitted-side-effects-only",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "github:issues:label",
+          "required": true
+        }
+      ],
+      "guardrails": {
+        "budgets": {
+          "side_effects_per_window": 2,
+          "window": "1h"
+        }
+      },
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "mail:read"
+      ],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        },
+        {
+          "resource": "github:issues",
+          "type": "label"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.2
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "mail:read",
+        "action_type": "permission"
+      },
+      {
+        "action": "label",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "delete",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

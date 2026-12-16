@@ -1,0 +1,82 @@
+{
+  "category": "gate-decision",
+  "description": "An approval rule covers every accepted spelling of its side effect.",
+  "expect": {
+    "decisions": [
+      "PENDING",
+      "PENDING",
+      "PENDING",
+      "PENDING"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 0,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 2,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 3,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0027-approval-binds-every-side-effect-spelling",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "github:issues:comment",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues.comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "GITHUB:ISSUES:COMMENT",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

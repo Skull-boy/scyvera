@@ -1,0 +1,88 @@
+{
+  "category": "gate-decision",
+  "description": "With the budget spent, undeclared is still denied as undeclared and approval is still asked.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "DENIED",
+      "PENDING",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 2,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "GuardrailViolationError",
+        "index": 3,
+        "message_contains": "Guardrail 'budgets' denied action"
+      }
+    ]
+  },
+  "id": "gd-0037-budget-after-declaration-and-approval",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "github:issues:label",
+          "required": true
+        }
+      ],
+      "guardrails": {
+        "budgets": {
+          "side_effects_per_window": 1,
+          "window": "1h"
+        }
+      },
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        },
+        {
+          "resource": "github:issues",
+          "type": "label"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.2
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "delete",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "label",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "label",
+        "action_type": "side_effect",
+        "approve": true
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

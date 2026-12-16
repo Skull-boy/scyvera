@@ -1,0 +1,92 @@
+{
+  "category": "gate-decision",
+  "description": "A shortened or lengthened side-effect name is undeclared.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 3,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 4,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0015-side-effect-truncated-or-extended-denied",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "commen",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "comments",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:comments",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:comment:all",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

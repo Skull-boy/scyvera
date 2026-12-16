@@ -12,9 +12,9 @@ accepted RFC change says otherwise.
 ```console
 $ cargo install scyvera-rs
 $ scyvera-rs vectors --root ../../vectors
-PASS  33 vectors (suite-version 1): 33 passed, 0 failed
+PASS  59 vectors (suite-version 2): 59 passed, 0 failed
       contract-model: 11 passed, 0 failed
-      gate-decision: 13 passed, 0 failed
+      gate-decision: 39 passed, 0 failed
       trace-roundtrip: 9 passed, 0 failed
 ```
 
@@ -166,7 +166,7 @@ These are deliberate, narrow, and fail closed:
 
 ## Conformance
 
-- Suite version: **1** (33 vectors: 11 contract-model, 13 gate-decision,
+- Suite version: **2** (59 vectors: 11 contract-model, 39 gate-decision,
   9 trace-roundtrip).
 - The CI job `scyvera-rs` reads `vectors/suite-version`, compares it to the
   pinned `1`, and exits `2` on drift before running anything.
@@ -185,7 +185,7 @@ $ cargo test
 $ cargo run -- vectors --root ../../vectors
 ```
 
-`cargo test` includes the full 33-vector suite plus unit and integration tests
+`cargo test` includes the full 59-vector suite plus unit and integration tests
 for the contract model, gate, trace, and CLI exit codes.
 
 ## License

@@ -24,8 +24,8 @@ fn suite() -> scyvera_rs::vectors::VectorSuite {
 fn suite_is_pinned_and_complete() {
     let suite = suite();
     assert_eq!(suite.suite_version, PINNED_SUITE_VERSION);
-    assert_eq!(suite.suite_version, 1);
-    assert_eq!(suite.vectors.len(), 33);
+    assert_eq!(suite.suite_version, 2);
+    assert_eq!(suite.vectors.len(), 59);
 
     let counts: Vec<(String, usize)> = category_counts(&suite)
         .into_iter()
@@ -35,7 +35,7 @@ fn suite_is_pinned_and_complete() {
         counts,
         vec![
             ("contract-model".to_string(), 11),
-            ("gate-decision".to_string(), 13),
+            ("gate-decision".to_string(), 39),
             ("trace-roundtrip".to_string(), 9),
         ]
     );
@@ -46,8 +46,8 @@ fn suite_is_pinned_and_complete() {
 fn every_vector_passes() {
     let suite = suite();
     let run = run_suite(&suite, None).expect("the suite runs");
-    assert_eq!(run.total, 33);
-    assert_eq!(run.passed, 33, "failures: {:?}", run.failures);
+    assert_eq!(run.total, 59);
+    assert_eq!(run.passed, 59, "failures: {:?}", run.failures);
     assert_eq!(run.failed, 0);
     assert!(run.failures.is_empty());
 }
@@ -70,8 +70,8 @@ fn the_run_is_deterministic() {
     assert_eq!(first, second);
     assert!(first.starts_with("{\"failed\":0,"));
     assert!(first.ends_with("}\n"));
-    assert!(first.contains("\"suite_version\":1"));
-    assert!(first.contains("\"total\":33"));
+    assert!(first.contains("\"suite_version\":2"));
+    assert!(first.contains("\"total\":59"));
 }
 
 #[test]

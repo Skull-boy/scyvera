@@ -6,12 +6,13 @@ Read that section before adding, changing, or running a vector.
 
 ## Status
 
-**Suite version 1 ships 33 vectors across the three RFC 0005 §6.1
+**Suite version 2 ships 59 vectors across the three RFC 0005 §6.1
 categories.** The Python reference runner lives in `src/scyvera/vectors.py` and
 is exposed as `scyvera vectors`.
 
 `suite-version: 0` meant "empty skeleton" in GE-1. The first non-empty suite is
-version `1`; GE-3 added the `v1/` tree and bumped `suite-version` to `1`.
+version `1`, added by GE-3. Version `2` adds 26 near-miss gate vectors (R1); `v1/`
+stays as a frozen record.
 
 ## Layout
 

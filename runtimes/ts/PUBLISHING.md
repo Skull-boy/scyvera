@@ -93,7 +93,7 @@ would either fail or create a private package, which is not the intent.
 ```sh
 npm ci
 npm test                     # package tests + pinned suite-version test
-npm run vectors              # 33/33 at suite-version 1
+npm run vectors              # 59/59 at suite-version 2
 npm stage publish --dry-run --provenance --access public
 ```
 

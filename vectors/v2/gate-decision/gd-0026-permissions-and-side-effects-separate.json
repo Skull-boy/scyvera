@@ -1,0 +1,69 @@
+{
+  "category": "gate-decision",
+  "description": "A name declared in one list is undeclared in the other.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0026-permissions-and-side-effects-separate",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "mail:send"
+      ],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "mail:send",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:comment",
+        "action_type": "permission"
+      },
+      {
+        "action": "github:issues:comment",
+        "action_type": "read"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

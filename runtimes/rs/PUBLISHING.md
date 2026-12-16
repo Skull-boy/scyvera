@@ -93,14 +93,14 @@ Release procedure:
    the tagged commit).
 5. The run pauses at the `crates-io-production` environment. Open the run,
    review, and approve.
-6. The run verifies the tag and the suite pin (`PINNED_SUITE_VERSION: "1"`),
+6. The run verifies the tag and the suite pin (`PINNED_SUITE_VERSION: "2"`),
    runs `cargo test --locked`, `cargo clippy`, the full vector suite,
    `cargo package --locked`, attests the `.crate`, then publishes with the
    short-lived OIDC token.
 
 **Exercised 2026-11-23.** Run `45251923718` released on tag
 `scyvera-rs-v0.1.1` (commit `8979584`) and every step passed: tag/version/suite
-pin, tests, clippy, 33/33 vectors, packaging, attestation, the
+pin, tests, clippy, 59/59 vectors, packaging, attestation, the
 `crates-io-production` approval, the OIDC exchange, and `cargo publish`. The
 registry serves `.crate` sha256
 `818cf035a3346dede6b4806dfb3ae0eba0ab3a4313aa2a63a5831f454624a133`, which
@@ -153,12 +153,12 @@ cd runtimes/rs
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test --locked
-cargo run -- vectors --root ../../vectors     # 33/33 at suite-version 1
+cargo run -- vectors --root ../../vectors     # 59/59 at suite-version 2
 cargo publish --dry-run --locked
 ```
 
 Do not continue if any step is red, if `vectors/suite-version` is not exactly
-`suite-version: 1`, or if the working tree is dirty.
+`suite-version: 2`, or if the working tree is dirty.
 
 ## 6. Known packaging notes
 

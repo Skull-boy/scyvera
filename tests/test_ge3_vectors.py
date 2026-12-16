@@ -79,15 +79,15 @@ def _provisional_contract(path: Path) -> Path:
 def test_suite_loads_at_the_pinned_version() -> None:
     suite = load_suite(VECTORS_ROOT)
 
-    assert suite.suite_version == 1
-    assert len(suite.vectors) == 33
+    assert suite.suite_version == 2
+    assert len(suite.vectors) == 59
     counts = {
         category: sum(1 for v in suite.vectors if v.category == category)
         for category in CATEGORIES
     }
     assert counts == {
         "contract-model": 11,
-        "gate-decision": 13,
+        "gate-decision": 39,
         "trace-roundtrip": 9,
     }
 
@@ -95,9 +95,9 @@ def test_suite_loads_at_the_pinned_version() -> None:
 def test_every_vector_executes_and_passes() -> None:
     run = run_suite(load_suite(VECTORS_ROOT))
 
-    assert run.total == 33
+    assert run.total == 59
     assert run.failed == 0, [failure.to_dict() for failure in run.failures]
-    assert run.passed == 33
+    assert run.passed == 59
     assert run.failures == ()
 
 
@@ -132,7 +132,7 @@ def test_determinism_two_runs_are_byte_identical() -> None:
 
     assert first == second
     assert first == (
-        '{"failed":0,"failures":[],"passed":33,"suite_version":1,"total":33}\n'
+        '{"failed":0,"failures":[],"passed":59,"suite_version":2,"total":59}\n'
     )
 
 
@@ -147,8 +147,8 @@ def test_one_crashing_vector_does_not_abort_the_suite(
     monkeypatch.setitem(vectors_module._EXECUTORS, "gate-decision", explode)
     run = run_suite(load_suite(VECTORS_ROOT))
 
-    assert run.total == 33
-    assert run.failed == 13
+    assert run.total == 59
+    assert run.failed == 39
     assert run.passed == 20
     assert {failure.reason for failure in run.failures} == {
         "runner error: RuntimeError"
@@ -228,16 +228,16 @@ def test_malformed_suite_version_fails_closed(tmp_path: Path) -> None:
 def test_version_directory_mismatch_fails_closed(tmp_path: Path) -> None:
     root = _copy_suite(tmp_path)
     (root / "suite-version").write_text(
-        "suite-version: 2\n", encoding="utf-8", newline="\n"
+        "suite-version: 3\n", encoding="utf-8", newline="\n"
     )
 
-    with pytest.raises(VectorSuiteError, match="v2.*missing"):
+    with pytest.raises(VectorSuiteError, match="v3.*missing"):
         load_suite(root)
 
 
 def test_malformed_vector_names_the_file(tmp_path: Path) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
+    target = root / "v2" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
     target.write_text("{not json", encoding="utf-8", newline="\n")
 
     with pytest.raises(VectorSuiteError) as excinfo:
@@ -247,7 +247,7 @@ def test_malformed_vector_names_the_file(tmp_path: Path) -> None:
 
 def test_non_canonical_vector_fails_closed(tmp_path: Path) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
+    target = root / "v2" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
     target.write_text(
         json.dumps(json.loads(target.read_text(encoding="utf-8"))),
         encoding="utf-8",
@@ -260,7 +260,7 @@ def test_non_canonical_vector_fails_closed(tmp_path: Path) -> None:
 
 def test_unknown_envelope_key_fails_closed(tmp_path: Path) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "trace-roundtrip" / "tr-0003-absent-provisional-parsed.json"
+    target = root / "v2" / "trace-roundtrip" / "tr-0003-absent-provisional-parsed.json"
     payload = json.loads(target.read_text(encoding="utf-8"))
     payload["unexpected"] = True
     target.write_text(
@@ -276,7 +276,7 @@ def test_unknown_envelope_key_fails_closed(tmp_path: Path) -> None:
 def test_unknown_category_directory_fails_closed(tmp_path: Path) -> None:
     """RFC 0005 section 6.1: the category names are exact and closed."""
     root = _copy_suite(tmp_path)
-    (root / "v1" / "promotion").mkdir()
+    (root / "v2" / "promotion").mkdir()
 
     with pytest.raises(VectorSuiteError, match="unknown category 'promotion'"):
         load_suite(root)
@@ -284,7 +284,7 @@ def test_unknown_category_directory_fails_closed(tmp_path: Path) -> None:
 
 def test_wrong_vector_suite_version_fails_closed(tmp_path: Path) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "contract-model" / "cm-0003-provisional-absent-valid.json"
+    target = root / "v2" / "contract-model" / "cm-0003-provisional-absent-valid.json"
     payload = json.loads(target.read_text(encoding="utf-8"))
     payload["suite_version"] = 0
     target.write_text(
@@ -293,7 +293,7 @@ def test_wrong_vector_suite_version_fails_closed(tmp_path: Path) -> None:
         newline="\n",
     )
 
-    with pytest.raises(VectorSuiteError, match="must equal suite-version 1"):
+    with pytest.raises(VectorSuiteError, match="must equal suite-version 2"):
         load_suite(root)
 
 
@@ -322,10 +322,10 @@ def test_cli_passes_and_prints_per_category_counts(
     assert code == 0
     assert err == ""
     assert out.splitlines()[0] == (
-        "PASS  33 vectors (suite-version 1): 33 passed, 0 failed"
+        "PASS  59 vectors (suite-version 2): 59 passed, 0 failed"
     )
     assert "      contract-model: 11 passed, 0 failed" in out
-    assert "      gate-decision: 13 passed, 0 failed" in out
+    assert "      gate-decision: 39 passed, 0 failed" in out
     assert "      trace-roundtrip: 9 passed, 0 failed" in out
 
 
@@ -333,7 +333,7 @@ def test_cli_returns_one_on_a_failing_vector(
     monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path
 ) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
+    target = root / "v2" / "gate-decision" / "gd-0001-declared-permission-allowed.json"
     payload = json.loads(target.read_text(encoding="utf-8"))
     payload["expect"]["decisions"] = ["DENIED"]
     target.write_text(
@@ -346,7 +346,7 @@ def test_cli_returns_one_on_a_failing_vector(
 
     assert code == 1
     assert err == ""
-    assert "FAIL  33 vectors" in out
+    assert "FAIL  59 vectors" in out
     assert "gd-0001-declared-permission-allowed" in out
 
 
@@ -355,7 +355,7 @@ def test_cli_returns_two_on_a_suite_error(
 ) -> None:
     root = _copy_suite(tmp_path)
     (root / "suite-version").write_text(
-        "suite-version: 2\n", encoding="utf-8", newline="\n"
+        "suite-version: 3\n", encoding="utf-8", newline="\n"
     )
 
     code, out, err = _run_cli(monkeypatch, capsys, "--root", str(root))
@@ -379,15 +379,15 @@ def test_cli_json_is_a_valid_unified_envelope(
     assert payload["mode"] == "vectors"
     assert payload["status"] == "PASS"
     assert payload["summary"] == {
-        "suite_version": 1,
-        "total": 33,
-        "passed": 33,
+        "suite_version": 2,
+        "total": 59,
+        "passed": 59,
         "failed": 0,
     }
     assert payload["data"] == {
-        "suite_version": 1,
-        "total": 33,
-        "passed": 33,
+        "suite_version": 2,
+        "total": 59,
+        "passed": 59,
         "failed": 0,
         "failures": [],
     }
@@ -397,7 +397,7 @@ def test_cli_json_status_is_fail_for_a_failing_vector(
     monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path
 ) -> None:
     root = _copy_suite(tmp_path)
-    target = root / "v1" / "trace-roundtrip" / "tr-0003-absent-provisional-parsed.json"
+    target = root / "v2" / "trace-roundtrip" / "tr-0003-absent-provisional-parsed.json"
     payload = json.loads(target.read_text(encoding="utf-8"))
     payload["expect"] = {
         "result": "rejected",
