@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "research" / "authz_testing"
 sys.path.insert(0, str(TOOLS))
 
+import common_mode  # noqa: E402
 import generate  # noqa: E402
 import near_miss_vectors  # noqa: E402
 
@@ -62,3 +63,16 @@ def test_engine_agrees_with_the_model_on_generated_near_misses(
     assert run.failed == 0, [f.to_dict() for f in run.failures[:5]]
     decisions = {d for c in cases for d in c["expect"]["decisions"]}
     assert decisions == {"ALLOWED", "DENIED", "PENDING"}
+
+
+def test_replay_separates_unsafe_answers_from_over_strict_ones() -> None:
+    """Python and JSON quoting both parse; error-text failures are not decisions."""
+    allowed = "expected decisions ['DENIED', 'PENDING'], got ['DENIED', 'ALLOWED']"
+    strict = 'expected decisions ["ALLOWED"], got ["DENIED"]'
+    text = "step 2: expected error_code 'ContractViolationError', got 'GuardrailViolationError'"
+
+    assert common_mode.decided(allowed) == ("DENIED", "ALLOWED")
+    assert common_mode.decided(strict) == ("DENIED",)
+    assert common_mode.decided(text) is None
+    assert common_mode.decided(None) is None
+    assert [common_mode.unsafe(r) for r in (allowed, strict, text)] == [True, False, False]

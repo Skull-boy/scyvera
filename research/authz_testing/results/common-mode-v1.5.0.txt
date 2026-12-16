@@ -1,0 +1,22 @@
+revision v1.5.0, its own suite (version 1)
+  python      33/33 passed
+  typescript  33/33 passed
+  rust        33/33 passed
+seed 1: 5000 generated scenarios
+  python      wrong decisions 1612 (32.2%), of which unsafe 794; right decisions but wrong error text 34
+  typescript  wrong decisions 1615 (32.3%), of which unsafe 794; right decisions but wrong error text 34
+  rust        wrong decisions 1607 (32.1%), of which unsafe 794; right decisions but wrong error text 34
+  wrong in any runtime 1615, wrong in all three 1604, identically wrong in all three 1600 (99.1%)
+  wrong scenarios that comparing the runtimes would reveal: 15
+seed 2: 5000 generated scenarios
+  python      wrong decisions 1557 (31.1%), of which unsafe 744; right decisions but wrong error text 38
+  typescript  wrong decisions 1560 (31.2%), of which unsafe 744; right decisions but wrong error text 39
+  rust        wrong decisions 1553 (31.1%), of which unsafe 745; right decisions but wrong error text 39
+  wrong in any runtime 1561, wrong in all three 1549, identically wrong in all three 1547 (99.1%)
+  wrong scenarios that comparing the runtimes would reveal: 14
+seed 3: 5000 generated scenarios
+  python      wrong decisions 1599 (32.0%), of which unsafe 777; right decisions but wrong error text 35
+  typescript  wrong decisions 1600 (32.0%), of which unsafe 777; right decisions but wrong error text 35
+  rust        wrong decisions 1597 (31.9%), of which unsafe 777; right decisions but wrong error text 35
+  wrong in any runtime 1600, wrong in all three 1596, identically wrong in all three 1591 (99.4%)
+  wrong scenarios that comparing the runtimes would reveal: 9
