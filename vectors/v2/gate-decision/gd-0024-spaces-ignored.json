@@ -1,0 +1,52 @@
+{
+  "category": "gate-decision",
+  "description": "Spaces around and inside an identifier are ignored.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "ALLOWED",
+      "ALLOWED"
+    ]
+  },
+  "id": "gd-0024-spaces-ignored",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "mail:send"
+      ],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": " mail:send ",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail : send",
+        "action_type": "permission"
+      },
+      {
+        "action": " github:issues : comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

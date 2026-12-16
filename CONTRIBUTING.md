@@ -226,7 +226,7 @@ scyvera/
 ├── runtimes/
 │   ├── ts/                 # @scyvera/scyvera-ts (npm): contract model, gate, trace, vectors
 │   └── rs/                 # scyvera-rs (Rust): the same surface, one direct dependency
-├── vectors/                # Shared conformance corpus, suite-version 1 (33 vectors)
+├── vectors/                # Shared conformance corpus, suite-version 2 (59 vectors)
 ├── schemas/                # JSON Schemas (v1, v1.1, v1.2)
 ├── examples/v1.1/          # Validated, domain-neutral example contracts
 ├── implementations/        # n8n and LangGraph reference implementations (Tier 1 targets)

@@ -64,7 +64,7 @@ and every runtime reads the same bytes:
 npx scyvera-ts gate --contract contract.yaml --mode full \
   --action github:issues:read --action-type permission
 # ALLOWED  github:issues:read
-npx scyvera-ts vectors --root vectors     # 33/33 at suite-version 1
+npx scyvera-ts vectors --root vectors     # 59/59 at suite-version 2 (from the next release; 0.1.2 pins version 1)
 ```
 
 ![Scyvera in 23 seconds: scan, draft, and a blocked action](https://raw.githubusercontent.com/Skull-boy/scyvera/main/assets/scyvera-demo.gif)
@@ -188,7 +188,7 @@ shared corpus.
 
 The images are not a fourth engine: `control` packages the reference control plane, and `base` adds
 the three toolchains. A single-runtime user still gets a complete product. `vectors/` is the
-acceptance corpus: `suite-version: 1`, 33 vectors across contract-model, gate-decision, and
+acceptance corpus: `suite-version: 2`, 59 vectors across contract-model, gate-decision, and
 trace-roundtrip. A runtime that passes a subset is not conformant.
 
 ## Use it from your agent host
@@ -223,7 +223,7 @@ are there ([docs/mcp.md](./docs/mcp.md)).
 
 ## Proof, not promises
 
-- **33/33** vectors at suite-version 1 — Python, TypeScript, and Rust, in their own CI.
+- **59/59** vectors at suite-version 2 — Python, TypeScript, and Rust, in their own CI.
 - **92/100 `Shielded`** is this repository's own governed audit score, with **raw 82/100
   `Controlled`** always reported beside it. Both numbers and the exact scored/governed surface are
   pinned by a covenant test; they move only through an RFC amendment.

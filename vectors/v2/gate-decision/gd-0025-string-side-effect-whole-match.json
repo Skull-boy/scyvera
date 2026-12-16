@@ -1,0 +1,68 @@
+{
+  "category": "gate-decision",
+  "description": "A string side effect matches only as a whole.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0025-string-side-effect-whole-match",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        "send weekly email"
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "send",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "email",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "send weekly email now",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "send weekly email",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

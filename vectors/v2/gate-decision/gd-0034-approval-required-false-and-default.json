@@ -1,0 +1,69 @@
+{
+  "category": "gate-decision",
+  "description": "Only required false switches an approval rule off.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "PENDING",
+      "PENDING"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 2,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0034-approval-required-false-and-default",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "prod:read",
+          "required": false
+        },
+        {
+          "action": "prod:deploy"
+        },
+        "prod:stop"
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "prod:read",
+        "prod:deploy",
+        "prod:stop"
+      ],
+      "side_effects": [],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "prod:read",
+        "action_type": "permission"
+      },
+      {
+        "action": "prod:deploy",
+        "action_type": "permission"
+      },
+      {
+        "action": "prod:stop",
+        "action_type": "permission"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

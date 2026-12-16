@@ -1,0 +1,78 @@
+{
+  "category": "gate-decision",
+  "description": "Text around a declared permission makes it undeclared.",
+  "expect": {
+    "decisions": [
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 0,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 1,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 3,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0021-permission-text-around-identifier-denied",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "mail:send"
+      ],
+      "side_effects": [],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "mail:sen",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail:send:all",
+        "action_type": "permission"
+      },
+      {
+        "action": "xmail:send",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail:send,mail:read",
+        "action_type": "permission"
+      },
+      {
+        "action": "mail:send",
+        "action_type": "permission"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

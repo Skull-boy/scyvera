@@ -19,7 +19,7 @@ pub const SUITE_VERSION_FILENAME: &str = "suite-version";
 
 /// The suite version this runtime implements (RFC 0005 §6.2 / anchor A6). The
 /// CLI enforces the same pin before running any vector.
-pub const PINNED_SUITE_VERSION: u64 = 1;
+pub const PINNED_SUITE_VERSION: u64 = 2;
 
 const CANONICAL_CODES: [&str; 6] = [
     "ContractViolationError",

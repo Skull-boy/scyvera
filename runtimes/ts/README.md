@@ -21,7 +21,7 @@ suite version ([`vectors/`](../../vectors/README.md)).
 
 `0.x` means **pre-release honesty**: the package has not proven itself
 against a stable published vector suite long enough to be `1.x`. It is
-implemented against suite version **1** (33 vectors).
+implemented against suite version **2** (59 vectors).
 
 ### Implemented
 

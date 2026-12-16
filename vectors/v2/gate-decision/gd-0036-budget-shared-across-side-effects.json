@@ -1,0 +1,77 @@
+{
+  "category": "gate-decision",
+  "description": "Different side effects and spellings draw on one budget.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "ALLOWED",
+      "DENIED",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "GuardrailViolationError",
+        "index": 2,
+        "message_contains": "Guardrail 'budgets' denied action"
+      },
+      {
+        "error_code": "GuardrailViolationError",
+        "index": 3,
+        "message_contains": "Guardrail 'budgets' denied action"
+      }
+    ]
+  },
+  "id": "gd-0036-budget-shared-across-side-effects",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "guardrails": {
+        "budgets": {
+          "side_effects_per_window": 2,
+          "window": "1h"
+        }
+      },
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [],
+      "side_effects": [
+        {
+          "description": "Posts a comment and may notify the author.",
+          "resource": "github:issues",
+          "type": "comment"
+        },
+        {
+          "resource": "github:issues",
+          "type": "label"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.2
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "comment",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:label",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "label",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "github:issues:comment",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

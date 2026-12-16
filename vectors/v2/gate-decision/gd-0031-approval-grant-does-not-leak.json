@@ -1,0 +1,79 @@
+{
+  "category": "gate-decision",
+  "description": "A grant for one action does not cover another.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "PENDING",
+      "PENDING",
+      "ALLOWED"
+    ],
+    "errors": [
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 1,
+        "message_contains": "requires human approval"
+      },
+      {
+        "error_code": "ApprovalPendingError",
+        "index": 2,
+        "message_contains": "requires human approval"
+      }
+    ]
+  },
+  "id": "gd-0031-approval-grant-does-not-leak",
+  "input": {
+    "contract": {
+      "approvals": [
+        {
+          "action": "prod:deploy",
+          "required": true
+        },
+        {
+          "action": "prod:deploy:all",
+          "required": true
+        },
+        {
+          "action": "db:drop",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        "prod:deploy",
+        "prod:deploy:all",
+        "db:drop"
+      ],
+      "side_effects": [],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "prod:deploy",
+        "action_type": "permission",
+        "approve": true
+      },
+      {
+        "action": "prod:deploy:all",
+        "action_type": "permission"
+      },
+      {
+        "action": "db:drop",
+        "action_type": "permission"
+      },
+      {
+        "action": "prod:deploy",
+        "action_type": "permission"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

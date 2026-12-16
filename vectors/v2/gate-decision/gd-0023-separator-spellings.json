@@ -1,0 +1,108 @@
+{
+  "category": "gate-decision",
+  "description": "Colon and dot join a resource to its action; other separators do not.",
+  "expect": {
+    "decisions": [
+      "ALLOWED",
+      "ALLOWED",
+      "DENIED",
+      "DENIED",
+      "DENIED",
+      "ALLOWED",
+      "DENIED",
+      "DENIED"
+    ],
+    "errors": [
+      {
+        "error_code": "ContractViolationError",
+        "index": 2,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 3,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 4,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 6,
+        "message_contains": "not declared"
+      },
+      {
+        "error_code": "ContractViolationError",
+        "index": 7,
+        "message_contains": "not declared"
+      }
+    ]
+  },
+  "id": "gd-0023-separator-spellings",
+  "input": {
+    "contract": {
+      "approvals": [],
+      "lifecycle": {
+        "initiation": "human-only",
+        "mode": "request-response"
+      },
+      "permissions": [
+        {
+          "actions": [
+            "read"
+          ],
+          "resource": "tasks"
+        }
+      ],
+      "side_effects": [
+        {
+          "resource": "mailbox",
+          "type": "notify"
+        }
+      ],
+      "system": {
+        "name": "vector-agent"
+      },
+      "version": 1.1
+    },
+    "mode": "full",
+    "scenario": [
+      {
+        "action": "tasks:read",
+        "action_type": "permission"
+      },
+      {
+        "action": "tasks.read",
+        "action_type": "permission"
+      },
+      {
+        "action": "tasks_read",
+        "action_type": "permission"
+      },
+      {
+        "action": "tasks/read",
+        "action_type": "permission"
+      },
+      {
+        "action": "tasksread",
+        "action_type": "permission"
+      },
+      {
+        "action": "mailbox.notify",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "mailbox-notify",
+        "action_type": "side_effect"
+      },
+      {
+        "action": "mailbox notify",
+        "action_type": "side_effect"
+      }
+    ]
+  },
+  "suite_version": 2,
+  "vector_version": 1
+}

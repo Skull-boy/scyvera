@@ -23,7 +23,7 @@ const REPOSITORY_ROOT = resolve("../..");
 const VECTORS = join(REPOSITORY_ROOT, "vectors");
 const CM_0001 = join(
   VECTORS,
-  "v1",
+  "v2",
   "contract-model",
   "cm-0001-provisional-flag-valid.json",
 );
@@ -38,10 +38,10 @@ function makeSuiteRoot(version: number): string {
   return root;
 }
 
-test("the shared suite is version 1 with 33 vectors", () => {
+test("the shared suite is version 2 with 59 vectors", () => {
   const suite = loadSuite(VECTORS);
-  assert.equal(suite.suiteVersion, 1);
-  assert.equal(suite.vectors.length, 33);
+  assert.equal(suite.suiteVersion, 2);
+  assert.equal(suite.vectors.length, 59);
   const counts = Object.fromEntries(
     CATEGORIES.map((category) => [
       category,
@@ -50,7 +50,7 @@ test("the shared suite is version 1 with 33 vectors", () => {
   );
   assert.deepEqual(counts, {
     "contract-model": 11,
-    "gate-decision": 13,
+    "gate-decision": 39,
     "trace-roundtrip": 9,
   });
 });
@@ -64,15 +64,15 @@ test("the runtime pins the suite version it implements", () => {
   );
 });
 
-test("all 33 vectors pass and produce the canonical result", () => {
+test("all 59 vectors pass and produce the canonical result", () => {
   const run = runSuite(loadSuite(VECTORS));
-  assert.equal(run.total, 33);
-  assert.equal(run.passed, 33);
+  assert.equal(run.total, 59);
+  assert.equal(run.passed, 59);
   assert.equal(run.failed, 0);
   assert.deepEqual(run.failures, []);
   assert.equal(
     run.toJson(),
-    '{"failed":0,"failures":[],"passed":33,"suite_version":1,"total":33}\n',
+    '{"failed":0,"failures":[],"passed":59,"suite_version":2,"total":59}\n',
   );
 });
 
@@ -83,7 +83,7 @@ test("two runs over the same suite are byte-identical", () => {
 
 test("a category filter runs only that category", () => {
   const run = runSuite(loadSuite(VECTORS), { category: "gate-decision" });
-  assert.equal(run.total, 13);
+  assert.equal(run.total, 39);
   assert.equal(run.failed, 0);
 });
 
@@ -98,14 +98,14 @@ test("an unknown category fails closed", () => {
 });
 
 test("a suite-version/envelope mismatch fails closed", () => {
-  const root = makeSuiteRoot(2);
+  const root = makeSuiteRoot(3);
   copyFileSync(
     CM_0001,
-    join(root, "v2", "contract-model", "cm-0001-provisional-flag-valid.json"),
+    join(root, "v3", "contract-model", "cm-0001-provisional-flag-valid.json"),
   );
   assert.throws(
     () => loadSuite(root),
-    /suite_version must equal suite-version 2/,
+    /suite_version must equal suite-version 3/,
   );
 });
 
@@ -153,7 +153,7 @@ test("one failing vector does not abort the suite", () => {
   cpSync(VECTORS, copy, { recursive: true });
   const file = join(
     copy,
-    "v1",
+    "v2",
     "contract-model",
     "cm-0001-provisional-flag-valid.json",
   );
@@ -167,9 +167,9 @@ test("one failing vector does not abort the suite", () => {
   writeFileSync(file, canonicalPretty(payload));
 
   const run = runSuite(loadSuite(copy));
-  assert.equal(run.total, 33);
+  assert.equal(run.total, 59);
   assert.equal(run.failed, 1);
-  assert.equal(run.passed, 32);
+  assert.equal(run.passed, 58);
   assert.equal(
     run.failures[0]?.id,
     "cm-0001-provisional-flag-valid",
