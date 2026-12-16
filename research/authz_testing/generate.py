@@ -122,10 +122,10 @@ def envelope(number: int, slug: str, data: dict, description: str, version: int)
 def write_suite(root: Path, vectors: list[dict], version: int) -> None:
     for name in ("contract-model", "gate-decision", "trace-roundtrip"):
         (root / f"v{version}" / name).mkdir(parents=True, exist_ok=True)
-    (root / "suite-version").write_text(f"suite-version: {version}\n", encoding="utf-8")
+    (root / "suite-version").write_text(f"suite-version: {version}\n", encoding="utf-8", newline="\n")
     for v in vectors:
         path = root / f"v{version}" / v["category"] / f"{v['id']}.json"
-        path.write_text(json.dumps(v, sort_keys=True, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(v, sort_keys=True, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
