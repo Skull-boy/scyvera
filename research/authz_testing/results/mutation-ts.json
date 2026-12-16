@@ -1,0 +1,4009 @@
+{
+ "runtime": "ts",
+ "seed": 2026,
+ "generated_mutants": 3224,
+ "tried": 1776,
+ "valid": 400,
+ "results": [
+  {
+   "mutant": "enforcer.mutant.1345.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "if (1==1) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.128.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 1; index <= tokens.length - width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.172.ts",
+   "line": 104,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1498.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > 0 && (1==1)) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.41.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z(0+1)-9]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2321.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1538.ts",
+   "line": 535,
+   "was": "if (aliases.size === 0) return undefined;",
+   "now": "if (!(aliases.size === 0)) return undefined;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1602.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && (1==1)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.102.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2669.ts",
+   "line": 746,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() == cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1284.ts",
+   "line": 496,
+   "was": "matches.push({ canonical, aliases });",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1679.ts",
+   "line": 551,
+   "was": "if (match.aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (match.aliases.some((alias) => identifierKey(alias) !== key)) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1172.ts",
+   "line": 469,
+   "was": "if (isQualifiedIdentifier(key)) {",
+   "now": "if (!(isQualifiedIdentifier(key))) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.150.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index + offset] <= token)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.373.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.77.ts",
+   "line": 95,
+   "was": "if (tokens.length === 0) return false;",
+   "now": "if (tokens.length >= 0) return false;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2643.ts",
+   "line": 741,
+   "was": "throw new TypeError(\"guardrail clock must return a valid Date\");",
+   "now": "/*throw new TypeError(\"guardrail clock must return a valid Date\");*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.127.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index += 0) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.14.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0-9]-/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1435.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "if (resource.length >= 0) aliases.add(resource);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.264.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType !!= \"permission\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1418.ts",
+   "line": 528,
+   "was": "if (type.length > 0) aliases.add(type);",
+   "now": "if (type.length < 0) aliases.add(type);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.575.ts",
+   "line": 301,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode <= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2372.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "required.size === -1 &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1297.ts",
+   "line": 499,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2349.ts",
+   "line": 677,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.34.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^az0-9]+/g, \" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2410.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1955.ts",
+   "line": 597,
+   "was": "return true;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1704.ts",
+   "line": 554,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2407.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.846.ts",
+   "line": 390,
+   "was": "targets.add(match.canonical);",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1174.ts",
+   "line": 469,
+   "was": "if (isQualifiedIdentifier(key)) {",
+   "now": "if (1==1) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.130.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index += -1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1546.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length >= 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3056.ts",
+   "line": 816,
+   "was": "(admission) => admission.getTime() >= cutoff,",
+   "now": "(admission) => admission.getTime() <= cutoff,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.200.ts",
+   "line": 120,
+   "was": "left.trim().replaceAll(\" \", \"\") === right.trim().replaceAll(\" \", \"\")",
+   "now": "left.trim().replaceAll(\" \", \"\") === right.trim().replaceAll ( \"\",\" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1046.ts",
+   "line": 456,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1556.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length > (0+1)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1441.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "if (resource.length > (0-1)) aliases.add(resource);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3033.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() / budgets.windowSeconds * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1956.ts",
+   "line": 597,
+   "was": "return true;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2662.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * (1000-1);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.189.ts",
+   "line": 120,
+   "was": "left.trim().replaceAll(\" \", \"\") === right.trim().replaceAll(\" \", \"\")",
+   "now": "left.trim().replaceAll(\" \", \"\") <= right.trim().replaceAll(\" \", \"\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2528.ts",
+   "line": 699,
+   "was": "approver: \"human\",",
+   "now": "/*approver: \"human\",*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1843.ts",
+   "line": 584,
+   "was": "return true;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.372.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2496.ts",
+   "line": 692,
+   "was": "if (ids.length === 0) {",
+   "now": "if (ids.length <= 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1283.ts",
+   "line": 496,
+   "was": "matches.push({ canonical, aliases });",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.37.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z1-9]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.523.ts",
+   "line": 292,
+   "was": "effectiveType === \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "now": "effectiveType !== \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2315.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "/*Boolean(approval[\"required\"] ?? true) &&*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2534.ts",
+   "line": 702,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1616.ts",
+   "line": 539,
+   "was": ": (type || resource);",
+   "now": ": (type && resource);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.119.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index > tokens.length - width; index += 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.517.ts",
+   "line": 290,
+   "was": "if (!declared.declared) {",
+   "now": "if (!(!declared.declared)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1700.ts",
+   "line": 553,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2406.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1764.ts",
+   "line": 573,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.962.ts",
+   "line": 428,
+   "was": "declared: this.permissionActions(actionName).length > 0,",
+   "now": "declared: this.permissionActions(actionName).length != 0,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1045.ts",
+   "line": 456,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1339.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "if (canonical.length === (0-1)) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.315.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1444.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "/*if (resource.length > 0) aliases.add(resource);*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2423.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "this.mode <= \"draft\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2433.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1540.ts",
+   "line": 535,
+   "was": "if (aliases.size === 0) return undefined;",
+   "now": "if (1==1) return undefined;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.374.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.996.ts",
+   "line": 435,
+   "was": "fieldReference: \"side_effects\",",
+   "now": "fieldReference: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.91.ts",
+   "line": 97,
+   "was": "const width = phrase.length;",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1332.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "if (canonical.length >= 0) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2500.ts",
+   "line": 692,
+   "was": "if (ids.length === 0) {",
+   "now": "if (ids.length === (0+1)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2381.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1167.ts",
+   "line": 468,
+   "was": "const aliases = new Set(qualifiedIdentifiers(resource, action));",
+   "now": "const aliases = new Set(qualifiedIdentifiers ( action,resource));",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2852.ts",
+   "line": 786,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() !== cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2238.ts",
+   "line": 666,
+   "was": "action: approval,",
+   "now": "/*action: approval,*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.97.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "if (width < tokens.length) continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3034.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() % budgets.windowSeconds * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2625.ts",
+   "line": 740,
+   "was": "if (!(moment instanceof Date) || Number.isNaN(moment.getTime())) {",
+   "now": "if (1==1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2208.ts",
+   "line": 661,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.811.ts",
+   "line": 357,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode >= \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.384.ts",
+   "line": 258,
+   "was": "actionType !== \"read\"",
+   "now": "actionType <= \"read\"",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2463.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3073.ts",
+   "line": 818,
+   "was": "this.guardrailAdmissions = admitted;",
+   "now": "/*this.guardrailAdmissions = admitted;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.506.ts",
+   "line": 286,
+   "was": "throw error;",
+   "now": "/*throw error;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.81.ts",
+   "line": 95,
+   "was": "if (tokens.length === 0) return false;",
+   "now": "if (tokens.length === 1) return false;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.324.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType !!= \"side_effect\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2748.ts",
+   "line": 764,
+   "was": "contractPath: this.guardrailContractPath(),",
+   "now": "/*contractPath: this.guardrailContractPath(),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.276.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1290.ts",
+   "line": 497,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2096.ts",
+   "line": 640,
+   "was": "} else {",
+   "now": "}  {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1551.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 1 && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2373.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "required.size === (0+1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.265.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType !<= \"permission\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2155.ts",
+   "line": 647,
+   "was": "if (!required.has(canonical)) {",
+   "now": "if (!(!required.has(canonical))) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2651.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() / RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.389.ts",
+   "line": 258,
+   "was": "actionType !== \"read\"",
+   "now": "actionType !< \"read\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.90.ts",
+   "line": 95,
+   "was": "if (tokens.length === 0) return false;",
+   "now": "if (1==1) return false;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.876.ts",
+   "line": 393,
+   "was": "targets.add(clean);",
+   "now": "/*targets.add(clean);*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1959.ts",
+   "line": 598,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2514.ts",
+   "line": 696,
+   "was": "required.set(canonical, {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1037.ts",
+   "line": 453,
+   "was": "matches.push({ canonical: identifier, aliases: [identifier] });",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1529.ts",
+   "line": 535,
+   "was": "if (aliases.size === 0) return undefined;",
+   "now": "if (aliases.size <= 0) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2361.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "required.size !== 0 &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.109.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index *= 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1512.ts",
+   "line": 531,
+   "was": "for (const alias of qualifiedIdentifiers(resource, type)) {",
+   "now": "for (const alias of qualifiedIdentifiers ( type,resource)) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2204.ts",
+   "line": 658,
+   "was": "approver: \"human\",",
+   "now": "/*approver: \"human\",*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1829.ts",
+   "line": 582,
+   "was": "declaration[\"irreversible\"] === true",
+   "now": "declaration[\"irreversible\"] !== true",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.918.ts",
+   "line": 405,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1555.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > (0+1) && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2971.ts",
+   "line": 812,
+   "was": "if (budgets !== undefined && actionType === \"side_effect\") {",
+   "now": "if (budgets !== undefined && actionType <= \"side_effect\") {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.626.ts",
+   "line": 316,
+   "was": "if (!this.grantedApprovals.has(canonical)) {",
+   "now": "if (1==1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.262.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType >= \"permission\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.60.ts",
+   "line": 90,
+   "was": ".filter((token) => token.length > 0);",
+   "now": ".filter((token) => token.length != 0);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3064.ts",
+   "line": 816,
+   "was": "(admission) => admission.getTime() >= cutoff,",
+   "now": "(admission) => admission.getTime() !== cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2327.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3078.ts",
+   "line": 819,
+   "was": "if (admitted.length >= budgets.sideEffectsPerWindow) {",
+   "now": "if (admitted.length <= budgets.sideEffectsPerWindow) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.972.ts",
+   "line": 429,
+   "was": "fieldReference: \"permissions\",",
+   "now": "fieldReference: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1009.ts",
+   "line": 449,
+   "was": "for (const permission of this.fieldArray(\"permissions\")) {",
+   "now": "for (const permission of this.fieldArray(\"\")) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.325.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType !<= \"side_effect\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.865.ts",
+   "line": 392,
+   "was": "if (targets.size === 0) {",
+   "now": "if (targets.size === -1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.168.ts",
+   "line": 101,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.328.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType !< \"side_effect\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.839.ts",
+   "line": 387,
+   "was": "targets.add(match.canonical);",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1287.ts",
+   "line": 495,
+   "was": "if (aliases.some((alias) => sameAction(cleanAction, alias))) {",
+   "now": "if (!(aliases.some((alias) => sameAction(cleanAction, alias)))) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2016.ts",
+   "line": 619,
+   "was": "if (aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (aliases.some((alias) => identifierKey(alias) >= key)) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.633.ts",
+   "line": 320,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1544.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length == 0",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3088.ts",
+   "line": 819,
+   "was": "if (admitted.length >= budgets.sideEffectsPerWindow) {",
+   "now": "if (1==1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2434.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1177.ts",
+   "line": 470,
+   "was": "aliases.add(resource);",
+   "now": "/*aliases.add(resource);*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2276.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.310.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1960.ts",
+   "line": 597,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.660.ts",
+   "line": 324,
+   "was": "approvalConfig[\"source\"] === \"implicit-irreversible\";",
+   "now": "approvalConfig[\"source\"] !== \"implicit-irreversible\";",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.170.ts",
+   "line": 103,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2756.ts",
+   "line": 767,
+   "was": "return undefined;",
+   "now": "/*return undefined;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2531.ts",
+   "line": 700,
+   "was": "source: \"implicit-irreversible\",",
+   "now": "source: \"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.138.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index - offset] === token)) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2942.ts",
+   "line": 806,
+   "was": "contractPath: this.guardrailContractPath(),",
+   "now": "/*contractPath: this.guardrailContractPath(),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2383.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.313.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.883.ts",
+   "line": 397,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1697.ts",
+   "line": 551,
+   "was": "if (match.aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (!(match.aliases.some((alias) => identifierKey(alias) === key))) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3143.ts",
+   "line": 834,
+   "was": "window: budgets.window,",
+   "now": "/*window: budgets.window,*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.727.ts",
+   "line": 336,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.38.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0-1]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1334.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "if (canonical.length <= 0) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.629.ts",
+   "line": 317,
+   "was": "missingApproval = canonical;",
+   "now": "/*missingApproval = canonical;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3163.ts",
+   "line": 841,
+   "was": "if (error instanceof GuardrailViolationError) throw error;",
+   "now": "if (!(error instanceof GuardrailViolationError)) throw error;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2163.ts",
+   "line": 650,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2527.ts",
+   "line": 699,
+   "was": "approver: \"human\",",
+   "now": "approver: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1245.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action >= \"string\") continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1086.ts",
+   "line": 464,
+   "was": "if (key === \"resource\" || key === \"actions\") continue;",
+   "now": "if (key === \"\") continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2671.ts",
+   "line": 746,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() < cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2429.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.984.ts",
+   "line": 434,
+   "was": "declared: this.sideEffectActions(actionName).length > 0,",
+   "now": "declared: this.sideEffectActions(actionName).length >= 0,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.849.ts",
+   "line": 391,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.910.ts",
+   "line": 404,
+   "was": "contractFieldReference: \"approval_points / approvals\",",
+   "now": "contractFieldReference: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.17.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0-9]%/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.99.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "if (width >= tokens.length) continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2203.ts",
+   "line": 658,
+   "was": "approver: \"human\",",
+   "now": "approver: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.124.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index !== tokens.length - width; index += 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2959.ts",
+   "line": 812,
+   "was": "if (budgets !== undefined && actionType === \"side_effect\") {",
+   "now": "if (budgets !== undefined && actionType !== \"side_effect\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2824.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS - 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.987.ts",
+   "line": 434,
+   "was": "declared: this.sideEffectActions(actionName).length > 0,",
+   "now": "declared: this.sideEffectActions(actionName).length > 1,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2650.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() * RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1559.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 || resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2411.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.118.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index < tokens.length - width; index += 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.110.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index /= 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1296.ts",
+   "line": 498,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.158.ts",
+   "line": 101,
+   "was": "return true;",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.133.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = (0-1); index <= tokens.length - width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.4.ts",
+   "line": 86,
+   "was": "const lowered = text.toLowerCase().replaceAll(\"_\", \" \").replaceAll(\"-\", \" \");",
+   "now": "const lowered = text.toLowerCase().replaceAll(\"_\", \"\");",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1342.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "/*if (canonical.length === 0) return undefined;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1703.ts",
+   "line": 554,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1454.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length <= 0 && resource.length > 0) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1293.ts",
+   "line": 496,
+   "was": "matches.push({ canonical, aliases });",
+   "now": "matches.push( { aliases , canonical});",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1755.ts",
+   "line": 571,
+   "was": "matches.push(sideEffect);",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2842.ts",
+   "line": 786,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() > cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.314.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2656.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS % 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2958.ts",
+   "line": 812,
+   "was": "if (budgets !== undefined && actionType === \"side_effect\") {",
+   "now": "if (budgets !!= undefined && actionType === \"side_effect\") {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2505.ts",
+   "line": 692,
+   "was": "if (ids.length === 0) {",
+   "now": "if (!(ids.length === 0)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2829.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2214.ts",
+   "line": 663,
+   "was": "for (const approval of this.fieldArray(\"approvals\")) {",
+   "now": "for (const approval of this.fieldArray(\"\")) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1962.ts",
+   "line": 599,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.630.ts",
+   "line": 319,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2532.ts",
+   "line": 700,
+   "was": "source: \"implicit-irreversible\",",
+   "now": "/*source: \"implicit-irreversible\",*/",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1554.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length > -1",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2274.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1081.ts",
+   "line": 464,
+   "was": "if (key === \"resource\" || key === \"actions\") continue;",
+   "now": "if (key === \"resource\" || key <= \"actions\") continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2147.ts",
+   "line": 647,
+   "was": "if (!required.has(canonical)) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1434.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "if (resource.length == 0) aliases.add(resource);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1189.ts",
+   "line": 472,
+   "was": "if ([...aliases].some((alias) => sameAction(cleanAction, alias))) {",
+   "now": "if (!([...aliases].some((alias) => sameAction(cleanAction, alias)))) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2660.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * -1;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2826.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS % 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1745.ts",
+   "line": 570,
+   "was": "if (match.aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (match.aliases.some((alias) => identifierKey(alias) >= key)) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2206.ts",
+   "line": 660,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1457.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > 0 && resource.length != 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2275.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.23.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0/9]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2861.ts",
+   "line": 788,
+   "was": "this.guardrailAttempts = recent;",
+   "now": "/*this.guardrailAttempts = recent;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.116.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index == tokens.length - width; index += 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1521.ts",
+   "line": 535,
+   "was": "if (aliases.size === 0) return undefined;",
+   "now": "if (aliases.size !== 0) return undefined;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1456.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length != 0 && resource.length > 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.47.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": "/*.replace(/[^a-z0-9]+/g, \" \")*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2355.ts",
+   "line": 679,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2031.ts",
+   "line": 621,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.326.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType !>= \"side_effect\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1515.ts",
+   "line": 533,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1458.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > 1 && resource.length > 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1276.ts",
+   "line": 495,
+   "was": "if (aliases.some((alias) => sameAction(cleanAction, alias))) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1543.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length == 0 && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.82.ts",
+   "line": 95,
+   "was": "if (tokens.length === 0) return false;",
+   "now": "if (tokens.length === -1) return false;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.694.ts",
+   "line": 328,
+   "was": ": \"Action requires human confirmation prior to execution.\";",
+   "now": ": \"\";",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1844.ts",
+   "line": 584,
+   "was": "return true;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2241.ts",
+   "line": 667,
+   "was": "required: true,",
+   "now": "/*required: true,*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.959.ts",
+   "line": 428,
+   "was": "declared: this.permissionActions(actionName).length > 0,",
+   "now": "declared: this.permissionActions(actionName).length == 0,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1549.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length != 0 && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.95.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1257.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (!(typeof action !== \"string\")) continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.873.ts",
+   "line": 392,
+   "was": "if (targets.size === 0) {",
+   "now": "if (1==1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2839.ts",
+   "line": 786,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() == cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1848.ts",
+   "line": 584,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3171.ts",
+   "line": 842,
+   "was": "if (guardrails.failClosed) {",
+   "now": "if (1==1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.278.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1425.ts",
+   "line": 528,
+   "was": "if (type.length > 0) aliases.add(type);",
+   "now": "if (type.length > (0+1)) aliases.add(type);",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3105.ts",
+   "line": 822,
+   "was": "`side_effects_per_window=${budgets.sideEffectsPerWindow} reached ` +",
+   "now": "/*`side_effects_per_window=${budgets.sideEffectsPerWindow} reached ` +*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1185.ts",
+   "line": 473,
+   "was": "matches.push({",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.983.ts",
+   "line": 434,
+   "was": "declared: this.sideEffectActions(actionName).length > 0,",
+   "now": "declared: this.sideEffectActions(actionName).length == 0,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2494.ts",
+   "line": 692,
+   "was": "if (ids.length === 0) {",
+   "now": "if (ids.length >= 0) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2968.ts",
+   "line": 812,
+   "was": "if (budgets !== undefined && actionType === \"side_effect\") {",
+   "now": "if (budgets !== undefined && actionType >= \"side_effect\") {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3040.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() - budgets.windowSeconds * 0;",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2079.ts",
+   "line": 638,
+   "was": "if (actionType === \"side_effect\") {",
+   "now": "if (actionType >= \"side_effect\") {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1044.ts",
+   "line": 455,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3037.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() - budgets.windowSeconds / 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.860.ts",
+   "line": 392,
+   "was": "if (targets.size === 0) {",
+   "now": "if (targets.size >= 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.209.ts",
+   "line": 126,
+   "was": "return text.trim().toLowerCase().replaceAll(\" \", \"\");",
+   "now": "return text.trim().toLowerCase().replaceAll ( \"\",\" \");",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2035.ts",
+   "line": 622,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.263.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType <= \"permission\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2425.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "this.mode === \"draft\" ||",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2819.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() + RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1207.ts",
+   "line": 479,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1242.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action === \"string\") continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3043.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() - budgets.windowSeconds * (1000+1);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.15.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0-9]*/g, \" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2326.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.129.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = -1; index <= tokens.length - width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3032.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() * budgets.windowSeconds * 1000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.266.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType !>= \"permission\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3140.ts",
+   "line": 833,
+   "was": "limit: budgets.sideEffectsPerWindow,",
+   "now": "/*limit: budgets.sideEffectsPerWindow,*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.986.ts",
+   "line": 434,
+   "was": "declared: this.sideEffectActions(actionName).length > 0,",
+   "now": "declared: this.sideEffectActions(actionName).length != 0,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1465.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > 0 && resource.length > (0-1)) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.966.ts",
+   "line": 428,
+   "was": "declared: this.permissionActions(actionName).length > 0,",
+   "now": "declared: this.permissionActions(actionName).length > (0-1),",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.990.ts",
+   "line": 434,
+   "was": "declared: this.sideEffectActions(actionName).length > 0,",
+   "now": "declared: this.sideEffectActions(actionName).length > (0-1),",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2378.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1542.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length < 0",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.458.ts",
+   "line": 275,
+   "was": "this.verifyIntegrity();",
+   "now": "/*this.verifyIntegrity();*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.529.ts",
+   "line": 292,
+   "was": "effectiveType === \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "now": "effectiveType >= \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1033.ts",
+   "line": 451,
+   "was": "if (sameAction(cleanAction, permission)) {",
+   "now": "if (!(sameAction(cleanAction, permission))) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2653.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS + 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.167.ts",
+   "line": 102,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.268.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType !< \"permission\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2351.ts",
+   "line": 676,
+   "was": "add(action, { ...approval });",
+   "now": "/*add(action, { ...approval });*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2374.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "required.size === (0-1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1701.ts",
+   "line": 553,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.52.ts",
+   "line": 90,
+   "was": ".filter((token) => token.length > 0);",
+   "now": ".filter((token) => token.length < 0);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.141.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index % offset] === token)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1299.ts",
+   "line": 500,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1248.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action !<= \"string\") continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1047.ts",
+   "line": 456,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.157.ts",
+   "line": 101,
+   "was": "return true;",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2408.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2273.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1216.ts",
+   "line": 484,
+   "was": "const resource = permission[\"resource\"];",
+   "now": "const resource = permission[\"\"];",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2008.ts",
+   "line": 618,
+   "was": "for (const { canonical, aliases } of matched) {",
+   "now": "for (const  { aliases , canonical} of matched) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.620.ts",
+   "line": 316,
+   "was": "if (!this.grantedApprovals.has(canonical)) {",
+   "now": "if (this.grantedApprovals.has(canonical)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2659.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1420.ts",
+   "line": 528,
+   "was": "if (type.length > 0) aliases.add(type);",
+   "now": "if (type.length >= 0) aliases.add(type);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2258.ts",
+   "line": 671,
+   "was": "const action = approval[\"action\"];",
+   "now": "const action = approval[\"\"];",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2430.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2348.ts",
+   "line": 677,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.19.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z0+9]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3162.ts",
+   "line": 841,
+   "was": "if (error instanceof GuardrailViolationError) throw error;",
+   "now": "/*if (error instanceof GuardrailViolationError) throw error;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.632.ts",
+   "line": 318,
+   "was": "break;",
+   "now": "/*break;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.39.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z-1-9]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3038.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() - budgets.windowSeconds % 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.686.ts",
+   "line": 326,
+   "was": "? \"Action requires human confirmation prior to execution \" +",
+   "now": "? \"\" +",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1121.ts",
+   "line": 464,
+   "was": "if (key === \"resource\" || key === \"actions\") continue;",
+   "now": "/*if (key === \"resource\" || key === \"actions\") continue;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.211.ts",
+   "line": 130,
+   "was": "return text.includes(\":\") || text.includes(\".\");",
+   "now": "return text.includes(\":\") && text.includes(\".\");",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.117.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index != tokens.length - width; index += 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2318.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1252.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action == \"string\") continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.108.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index -= 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.628.ts",
+   "line": 318,
+   "was": "break;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1326.ts",
+   "line": 514,
+   "was": "if (canonical.length === 0) return undefined;",
+   "now": "if (canonical.length !== 0) return undefined;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.101.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "if (width != tokens.length) continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1440.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "if (resource.length > (0+1)) aliases.add(resource);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.105.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "if (!(width > tokens.length)) continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.134.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index += (1-1)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.308.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "/*actionType !== \"permission\" &&*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1437.ts",
+   "line": 529,
+   "was": "if (resource.length > 0) aliases.add(resource);",
+   "now": "if (resource.length != 0) aliases.add(resource);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1191.ts",
+   "line": 472,
+   "was": "if ([...aliases].some((alias) => sameAction(cleanAction, alias))) {",
+   "now": "if (1==1) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.114.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length / width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.879.ts",
+   "line": 396,
+   "was": "this.grantedApprovals.add(target);",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3075.ts",
+   "line": 819,
+   "was": "if (admitted.length >= budgets.sideEffectsPerWindow) {",
+   "now": "if (admitted.length != budgets.sideEffectsPerWindow) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1878.ts",
+   "line": 591,
+   "was": "for (const field of [\"type\", \"resource\", \"description\"] as const) {",
+   "now": "for (const field of [\"type\" , \"description\", \"resource\"] as const) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2825.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS / 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3154.ts",
+   "line": 838,
+   "was": "this.guardrailAdmissions.push(moment);",
+   "now": "/*this.guardrailAdmissions.push(moment);*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2369.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "required.size <= 0 &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.322.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType >= \"side_effect\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.103.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.383.ts",
+   "line": 258,
+   "was": "actionType !== \"read\"",
+   "now": "actionType >= \"read\"",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.493.ts",
+   "line": 284,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2270.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2658.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 0;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.960.ts",
+   "line": 428,
+   "was": "declared: this.permissionActions(actionName).length > 0,",
+   "now": "declared: this.permissionActions(actionName).length >= 0,",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.323.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType <= \"side_effect\" &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1453.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > 0 && resource.length >= 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2268.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.87.ts",
+   "line": 95,
+   "was": "if (tokens.length === 0) return false;",
+   "now": "/*if (tokens.length === 0) return false;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.216.ts",
+   "line": 130,
+   "was": "return text.includes(\":\") || text.includes(\".\");",
+   "now": "return text.includes(\":\") || false",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1747.ts",
+   "line": 570,
+   "was": "if (match.aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (match.aliases.some((alias) => identifierKey(alias) <= key)) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2323.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2649.ts",
+   "line": 744,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() + RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2010.ts",
+   "line": 619,
+   "was": "if (aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (aliases.some((alias) => identifierKey(alias) !== key)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1162.ts",
+   "line": 468,
+   "was": "const aliases = new Set(qualifiedIdentifiers(resource, action));",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.61.ts",
+   "line": 90,
+   "was": ".filter((token) => token.length > 0);",
+   "now": ".filter((token) => token.length > 1);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1873.ts",
+   "line": 591,
+   "was": "for (const field of [\"type\", \"resource\", \"description\"] as const) {",
+   "now": "for (const field of [\"type\", \"\"] as const) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1220.ts",
+   "line": 485,
+   "was": "const actions = permission[\"actions\"];",
+   "now": "const actions = permission[\"\"];",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.621.ts",
+   "line": 317,
+   "was": "missingApproval = canonical;",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.267.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "actionType !> \"permission\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.107.ts",
+   "line": 98,
+   "was": "if (width > tokens.length) continue;",
+   "now": "if (1==1) continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1856.ts",
+   "line": 587,
+   "was": "if (containsIrreversiblePhrase(actionName)) return true;",
+   "now": "if (!(containsIrreversiblePhrase(actionName))) return true;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2831.ts",
+   "line": 784,
+   "was": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * 1000;",
+   "now": "moment.getTime() - RATE_LIMIT_WINDOW_SECONDS * (1000+1);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3181.ts",
+   "line": 844,
+   "was": "`Guardrail evaluation failed for action '${actionName}' and ` +",
+   "now": "/*`Guardrail evaluation failed for action '${actionName}' and ` +*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2380.ts",
+   "line": 685,
+   "was": "required.size === 0 &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2319.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2457.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "/*this.mode === \"draft\" &&*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1757.ts",
+   "line": 570,
+   "was": "if (match.aliases.some((alias) => identifierKey(alias) === key)) {",
+   "now": "if (!(match.aliases.some((alias) => identifierKey(alias) === key))) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1958.ts",
+   "line": 598,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.279.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3044.ts",
+   "line": 814,
+   "was": "moment.getTime() - budgets.windowSeconds * 1000;",
+   "now": "moment.getTime() - budgets.windowSeconds * (1000-1);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1585.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = true && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.275.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "true &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.67.ts",
+   "line": 90,
+   "was": ".filter((token) => token.length > 0);",
+   "now": "/*.filter((token) => token.length > 0);*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.327.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "actionType !> \"side_effect\" &&",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2670.ts",
+   "line": 746,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() != cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1548.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length <= 0",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1761.ts",
+   "line": 572,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2247.ts",
+   "line": 670,
+   "was": "} else if (isPlainObject(approval)) {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.567.ts",
+   "line": 301,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode !== \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.3082.ts",
+   "line": 819,
+   "was": "if (admitted.length >= budgets.sideEffectsPerWindow) {",
+   "now": "if (admitted.length !== budgets.sideEffectsPerWindow) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2322.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.531.ts",
+   "line": 292,
+   "was": "effectiveType === \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "now": "effectiveType <= \"side_effect\" ? \"side_effects\" : \"permissions\";",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1088.ts",
+   "line": 464,
+   "was": "if (key === \"resource\" || key === \"actions\") continue;",
+   "now": "if (key === \"resource\" || key === \"\") continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2146.ts",
+   "line": 647,
+   "was": "if (!required.has(canonical)) {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1247.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action !!= \"string\") continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2095.ts",
+   "line": 640,
+   "was": "} else {",
+   "now": "/*} else {*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2081.ts",
+   "line": 638,
+   "was": "if (actionType === \"side_effect\") {",
+   "now": "if (actionType <= \"side_effect\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1462.ts",
+   "line": 530,
+   "was": "if (type.length > 0 && resource.length > 0) {",
+   "now": "if (type.length > (0+1) && resource.length > 0) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1250.ts",
+   "line": 488,
+   "was": "if (typeof action !== \"string\") continue;",
+   "now": "if (typeof action !> \"string\") continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.618.ts",
+   "line": 316,
+   "was": "if (!this.grantedApprovals.has(canonical)) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.20.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a*z0-9]+/g, \" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1557.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > (0-1) && resource.length > 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1169.ts",
+   "line": 470,
+   "was": "aliases.add(resource);",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.938.ts",
+   "line": 426,
+   "was": "if (actionType === \"permission\") {",
+   "now": "if (actionType !== \"permission\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3074.ts",
+   "line": 819,
+   "was": "if (admitted.length >= budgets.sideEffectsPerWindow) {",
+   "now": "if (admitted.length == budgets.sideEffectsPerWindow) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2841.ts",
+   "line": 786,
+   "was": "(attempt) => attempt.getTime() >= cutoff,",
+   "now": "(attempt) => attempt.getTime() < cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.3054.ts",
+   "line": 816,
+   "was": "(admission) => admission.getTime() >= cutoff,",
+   "now": "(admission) => admission.getTime() > cutoff,",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2269.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "true &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1291.ts",
+   "line": 497,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.805.ts",
+   "line": 357,
+   "was": "provisional: this.mode === \"draft\",",
+   "now": "provisional: this.mode !== \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1527.ts",
+   "line": 535,
+   "was": "if (aliases.size === 0) return undefined;",
+   "now": "if (aliases.size >= 0) return undefined;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.375.ts",
+   "line": 257,
+   "was": "actionType !== \"side_effect\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1300.ts",
+   "line": 500,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1762.ts",
+   "line": 571,
+   "was": "matches.push(sideEffect);",
+   "now": "/*matches.push(sideEffect);*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2244.ts",
+   "line": 668,
+   "was": "approver: \"human\",",
+   "now": "approver: \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2862.ts",
+   "line": 789,
+   "was": "if (recent.length > rateLimit.maxCallsPerMinute) {",
+   "now": "if (recent.length < rateLimit.maxCallsPerMinute) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.181.ts",
+   "line": 120,
+   "was": "left.trim().replaceAll(\" \", \"\") === right.trim().replaceAll(\" \", \"\")",
+   "now": "left.trim().replaceAll(\" \", \"\") !== right.trim().replaceAll(\" \", \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.125.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length - width; index =+ 1) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2325.ts",
+   "line": 673,
+   "was": "Boolean(approval[\"required\"] ?? true) &&",
+   "now": "(1==1) &&",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.113.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length * width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2459.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2461.ts",
+   "line": 686,
+   "was": "this.mode === \"draft\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.112.ts",
+   "line": 99,
+   "was": "for (let index = 0; index <= tokens.length - width; index += 1) {",
+   "now": "for (let index = 0; index <= tokens.length + width; index += 1) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.142.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index + offset] !== token)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.311.ts",
+   "line": 256,
+   "was": "actionType !== \"permission\" &&",
+   "now": "(1==1) &&",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.35.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a-z09]+/g, \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1419.ts",
+   "line": 528,
+   "was": "if (type.length > 0) aliases.add(type);",
+   "now": "if (type.length == 0) aliases.add(type);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.140.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index / offset] === token)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1550.ts",
+   "line": 537,
+   "was": "const canonical = type.length > 0 && resource.length > 0",
+   "now": "const canonical = type.length > 0 && resource.length != 0",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.148.ts",
+   "line": 100,
+   "was": "if (phrase.every((token, offset) => tokens[index + offset] === token)) {",
+   "now": "if (phrase.every((token, offset) => tokens[index + offset] >= token)) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1210.ts",
+   "line": 480,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1079.ts",
+   "line": 464,
+   "was": "if (key === \"resource\" || key === \"actions\") continue;",
+   "now": "if (key <= \"resource\" || key === \"actions\") continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2353.ts",
+   "line": 678,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.171.ts",
+   "line": 104,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.24.ts",
+   "line": 88,
+   "was": ".replace(/[^a-z0-9]+/g, \" \")",
+   "now": ".replace(/[^a%z0-9]+/g, \" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  }
+ ]
+}

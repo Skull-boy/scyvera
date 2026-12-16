@@ -1,0 +1,20 @@
+Valid mutants of the gate's decision code noticed by each detector
+  py: 2456 made, 1360 tried, 400 valid, seed 2026
+  ts: 3224 made, 1776 tried, 400 valid, seed 2026
+  rs: 2091 made, 1696 tried, 400 valid, seed 2026
+
+detector                py            ts            rs           all
+unit            279 ( 70%)    162 ( 40%)    171 ( 43%)    612 ( 51%)
+v1              182 ( 46%)    128 ( 32%)     96 ( 24%)    406 ( 34%)
+v2              267 ( 67%)    217 ( 54%)    222 ( 56%)    706 ( 59%)
+generated       274 ( 68%)    229 ( 57%)    237 ( 59%)    740 ( 62%)
+none             78 ( 20%)    156 ( 39%)    161 ( 40%)    395 ( 33%)
+
+v2, not v1       85 ( 21%)     89 ( 22%)    126 ( 32%)    300 ( 25%)
+v1, not v2        0 (  0%)      0 (  0%)      0 (  0%)      0 (  0%)
+shared only      43 ( 11%)     82 ( 20%)     68 ( 17%)    193 ( 16%)
+unit only        45 ( 11%)      6 (  2%)      0 (  0%)     51 (  4%)
+
+'none' mixes mutants that change no behaviour with real gaps. It has not been
+sorted, so these shares are not mutation scores. 'shared only' means v2 or the
+generated scenarios noticed the mutant and the runtime's own gate tests did not.

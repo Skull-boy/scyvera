@@ -1,0 +1,4009 @@
+{
+ "runtime": "rs",
+ "seed": 2026,
+ "generated_mutants": 2091,
+ "tried": 1696,
+ "valid": 400,
+ "results": [
+  {
+   "mutant": "enforcer.mutant.1607.rs",
+   "line": 740,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.114.rs",
+   "line": 161,
+   "was": "if words",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1862.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment * RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.738.rs",
+   "line": 500,
+   "was": "aliases.insert(resource.to_string());",
+   "now": "/*aliases.insert(resource.to_string());*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.525.rs",
+   "line": 444,
+   "was": "targets.insert(canonical);",
+   "now": "/*targets.insert(canonical);*/",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1200.rs",
+   "line": 635,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1304.rs",
+   "line": 665,
+   "was": ".filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))",
+   "now": "/*.filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1146.rs",
+   "line": 620,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1894.rs",
+   "line": 817,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt > cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1148.rs",
+   "line": 620,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) != key) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.807.rs",
+   "line": 524,
+   "was": "let resource = resource.trim();",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.740.rs",
+   "line": 502,
+   "was": "if aliases.iter().any(|alias| same_action(clean, alias)) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1552.rs",
+   "line": 726,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.185.rs",
+   "line": 184,
+   "was": "text.contains(':') || text.contains('.')",
+   "now": "(0==1) || text.contains('.')",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.715.rs",
+   "line": 496,
+   "was": "let action = action.trim();",
+   "now": "/*let action = action.trim();*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.836.rs",
+   "line": 528,
+   "was": "qualified_identifiers(resource, action).into();",
+   "now": "qualified_identifiers ( action,resource).into();",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.89.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1546.rs",
+   "line": 723,
+   "was": "(\"approver\", Json::String(\"human\".to_string())),",
+   "now": "(\"approver\", Json::String(\"\".to_string())),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1225.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "for field in [\"type\" , \"description\", \"resource\"] {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.795.rs",
+   "line": 520,
+   "was": "for action in actions {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1182.rs",
+   "line": 631,
+   "was": "return true;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1867.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS / 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.628.rs",
+   "line": 481,
+   "was": "matches.push((identifier.clone(), BTreeSet::from([identifier])));",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1231.rs",
+   "line": 644,
+   "was": "return true;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.775.rs",
+   "line": 515,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1741.rs",
+   "line": 767,
+   "was": "(\"source\", Json::String(\"implicit-irreversible\".to_string())),",
+   "now": "/*(\"source\", Json::String(\"implicit-irreversible\".to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1985.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment % budgets.window_seconds * 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1106.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) < key) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.704.rs",
+   "line": 494,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1105.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) > key) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.460.rs",
+   "line": 401,
+   "was": "format!(\"Action '{action_name}' matched declared contract specification.\"),",
+   "now": "format!(\"\"),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.86.rs",
+   "line": 156,
+   "was": "let width = words.len();",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.767.rs",
+   "line": 509,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.146.rs",
+   "line": 166,
+   "was": "return true;",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1005.rs",
+   "line": 577,
+   "was": "return None;",
+   "now": "/*return None;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.594.rs",
+   "line": 464,
+   "was": "EffectiveActionType::SideEffect => !self.side_effect_actions(action_name).is_empty(),",
+   "now": "EffectiveActionType::SideEffect => self.side_effect_actions(action_name).is_empty(),",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.761.rs",
+   "line": 506,
+   "was": "format!(\"{resource}:{action}\")",
+   "now": "format!(\"\")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1219.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "for field in [\"\"] {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1160.rs",
+   "line": 621,
+   "was": "matches.push(side_effect);",
+   "now": "/*matches.push(side_effect);*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1974.rs",
+   "line": 838,
+   "was": "if action_type == EffectiveActionType::SideEffect {",
+   "now": "if action_type != EffectiveActionType::SideEffect {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.783.rs",
+   "line": 517,
+   "was": "let Some(Json::Array(actions)) = entries.get(\"actions\") else {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2012.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| -admission >= cutoff);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1036.rs",
+   "line": 580,
+   "was": "let canonical = if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "let canonical = if (1==1) && !resource.is_empty() {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.664.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "if key == \"resource\" || key == \"\" {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1619.rs",
+   "line": 743,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.520.rs",
+   "line": 444,
+   "was": "targets.insert(canonical);",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.865.rs",
+   "line": 536,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1294.rs",
+   "line": 665,
+   "was": ".filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))",
+   "now": ".filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) > key))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.107.rs",
+   "line": 160,
+   "was": "for start in 0..=(tokens.len() - width) {",
+   "now": "for start in 0..=(tokens.len() / width) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.69.rs",
+   "line": 152,
+   "was": "return false;",
+   "now": "/*return false;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.736.rs",
+   "line": 501,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.846.rs",
+   "line": 531,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1906.rs",
+   "line": 818,
+   "was": "if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {",
+   "now": "if self.guardrail_attempts.len() as i64 == rate_limit.max_calls_per_minute {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.163.rs",
+   "line": 175,
+   "was": "left.trim().replace(' ', \"\") == right.trim().replace(' ', \"\")",
+   "now": "left.trim().replace(' ', \"\") <= right.trim().replace(' ', \"\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.369.rs",
+   "line": 374,
+   "was": ".is_some_and(|source| source == \"implicit-irreversible\");",
+   "now": ".is_some_and(|source| source >= \"implicit-irreversible\");",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.840.rs",
+   "line": 530,
+   "was": "matches.push((canonical, aliases));",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1355.rs",
+   "line": 677,
+   "was": "required.entry(canonical).or_insert_with(|| config.clone());",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1041.rs",
+   "line": 581,
+   "was": "format!(\"{resource}:{side_type}\")",
+   "now": "format!(\"\")",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.811.rs",
+   "line": 525,
+   "was": "let action = action.trim();",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.813.rs",
+   "line": 526,
+   "was": "let canonical = format!(\"{resource}:{action}\");",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1499.rs",
+   "line": 714,
+   "was": "match approval {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1746.rs",
+   "line": 770,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.634.rs",
+   "line": 483,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1446.rs",
+   "line": 700,
+   "was": "Self::insert_approval_targets(",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.390.rs",
+   "line": 379,
+   "was": "\"Action requires human confirmation prior to execution.\"",
+   "now": "\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.188.rs",
+   "line": 184,
+   "was": "text.contains(':') || text.contains('.')",
+   "now": "(0==1) || text.contains('.')",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.713.rs",
+   "line": 497,
+   "was": "let mut aliases: BTreeSet<String> =",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.178.rs",
+   "line": 184,
+   "was": "text.contains(':') || text.contains('.')",
+   "now": "text.contains(':') && text.contains('.')",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.519.rs",
+   "line": 444,
+   "was": "targets.insert(canonical);",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1993.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_000_0;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1892.rs",
+   "line": 817,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt != cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.697.rs",
+   "line": 490,
+   "was": "continue;",
+   "now": "/*continue;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1987.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds - 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1511.rs",
+   "line": 716,
+   "was": "Self::insert_approval_targets(",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1227.rs",
+   "line": 643,
+   "was": "if contains_irreversible_phrase(text) {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.812.rs",
+   "line": 524,
+   "was": "let resource = resource.trim();",
+   "now": "/*let resource = resource.trim();*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.710.rs",
+   "line": 496,
+   "was": "let action = action.trim();",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.95.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "if width <= tokens.len() {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1804.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "/*self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.14.rs",
+   "line": 138,
+   "was": "'_' | '-' => ' ',",
+   "now": "'_' | '%' => ' ',",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1156.rs",
+   "line": 621,
+   "was": "matches.push(side_effect);",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.102.rs",
+   "line": 158,
+   "was": "continue;",
+   "now": "/*continue;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.621.rs",
+   "line": 479,
+   "was": "if same_action(clean, text) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1702.rs",
+   "line": 758,
+   "was": "ids.insert(identifier_key(action_name));",
+   "now": "/*ids.insert(identifier_key(action_name));*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2018.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| *admission > cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.650.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "if key == \"resource\" || key != \"actions\" {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1651.rs",
+   "line": 750,
+   "was": "&& self.is_action_irreversible(action_name)",
+   "now": "/*&& self.is_action_irreversible(action_name)*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1113.rs",
+   "line": 604,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.849.rs",
+   "line": 530,
+   "was": "matches.push((canonical, aliases));",
+   "now": "/*matches.push((canonical, aliases));*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1158.rs",
+   "line": 622,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.631.rs",
+   "line": 482,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1137.rs",
+   "line": 618,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1997.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_-1_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1745.rs",
+   "line": 770,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1792.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt != cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.607.rs",
+   "line": 477,
+   "was": "match permission {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.153.rs",
+   "line": 168,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1983.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment * budgets.window_seconds * 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.841.rs",
+   "line": 530,
+   "was": "matches.push((canonical, aliases));",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.481.rs",
+   "line": 404,
+   "was": "EffectiveActionType::Permission => \"permissions\",",
+   "now": "EffectiveActionType::Permission => \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.72.rs",
+   "line": 155,
+   "was": "let words: Vec<&str> = phrase.split(' ').collect();",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.608.rs",
+   "line": 477,
+   "was": "match permission {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.112.rs",
+   "line": 160,
+   "was": "for start in 0..=(tokens.len() - width) {",
+   "now": "for start in (0+1)..=(tokens.len() - width) {",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.755.rs",
+   "line": 506,
+   "was": "format!(\"{resource}:{action}\")",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1085.rs",
+   "line": 599,
+   "was": "let Some((canonical, aliases)) = Self::side_effect_identifiers(side_effect) else {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1732.rs",
+   "line": 766,
+   "was": "(\"approver\", Json::String(\"human\".to_string())),",
+   "now": "(\"approver\", Json::String(\"\".to_string())),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1447.rs",
+   "line": 700,
+   "was": "Self::insert_approval_targets(",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1895.rs",
+   "line": 817,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt <= cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2015.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| *admission == cutoff);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1008.rs",
+   "line": 580,
+   "was": "let canonical = if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "let canonical = if !side_type.is_empty() || !resource.is_empty() {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1442.rs",
+   "line": 699,
+   "was": "if let Json::String(text) = point {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1926.rs",
+   "line": 822,
+   "was": "window).\",",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1362.rs",
+   "line": 677,
+   "was": "required.entry(canonical).or_insert_with(|| config.clone());",
+   "now": "/*required.entry(canonical).or_insert_with(|| config.clone());*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.623.rs",
+   "line": 480,
+   "was": "let identifier = text.trim().to_string();",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.864.rs",
+   "line": 536,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.533.rs",
+   "line": 447,
+   "was": "targets.insert(clean.clone());",
+   "now": "/*targets.insert(clean.clone());*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1208.rs",
+   "line": 639,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1188.rs",
+   "line": 631,
+   "was": "return true;",
+   "now": "return false;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1234.rs",
+   "line": 645,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2017.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| *admission < cutoff);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.101.rs",
+   "line": 159,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1873.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_1_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.514.rs",
+   "line": 442,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.852.rs",
+   "line": 533,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1775.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * -1_000_000;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1099.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.643.rs",
+   "line": 485,
+   "was": "// v1 format: {\"github\": \"issues:write\"} -> github:issues:write",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1237.rs",
+   "line": 646,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.698.rs",
+   "line": 492,
+   "was": "let Json::String(action) = value else {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1727.rs",
+   "line": 765,
+   "was": "(\"required\", Json::Bool(true)),",
+   "now": "/*(\"required\", Json::Bool(true)),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.707.rs",
+   "line": 495,
+   "was": "let resource = key.trim();",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1212.rs",
+   "line": 640,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1291.rs",
+   "line": 665,
+   "was": ".filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))",
+   "now": ".filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) != key))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1240.rs",
+   "line": 647,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.798.rs",
+   "line": 521,
+   "was": "let Some(action) = action.as_str() else {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1724.rs",
+   "line": 765,
+   "was": "(\"required\", Json::Bool(true)),",
+   "now": "(\"\", Json::Bool(true)),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1118.rs",
+   "line": 605,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.754.rs",
+   "line": 506,
+   "was": "format!(\"{resource}:{action}\")",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.200.rs",
+   "line": 191,
+   "was": "format!(\"{resource}.{action}\"),",
+   "now": "format!(\"\"),",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.513.rs",
+   "line": 442,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.997.rs",
+   "line": 574,
+   "was": "aliases.extend(qualified_identifiers(&resource, &side_type));",
+   "now": "/*aliases.extend(qualified_identifiers(&resource, &side_type));*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1719.rs",
+   "line": 764,
+   "was": "(\"action\", Json::String(action_name.to_string())),",
+   "now": "(\"\", Json::String(action_name.to_string())),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.523.rs",
+   "line": 445,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.100.rs",
+   "line": 159,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1726.rs",
+   "line": 765,
+   "was": "(\"required\", Json::Bool(true)),",
+   "now": "(\"required\", Json::Bool(false)),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1908.rs",
+   "line": 818,
+   "was": "if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {",
+   "now": "if self.guardrail_attempts.len() as i64 <= rate_limit.max_calls_per_minute {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1110.rs",
+   "line": 603,
+   "was": "matches.push((canonical, aliases));",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.963.rs",
+   "line": 573,
+   "was": "if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "if !side_type.is_empty() || !resource.is_empty() {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.851.rs",
+   "line": 532,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1470.rs",
+   "line": 705,
+   "was": "(\"channel\", Json::String(\"manual\".to_string())),",
+   "now": "(\"channel\", Json::String(\"\".to_string())),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1360.rs",
+   "line": 678,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1988.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds / 1_000_000;",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.945.rs",
+   "line": 567,
+   "was": "if !side_type.is_empty() {",
+   "now": "if side_type.is_empty() {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1870.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 0_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1791.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt == cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1765.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS + 1_000_000;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1009.rs",
+   "line": 580,
+   "was": "let canonical = if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "let canonical = if side_type.is_empty() && !resource.is_empty() {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1868.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS % 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1205.rs",
+   "line": 638,
+   "was": "let Some(entries) = declaration.as_object() else {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.995.rs",
+   "line": 574,
+   "was": "aliases.extend(qualified_identifiers(&resource, &side_type));",
+   "now": "aliases.extend(qualified_identifiers ( &side_type,&resource));",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1807.rs",
+   "line": 781,
+   "was": "self.guardrail_attempts.push(moment);",
+   "now": "/*self.guardrail_attempts.push(moment);*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.659.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "if key == \"resource\" && key == \"actions\" {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2019.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| *admission <= cutoff);",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.92.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "if width < tokens.len() {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.746.rs",
+   "line": 502,
+   "was": "if aliases.iter().any(|alias| same_action(clean, alias)) {",
+   "now": "if aliases.iter().any(|alias| same_action ( alias,clean)) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1788.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| -attempt >= cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.743.rs",
+   "line": 503,
+   "was": "let canonical = if is_qualified_identifier(key) {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1494.rs",
+   "line": 711,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1498.rs",
+   "line": 714,
+   "was": "match approval {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1874.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1566.rs",
+   "line": 729,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1189.rs",
+   "line": 631,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.572.rs",
+   "line": 457,
+   "was": "\"approval_points / approvals\",",
+   "now": "\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.770.rs",
+   "line": 508,
+   "was": "matches.push((canonical, aliases));",
+   "now": "/*matches.push((canonical, aliases));*/",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.734.rs",
+   "line": 500,
+   "was": "aliases.insert(resource.to_string());",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.766.rs",
+   "line": 509,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1090.rs",
+   "line": 600,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1091.rs",
+   "line": 600,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1570.rs",
+   "line": 730,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.810.rs",
+   "line": 525,
+   "was": "let action = action.trim();",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.791.rs",
+   "line": 519,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1982.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment + budgets.window_seconds * 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1109.rs",
+   "line": 603,
+   "was": "matches.push((canonical, aliases));",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1721.rs",
+   "line": 764,
+   "was": "(\"action\", Json::String(action_name.to_string())),",
+   "now": "/*(\"action\", Json::String(action_name.to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.239.rs",
+   "line": 337,
+   "was": "\"Contract was tampered with; gate denied.\".to_string(),",
+   "now": "\"\".to_string(),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1136.rs",
+   "line": 618,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.625.rs",
+   "line": 479,
+   "was": "if same_action(clean, text) {",
+   "now": "if same_action ( text,clean) {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1133.rs",
+   "line": 616,
+   "was": "for side_effect in field_array(&self.loaded.contract, \"side_effects\") {",
+   "now": "for side_effect in field_array(&self.loaded.contract, \"\") {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1562.rs",
+   "line": 728,
+   "was": "let Some(Json::String(action)) = entries.get(\"action\") else {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.804.rs",
+   "line": 523,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.510.rs",
+   "line": 441,
+   "was": "targets.insert(canonical);",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.771.rs",
+   "line": 510,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1143.rs",
+   "line": 619,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1087.rs",
+   "line": 598,
+   "was": "for side_effect in field_array(&self.loaded.contract, \"side_effects\") {",
+   "now": "for side_effect in field_array(&self.loaded.contract, \"\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.764.rs",
+   "line": 508,
+   "was": "matches.push((canonical, aliases));",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1770.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 0_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.834.rs",
+   "line": 529,
+   "was": "if aliases.iter().any(|alias| same_action(clean, alias)) {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.630.rs",
+   "line": 482,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.370.rs",
+   "line": 374,
+   "was": ".is_some_and(|source| source == \"implicit-irreversible\");",
+   "now": ".is_some_and(|source| source > \"implicit-irreversible\");",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.632.rs",
+   "line": 481,
+   "was": "matches.push((identifier.clone(), BTreeSet::from([identifier])));",
+   "now": "/*matches.push((identifier.clone(), BTreeSet::from([identifier])));*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.800.rs",
+   "line": 522,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.152.rs",
+   "line": 168,
+   "was": "}",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1117.rs",
+   "line": 605,
+   "was": "}",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.788.rs",
+   "line": 517,
+   "was": "let Some(Json::Array(actions)) = entries.get(\"actions\") else {",
+   "now": "let Some(Json::Array(actions)) = entries.get(\"\") else {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1995.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_000_1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.773.rs",
+   "line": 511,
+   "was": "",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.911.rs",
+   "line": 556,
+   "was": ".get(\"type\")",
+   "now": ".get(\"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1181.rs",
+   "line": 631,
+   "was": "return true;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1512.rs",
+   "line": 716,
+   "was": "Self::insert_approval_targets(",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1149.rs",
+   "line": 620,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) <= key) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1161.rs",
+   "line": 623,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1571.rs",
+   "line": 730,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.162.rs",
+   "line": 175,
+   "was": "left.trim().replace(' ', \"\") == right.trim().replace(' ', \"\")",
+   "now": "left.trim().replace(' ', \"\") != right.trim().replace(' ', \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.151.rs",
+   "line": 166,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1207.rs",
+   "line": 639,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.24.rs",
+   "line": 138,
+   "was": "'_' | '-' => ' ',",
+   "now": "/*'_' | '-' => ' ',*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.701.rs",
+   "line": 493,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.660.rs",
+   "line": 490,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1236.rs",
+   "line": 644,
+   "was": "return true;",
+   "now": "/*return true;*/",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1186.rs",
+   "line": 632,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.90.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.964.rs",
+   "line": 573,
+   "was": "if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "if side_type.is_empty() && !resource.is_empty() {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.705.rs",
+   "line": 494,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.609.rs",
+   "line": 476,
+   "was": "for permission in field_array(&self.loaded.contract, \"permissions\") {",
+   "now": "for permission in field_array(&self.loaded.contract, \"\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1927.rs",
+   "line": 821,
+   "was": "max_calls_per_minute={} exceeded ({} gated attempts in the trailing {}s \\",
+   "now": "max_calls_per_maxute={} exceeded ({} gated attempts in the trailing {}s \\",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.780.rs",
+   "line": 516,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.845.rs",
+   "line": 531,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1199.rs",
+   "line": 635,
+   "was": "return true;",
+   "now": "return false;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1984.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment / budgets.window_seconds * 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1151.rs",
+   "line": 620,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) > key) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.714.rs",
+   "line": 497,
+   "was": "let mut aliases: BTreeSet<String> =",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.776.rs",
+   "line": 515,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.730.rs",
+   "line": 499,
+   "was": "if is_qualified_identifier(key) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.11.rs",
+   "line": 138,
+   "was": "'_' | '-' => ' ',",
+   "now": "'_' | '+' => ' ',",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.792.rs",
+   "line": 519,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.93.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "if width == tokens.len() {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1538.rs",
+   "line": 722,
+   "was": "(\"required\", Json::Bool(true)),",
+   "now": "(\"\", Json::Bool(true)),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.772.rs",
+   "line": 510,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1794.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt > cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.749.rs",
+   "line": 504,
+   "was": "resource.to_string()",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1706.rs",
+   "line": 761,
+   "was": "required.insert(",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1876.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_-1_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1574.rs",
+   "line": 731,
+   "was": "let required_flag = !matches!(entries.get(\"required\"), Some(Json::Bool(false)));",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1443.rs",
+   "line": 698,
+   "was": "for point in field_array(&self.loaded.contract, \"approval_points\") {",
+   "now": "for point in field_array(&self.loaded.contract, \"\") {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.797.rs",
+   "line": 521,
+   "was": "let Some(action) = action.as_str() else {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1191.rs",
+   "line": 633,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.819.rs",
+   "line": 526,
+   "was": "let canonical = format!(\"{resource}:{action}\");",
+   "now": "let canonical = format!(\"\");",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1145.rs",
+   "line": 620,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.87.rs",
+   "line": 156,
+   "was": "let width = words.len();",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1635.rs",
+   "line": 749,
+   "was": "&& self.mode() == Mode::Draft",
+   "now": "&& (1==1)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1861.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment + RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1500.rs",
+   "line": 713,
+   "was": "for approval in field_array(&self.loaded.contract, \"approvals\") {",
+   "now": "for approval in field_array(&self.loaded.contract, \"\") {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1877.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_-1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.417.rs",
+   "line": 387,
+   "was": "\"approval_points / approvals\",",
+   "now": "\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.165.rs",
+   "line": 175,
+   "was": "left.trim().replace(' ', \"\") == right.trim().replace(' ', \"\")",
+   "now": "left.trim().replace(' ', \"\") > right.trim().replace(' ', \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.748.rs",
+   "line": 504,
+   "was": "resource.to_string()",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1567.rs",
+   "line": 728,
+   "was": "let Some(Json::String(action)) = entries.get(\"action\") else {",
+   "now": "let Some(Json::String(action)) = entries.get(\"\") else {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1776.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_-1_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1986.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds + 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1909.rs",
+   "line": 818,
+   "was": "if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {",
+   "now": "if self.guardrail_attempts.len() as i64 != rate_limit.max_calls_per_minute {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1648.rs",
+   "line": 750,
+   "was": "&& self.is_action_irreversible(action_name)",
+   "now": "|| self.is_action_irreversible(action_name)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1010.rs",
+   "line": 580,
+   "was": "let canonical = if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "let canonical = if !side_type.is_empty() && resource.is_empty() {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1096.rs",
+   "line": 601,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1233.rs",
+   "line": 645,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1994.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_1_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1490.rs",
+   "line": 710,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.155.rs",
+   "line": 169,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.808.rs",
+   "line": 524,
+   "was": "let resource = resource.trim();",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.128.rs",
+   "line": 164,
+   "was": ".all(|(offset, word)| tokens[start + offset] == *word)",
+   "now": ".all(|(offset, word)| tokens[start / offset] == *word)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1441.rs",
+   "line": 699,
+   "was": "if let Json::String(text) = point {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.661.rs",
+   "line": 490,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1472.rs",
+   "line": 705,
+   "was": "(\"channel\", Json::String(\"manual\".to_string())),",
+   "now": "/*(\"channel\", Json::String(\"manual\".to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2033.rs",
+   "line": 842,
+   "was": "if self.guardrail_admissions.len() as i64 >= budgets.side_effects_per_window {",
+   "now": "if self.guardrail_admissions.len() as i64 <= budgets.side_effects_per_window {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.965.rs",
+   "line": 573,
+   "was": "if !side_type.is_empty() && !resource.is_empty() {",
+   "now": "if !side_type.is_empty() && resource.is_empty() {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1584.rs",
+   "line": 733,
+   "was": "Self::insert_approval_targets(",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1888.rs",
+   "line": 817,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| -attempt >= cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1548.rs",
+   "line": 723,
+   "was": "(\"approver\", Json::String(\"human\".to_string())),",
+   "now": "/*(\"approver\", Json::String(\"human\".to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1116.rs",
+   "line": 603,
+   "was": "matches.push((canonical, aliases));",
+   "now": "/*matches.push((canonical, aliases));*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1097.rs",
+   "line": 601,
+   "was": "};",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.73.rs",
+   "line": 155,
+   "was": "let words: Vec<&str> = phrase.split(' ').collect();",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.268.rs",
+   "line": 345,
+   "was": "EffectiveActionType::SideEffect => \"side_effects\",",
+   "now": "EffectiveActionType::SideEffect => \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.160.rs",
+   "line": 170,
+   "was": "false",
+   "now": "true",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1866.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS - 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.691.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "if (0==1) || key == \"actions\" {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.642.rs",
+   "line": 485,
+   "was": "// v1 format: {\"github\": \"issues:write\"} -> github:issues:write",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1771.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_0_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1242.rs",
+   "line": 648,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2083.rs",
+   "line": 856,
+   "was": "self.guardrail_admissions.push(moment);",
+   "now": "/*self.guardrail_admissions.push(moment);*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1767.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS / 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1173.rs",
+   "line": 630,
+   "was": "if declaration.get(\"irreversible\") == Some(&Json::Bool(true)) {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.509.rs",
+   "line": 441,
+   "was": "targets.insert(canonical);",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.103.rs",
+   "line": 160,
+   "was": "for start in 0..=(tokens.len() - width) {",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.814.rs",
+   "line": 526,
+   "was": "let canonical = format!(\"{resource}:{action}\");",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1762.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment * RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.243.rs",
+   "line": 338,
+   "was": "\"integrity_hash\",",
+   "now": "\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1238.rs",
+   "line": 646,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.149.rs",
+   "line": 167,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.96.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "if width != tokens.len() {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.744.rs",
+   "line": 503,
+   "was": "let canonical = if is_qualified_identifier(key) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1172.rs",
+   "line": 630,
+   "was": "if declaration.get(\"irreversible\") == Some(&Json::Bool(true)) {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1618.rs",
+   "line": 743,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1604.rs",
+   "line": 739,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1734.rs",
+   "line": 766,
+   "was": "(\"approver\", Json::String(\"human\".to_string())),",
+   "now": "/*(\"approver\", Json::String(\"human\".to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.646.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.818.rs",
+   "line": 527,
+   "was": "let aliases: BTreeSet<String> =",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1224.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "for field in  [ \"resource\",\"type\", \"description\"] {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.524.rs",
+   "line": 445,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.711.rs",
+   "line": 496,
+   "was": "let action = action.trim();",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.700.rs",
+   "line": 493,
+   "was": "continue;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1214.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1603.rs",
+   "line": 739,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1491.rs",
+   "line": 710,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1793.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt < cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.164.rs",
+   "line": 175,
+   "was": "left.trim().replace(' ', \"\") == right.trim().replace(' ', \"\")",
+   "now": "left.trim().replace(' ', \"\") >= right.trim().replace(' ', \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1907.rs",
+   "line": 818,
+   "was": "if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {",
+   "now": "if self.guardrail_attempts.len() as i64 >= rate_limit.max_calls_per_minute {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1795.rs",
+   "line": 780,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt <= cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1159.rs",
+   "line": 622,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.115.rs",
+   "line": 161,
+   "was": "if words",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1633.rs",
+   "line": 749,
+   "was": "&& self.mode() == Mode::Draft",
+   "now": "/*&& self.mode() == Mode::Draft*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.376.rs",
+   "line": 374,
+   "was": ".is_some_and(|source| source == \"implicit-irreversible\");",
+   "now": ".is_some_and(|source| source == \"\");",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1872.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_0;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1553.rs",
+   "line": 726,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.253.rs",
+   "line": 343,
+   "was": "if !self.is_action_declared(action_name, effective) {",
+   "now": "if self.is_action_declared(action_name, effective) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1131.rs",
+   "line": 617,
+   "was": "let Some((_, aliases)) = Self::side_effect_identifiers(side_effect) else {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.48.rs",
+   "line": 144,
+   "was": ".filter(|token| !token.is_empty())",
+   "now": ".filter(|token| token.is_empty())",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1230.rs",
+   "line": 644,
+   "was": "return true;",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.347.rs",
+   "line": 369,
+   "was": ".find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))",
+   "now": ".find(|(canonical, _)| self.granted_approvals.contains(canonical.as_str()))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1211.rs",
+   "line": 640,
+   "was": "};",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.13.rs",
+   "line": 138,
+   "was": "'_' | '-' => ' ',",
+   "now": "'_' | '/' => ' ',",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1992.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_0_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.763.rs",
+   "line": 508,
+   "was": "matches.push((canonical, aliases));",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1989.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds % 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1653.rs",
+   "line": 750,
+   "was": "&& self.is_action_irreversible(action_name)",
+   "now": "&& (1==1)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1777.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_-1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.277.rs",
+   "line": 346,
+   "was": "EffectiveActionType::Permission => \"permissions\",",
+   "now": "EffectiveActionType::Permission => \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.737.rs",
+   "line": 501,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1541.rs",
+   "line": 722,
+   "was": "(\"required\", Json::Bool(true)),",
+   "now": "/*(\"required\", Json::Bool(true)),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.568.rs",
+   "line": 456,
+   "was": "format!(\"Human approval granted manually with token='{token}'.\"),",
+   "now": "format!(\"\"),",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.148.rs",
+   "line": 167,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1155.rs",
+   "line": 621,
+   "was": "matches.push(side_effect);",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1190.rs",
+   "line": 633,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.195.rs",
+   "line": 190,
+   "was": "format!(\"{resource}:{action}\"),",
+   "now": "format!(\"\"),",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1991.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 0_000_000;",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1563.rs",
+   "line": 728,
+   "was": "let Some(Json::String(action)) = entries.get(\"action\") else {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.98.rs",
+   "line": 158,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1183.rs",
+   "line": 630,
+   "was": "if declaration.get(\"irreversible\") == Some(&Json::Bool(true)) {",
+   "now": "if declaration.get(\"\") == Some(&Json::Bool(true)) {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1486.rs",
+   "line": 707,
+   "was": "(\"approver\", Json::String(\"human\".to_string())),",
+   "now": "/*(\"approver\", Json::String(\"human\".to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.662.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "if key == \"\" {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.729.rs",
+   "line": 499,
+   "was": "if is_qualified_identifier(key) {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.94.rs",
+   "line": 157,
+   "was": "if width > tokens.len() {",
+   "now": "if width >= tokens.len() {",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1891.rs",
+   "line": 817,
+   "was": "self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);",
+   "now": "self.guardrail_attempts.retain(|attempt| *attempt == cutoff);",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.129.rs",
+   "line": 164,
+   "was": ".all(|(offset, word)| tokens[start + offset] == *word)",
+   "now": ".all(|(offset, word)| tokens[start % offset] == *word)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1573.rs",
+   "line": 731,
+   "was": "let required_flag = !matches!(entries.get(\"required\"), Some(Json::Bool(false)));",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1871.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_0_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.166.rs",
+   "line": 175,
+   "was": "left.trim().replace(' ', \"\") == right.trim().replace(' ', \"\")",
+   "now": "left.trim().replace(' ', \"\") < right.trim().replace(' ', \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1630.rs",
+   "line": 749,
+   "was": "&& self.mode() == Mode::Draft",
+   "now": "|| self.mode() == Mode::Draft",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.890.rs",
+   "line": 550,
+   "was": "return None;",
+   "now": "/*return None;*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.42.rs",
+   "line": 143,
+   "was": ".split(|character: char| !character.is_ascii_alphanumeric())",
+   "now": ".split(|character: char| character.is_ascii_alphanumeric())",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.368.rs",
+   "line": 374,
+   "was": ".is_some_and(|source| source == \"implicit-irreversible\");",
+   "now": ".is_some_and(|source| source <= \"implicit-irreversible\");",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1104.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) >= key) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1865.rs",
+   "line": 816,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS + 1_000_000;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1100.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1583.rs",
+   "line": 733,
+   "was": "Self::insert_approval_targets(",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.739.rs",
+   "line": 502,
+   "was": "if aliases.iter().any(|alias| same_action(clean, alias)) {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1625.rs",
+   "line": 749,
+   "was": "&& self.mode() == Mode::Draft",
+   "now": "&& self.mode() != Mode::Draft",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2016.rs",
+   "line": 841,
+   "was": ".retain(|admission| *admission >= cutoff);",
+   "now": ".retain(|admission| *admission != cutoff);",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1162.rs",
+   "line": 623,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.633.rs",
+   "line": 483,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.801.rs",
+   "line": 522,
+   "was": "continue;",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.539.rs",
+   "line": 449,
+   "was": "self.granted_approvals.extend(targets);",
+   "now": "/*self.granted_approvals.extend(targets);*/",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.695.rs",
+   "line": 491,
+   "was": "}",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.127.rs",
+   "line": 164,
+   "was": ".all(|(offset, word)| tokens[start + offset] == *word)",
+   "now": ".all(|(offset, word)| tokens[start * offset] == *word)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1996.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * -1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.929.rs",
+   "line": 561,
+   "was": ".get(\"resource\")",
+   "now": ".get(\"\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1228.rs",
+   "line": 643,
+   "was": "if contains_irreversible_phrase(text) {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1774.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.627.rs",
+   "line": 481,
+   "was": "matches.push((identifier.clone(), BTreeSet::from([identifier])));",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1705.rs",
+   "line": 761,
+   "was": "required.insert(",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1763.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment / RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.105.rs",
+   "line": 160,
+   "was": "for start in 0..=(tokens.len() - width) {",
+   "now": "for start in 0..=(tokens.len() + width) {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1215.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.708.rs",
+   "line": 495,
+   "was": "let resource = key.trim();",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1204.rs",
+   "line": 638,
+   "was": "let Some(entries) = declaration.as_object() else {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.110.rs",
+   "line": 160,
+   "was": "for start in 0..=(tokens.len() - width) {",
+   "now": "for start in 1..=(tokens.len() - width) {",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2030.rs",
+   "line": 842,
+   "was": "if self.guardrail_admissions.len() as i64 >= budgets.side_effects_per_window {",
+   "now": "if self.guardrail_admissions.len() as i64 != budgets.side_effects_per_window {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1361.rs",
+   "line": 678,
+   "was": "}",
+   "now": "continue;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1998.rs",
+   "line": 839,
+   "was": "let cutoff = moment - budgets.window_seconds * 1_000_000;",
+   "now": "let cutoff = moment - budgets.window_seconds * 1_000_-1;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.733.rs",
+   "line": 500,
+   "was": "aliases.insert(resource.to_string());",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1766.rs",
+   "line": 779,
+   "was": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;",
+   "now": "let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS - 1_000_000;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.817.rs",
+   "line": 527,
+   "was": "let aliases: BTreeSet<String> =",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.472.rs",
+   "line": 403,
+   "was": "EffectiveActionType::SideEffect => \"side_effects\",",
+   "now": "EffectiveActionType::SideEffect => \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1103.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) <= key) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.645.rs",
+   "line": 489,
+   "was": "if key == \"resource\" || key == \"actions\" {",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1535.rs",
+   "line": 721,
+   "was": "(\"action\", Json::String(text.trim().to_string())),",
+   "now": "/*(\"action\", Json::String(text.trim().to_string())),*/",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1217.rs",
+   "line": 642,
+   "was": "if let Some(Json::String(text)) = entries.get(field) {",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.362.rs",
+   "line": 372,
+   "was": ".get(\"source\")",
+   "now": ".get(\"\")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1580.rs",
+   "line": 731,
+   "was": "let required_flag = !matches!(entries.get(\"required\"), Some(Json::Bool(false)));",
+   "now": "let required_flag = !matches!(entries.get(\"\"), Some(Json::Bool(false)));",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1579.rs",
+   "line": 732,
+   "was": "if required_flag {",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1223.rs",
+   "line": 641,
+   "was": "for field in [\"type\", \"resource\", \"description\"] {",
+   "now": "for field in [\"type\", \"resource\", \"\"] {",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1102.rs",
+   "line": 602,
+   "was": "if aliases.iter().any(|alias| identifier_key(alias) == key) {",
+   "now": "if aliases.iter().any(|alias| identifier_key(alias) != key) {",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  }
+ ]
+}

@@ -1,0 +1,4009 @@
+{
+ "runtime": "py",
+ "seed": 2026,
+ "generated_mutants": 2456,
+ "tried": 1360,
+ "valid": 400,
+ "results": [
+  {
+   "mutant": "enforcer.mutant.1895.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinstance ( str,value) and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1304.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (True and isinstance(v, str)):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.71.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width * 1)",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.964.py",
+   "line": 1506,
+   "was": "self._guardrail_admissions = admitted",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2448.py",
+   "line": 1898,
+   "was": "self._audit_log.append(entry)",
+   "now": "self._audit_log.appbegin(entry)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.238.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = self.node_id or False",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2109.py",
+   "line": 1787,
+   "was": "if isinstance(ap, str):",
+   "now": "if not (isinstance(ap, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1190.py",
+   "line": 1582,
+   "was": ") -> list[tuple[str, frozenset[str]]]:",
+   "now": ") -> list[tuple [ frozenset[str,str]]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.626.py",
+   "line": 1419,
+   "was": "self._guardrail_attempts.append(moment)",
+   "now": "self._guardrail_attempts.appbegin(moment)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2363.py",
+   "line": 1832,
+   "was": "return required",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1727.py",
+   "line": 1693,
+   "was": "",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1361.py",
+   "line": 1618,
+   "was": "matches.append((canonical, frozenset(aliases)))",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1474.py",
+   "line": 1655,
+   "was": "return None, frozenset()",
+   "now": "return None",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1332.py",
+   "line": 1609,
+   "was": "aliases = set(_qualified_identifiers(k.strip(), v.strip()))",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.62.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index + width] <= phrase",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2269.py",
+   "line": 1815,
+   "was": "and self._mode == \"draft\"",
+   "now": "or self._mode == \"draft\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.58.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index * width] == phrase",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2344.py",
+   "line": 1827,
+   "was": "\"required\": True,",
+   "now": "\"required\": False,",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.102.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace(\" \", \"\") >= right.strip().replace(\" \", \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.213.py",
+   "line": 1276,
+   "was": "raise",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.42.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "if width == len(tokens):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1524.py",
+   "line": 1663,
+   "was": "if se_type and se_res:",
+   "now": "if seTrue and se_res:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.299.py",
+   "line": 1289,
+   "was": "suggestion = \"side_effects\" if action_type == \"side_effect\" else \"permissions\"",
+   "now": "suggestion = \"\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1470.py",
+   "line": 1654,
+   "was": "if not isinstance(declaration, dict):",
+   "now": "if  isinstance(declaration, dict):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1424.py",
+   "line": 1633,
+   "was": "matches.append((canonical, aliases))",
+   "now": "matches.append( ( aliases,canonical))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1808.py",
+   "line": 1720,
+   "was": "matches = self._matching_side_effect_declarations(action_name)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.935.py",
+   "line": 1500,
+   "was": "cutoff = moment - timedelta(seconds=budgets.window_seconds)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.429.py",
+   "line": 1323,
+   "was": "\"(irreversible in draft mode).\"",
+   "now": "\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.919.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is noTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.928.py",
+   "line": 1500,
+   "was": "cutoff = moment - timedelta(seconds=budgets.window_seconds)",
+   "now": "cutoff = moment + timedelta(seconds=budgets.window_seconds)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.591.py",
+   "line": 1413,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "cutoff = moment * timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2188.py",
+   "line": 1804,
+   "was": "elif isinstance(ap, dict):",
+   "now": "elif not (isinstance(ap, dict)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2222.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if aTrue and isinstance(act, str):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1881.py",
+   "line": 1735,
+   "was": "for field in (\"type\", \"resource\", \"description\"):",
+   "now": "for field in (\"type\", \"\"):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1276.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (isinstance(k, str) and isinstance ( str,v)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.147.py",
+   "line": 185,
+   "was": "return text.strip().lower().replace(\" \", \"\")",
+   "now": "return text.strip().lower().replace ( \"\",\" \")",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.612.py",
+   "line": 1417,
+   "was": "if attempt >= cutoff",
+   "now": "if attempt > cutoff",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.158.py",
+   "line": 1259,
+   "was": "guardrail_now = self._record_guardrail_attempt(action_name, action_type, now)",
+   "now": "guardrail_now = self._record_guardrail_attempt(action_name, now)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.264.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = sFalse or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1270.py",
+   "line": 1606,
+   "was": "continue",
+   "now": "break",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.572.py",
+   "line": 1408,
+   "was": "if not isinstance(moment, datetime):",
+   "now": "if not (not isinstance(moment, datetime)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2419.py",
+   "line": 1892,
+   "was": "action_type=\"approval\",",
+   "now": "action_type=\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1768.py",
+   "line": 1704,
+   "was": "for se in self._frozen_contract.get(\"side_effects\", []):",
+   "now": "for se in self._frozen_contract.get(\"\", []):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2321.py",
+   "line": 1822,
+   "was": "if not ids:",
+   "now": "if  ids:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.794.py",
+   "line": 1475,
+   "was": "if len(recent) > rate_limit.max_calls_per_minute:",
+   "now": "if len(recent) < rate_limit.max_calls_per_minute:",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2190.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "break;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.45.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "if width != len(tokens):",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2325.py",
+   "line": 1823,
+   "was": "ids = {_identifier_key(action_name)}",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1146.py",
+   "line": 1567,
+   "was": "if action_type == \"permission\":",
+   "now": "if action_type > \"permission\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2060.py",
+   "line": 1777,
+   "was": "matched.extend(self._permission_actions(action_name))",
+   "now": "matched.extbegin(self._permission_actions(action_name))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2130.py",
+   "line": 1792,
+   "was": "\"timeout\": \"unspecified\",",
+   "now": "\"timeout\": \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.157.py",
+   "line": 1259,
+   "was": "guardrail_now = self._record_guardrail_attempt(action_name, action_type, now)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.142.py",
+   "line": 174,
+   "was": "return any(separator in text for separator in (\":\", \".\"))",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1682.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_typeFalse or se_res)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1026.py",
+   "line": 1522,
+   "was": "\"budgets\",",
+   "now": "\"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.700.py",
+   "line": 1441,
+   "was": "\"Guardrail evaluation failed for action '%s' (fail_closed is \"",
+   "now": "\"\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2155.py",
+   "line": 1799,
+   "was": "if isinstance(ap, str):",
+   "now": "if not (isinstance(ap, str)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.929.py",
+   "line": 1500,
+   "was": "cutoff = moment - timedelta(seconds=budgets.window_seconds)",
+   "now": "cutoff = moment * timedelta(seconds=budgets.window_seconds)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2436.py",
+   "line": 1896,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.887.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is not None and action_type == \"\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2438.py",
+   "line": 1896,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode < \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.156.py",
+   "line": 1259,
+   "was": "guardrail_now = self._record_guardrail_attempt(action_name, action_type, now)",
+   "now": "guardrail_now = self._record_guardrail_attempt(action_name , now, action_type)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.4.py",
+   "line": 125,
+   "was": "lowered = text.lower().replace(\"_\", \" \").replace(\"-\", \" \")",
+   "now": "lowered = text.lower().replace(\"_\", \"\")",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1158.py",
+   "line": 1570,
+   "was": "if action_type == \"side_effect\":",
+   "now": "if action_type != \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2286.py",
+   "line": 1816,
+   "was": "and self._is_action_irreversible(action_name)",
+   "now": "or self._is_action_irreversible(action_name)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1400.py",
+   "line": 1629,
+   "was": "aliases = frozenset(",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.64.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index + width] > phrase",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2223.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if apTrue and isinstance(act, str):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.527.py",
+   "line": 1353,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode > \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.141.py",
+   "line": 174,
+   "was": "return any(separator in text for separator in (\":\", \".\"))",
+   "now": "return None",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.20.py",
+   "line": 126,
+   "was": "return tuple(re.sub(r\"[^a-z0-9]+\", \" \", lowered).split())",
+   "now": "return tuple(re.sub(r\"[^a-z0-9]+\", lowered).split())",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.627.py",
+   "line": 1419,
+   "was": "self._guardrail_attempts.append(moment)",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1344.py",
+   "line": 1612,
+   "was": "if any(_same_action(clean_action, alias) for alias in aliases):",
+   "now": "if not (any(_same_action(clean_action, alias) for alias in aliases)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.6.py",
+   "line": 125,
+   "was": "lowered = text.lower().replace(\"_\", \" \").replace(\"-\", \" \")",
+   "now": "lowered = text.lower().replace(\"_\", \" \").replace(\"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.109.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace(\" \", \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1200.py",
+   "line": 1588,
+   "was": "clean_action = action_name.strip()",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1502.py",
+   "line": 1662,
+   "was": "aliases = {value for value in (se_type, se_res) if value}",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1368.py",
+   "line": 1618,
+   "was": "matches.append((canonical, frozenset(aliases)))",
+   "now": "matches.appbegin((canonical, frozenset(aliases)))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1417.py",
+   "line": 1632,
+   "was": "if any(_same_action(clean_action, alias) for alias in aliases):",
+   "now": "if not (any(_same_action(clean_action, alias) for alias in aliases)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2146.py",
+   "line": 1798,
+   "was": "for ap in self._frozen_contract.get(\"approvals\", []):",
+   "now": "for ap in self._frozen_contract.get(\"\", []):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2050.py",
+   "line": 1776,
+   "was": "if action_type in (None, \"permission\", \"read\"):",
+   "now": "if action_type in (None, \"\"):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2342.py",
+   "line": 1827,
+   "was": "\"required\": True,",
+   "now": "\"\": True,",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.395.py",
+   "line": 1316,
+   "was": "if missing_approval is not None:",
+   "now": "if missing_approval is  None:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1382.py",
+   "line": 1624,
+   "was": "if isinstance(res, str):",
+   "now": "if isinstance ( str,res):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.755.py",
+   "line": 1467,
+   "was": "if rate_limit is not None:",
+   "now": "if rate_limit is  None:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1805.py",
+   "line": 1711,
+   "was": "return matches",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.81.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width + (1+1))",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1927.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinstanceTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.63.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index + width] >= phrase",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1798.py",
+   "line": 1709,
+   "was": "matches.append((canonical, aliases))",
+   "now": "matches.append ( aliases,(canonical))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.758.py",
+   "line": 1468,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "cutoff = moment * timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.113.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace ( \"\",\" \") == right.strip().replace(\" \", \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.793.py",
+   "line": 1474,
+   "was": "self._guardrail_attempts = recent",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1338.py",
+   "line": 1612,
+   "was": "if any(_same_action(clean_action, alias) for alias in aliases):",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.965.py",
+   "line": 1507,
+   "was": "if len(admitted) >= budgets.side_effects_per_window:",
+   "now": "if len(admitted) == budgets.side_effects_per_window:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1160.py",
+   "line": 1570,
+   "was": "if action_type == \"side_effect\":",
+   "now": "if action_type >= \"side_effect\":",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.107.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace(\"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1921.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2259.py",
+   "line": 1814,
+   "was": "not required",
+   "now": "required",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1323.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if  (isinstance(k, str) and isinstance(v, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.810.py",
+   "line": 1477,
+   "was": "f\"Guardrail 'rate_limit' denied action '{action_name}': \"",
+   "now": "f\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1775.py",
+   "line": 1706,
+   "was": "if canonical is None:",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1919.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1885.py",
+   "line": 1735,
+   "was": "for field in (\"type\", \"resource\", \"description\"):",
+   "now": "for field in (\"type\" , \"description\", \"resource\"):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1147.py",
+   "line": 1567,
+   "was": "if action_type == \"permission\":",
+   "now": "if action_type < \"permission\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.558.py",
+   "line": 1403,
+   "was": "if self._guardrails is None:",
+   "now": "if not (self._guardrails is None):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1543.py",
+   "line": 1666,
+   "was": "return None, frozenset()",
+   "now": "return None",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2395.py",
+   "line": 1885,
+   "was": "if not targets:",
+   "now": "if not (not targets):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.119.py",
+   "line": 164,
+   "was": "return (f\"{resource}:{action}\", f\"{resource}.{action}\")",
+   "now": "return (f\"\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.931.py",
+   "line": 1500,
+   "was": "cutoff = moment - timedelta(seconds=budgets.window_seconds)",
+   "now": "cutoff = moment % timedelta(seconds=budgets.window_seconds)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.424.py",
+   "line": 1322,
+   "was": "\"Action requires human confirmation prior to execution \"",
+   "now": "\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.947.py",
+   "line": 1504,
+   "was": "if admission >= cutoff",
+   "now": "if admission == cutoff",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1486.py",
+   "line": 1658,
+   "was": "se_res = declaration.get(\"resource\", \"\")",
+   "now": "se_res = declaration.get ( \"\",\"resource\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.909.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1392.py",
+   "line": 1626,
+   "was": "if not isinstance(act, str):",
+   "now": "if not isinstance ( str,act):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2261.py",
+   "line": 1815,
+   "was": "and self._mode == \"draft\"",
+   "now": "and self._mode != \"draft\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1151.py",
+   "line": 1567,
+   "was": "if action_type == \"permission\":",
+   "now": "if not (action_type == \"permission\"):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.189.py",
+   "line": 1271,
+   "was": "reason=\"Contract was tampered with; gate denied.\",",
+   "now": "reason=\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1800.py",
+   "line": 1709,
+   "was": "matches.append((canonical, aliases))",
+   "now": "matches.appbegin((canonical, aliases))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.70.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width - 1)",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.406.py",
+   "line": 1319,
+   "was": "approval_config.get(\"source\") == \"implicit-irreversible\"",
+   "now": "approval_config.get(\"source\") >= \"implicit-irreversible\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1370.py",
+   "line": 1623,
+   "was": "acts = p.get(\"actions\", [])",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.486.py",
+   "line": 1337,
+   "was": "raise ApprovalPendingError(action_name=action_name, approval_config=approval_config)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1533.py",
+   "line": 1664,
+   "was": "aliases.update(_qualified_identifiers(se_res, se_type))",
+   "now": "aliases.update ( se_type,_qualified_identifiers(se_res))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2200.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if ap.get(\"required\", True)  or isinstance(act, str):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2401.py",
+   "line": 1886,
+   "was": "targets = {clean_action}",
+   "now": "targets = {}",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1155.py",
+   "line": 1568,
+   "was": "return bool(self._permission_actions(clean_action)), \"permissions\"",
+   "now": "return bool(self._permission_actions(clean_action)), \"\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1918.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if iTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.280.py",
+   "line": 1285,
+   "was": "elif self._contract_path is not None:",
+   "now": "elif self._contract_path is  None:",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1453.py",
+   "line": 1650,
+   "was": "if not canonical:",
+   "now": "if not (not canonical):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2441.py",
+   "line": 1896,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode == \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2052.py",
+   "line": 1776,
+   "was": "if action_type in (None, \"permission\", \"read\"):",
+   "now": "if action_type in (None, \"permission\", \"\"):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2221.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if True and isinstance(act, str):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1247.py",
+   "line": 1598,
+   "was": "if not isinstance(p, dict):",
+   "now": "if not isinstance ( dict,p):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2040.py",
+   "line": 1774,
+   "was": "if action_type in (None, \"side_effect\"):",
+   "now": "if action_type in (None, \"\"):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2193.py",
+   "line": 1805,
+   "was": "act = ap.get(\"action\")",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1271.py",
+   "line": 1606,
+   "was": "continue",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.881.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is not None and action_type <= \"side_effect\":",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.93.py",
+   "line": 142,
+   "was": "return True",
+   "now": "return None",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1686.py",
+   "line": 1669,
+   "was": "return canonical, frozenset(aliases)",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1896.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinstance(value, str)  or _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.394.py",
+   "line": 1316,
+   "was": "if missing_approval is not None:",
+   "now": "if not (missing_approval is not None):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.114.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace(\" \", \"\") == right.strip().replace ( \"\",\" \")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.967.py",
+   "line": 1507,
+   "was": "if len(admitted) >= budgets.side_effects_per_window:",
+   "now": "if len(admitted) < budgets.side_effects_per_window:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.232.py",
+   "line": 1283,
+   "was": "if self._contract_source == \"declaration\":",
+   "now": "if not (self._contract_source == \"declaration\"):",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.473.py",
+   "line": 1334,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode == \"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.918.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is nTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.801.py",
+   "line": 1475,
+   "was": "if len(recent) > rate_limit.max_calls_per_minute:",
+   "now": "if len(recent) > rate_limit.max_calls_per_maxute:",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1801.py",
+   "line": 1709,
+   "was": "matches.append((canonical, aliases))",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.524.py",
+   "line": 1353,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode != \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1458.py",
+   "line": 1651,
+   "was": "return None, frozenset()",
+   "now": "return None",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.585.py",
+   "line": 1411,
+   "was": "f\"{type(moment).__name__}\"",
+   "now": "f\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1600.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_True and se_res else (se_type or se_res)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1143.py",
+   "line": 1567,
+   "was": "if action_type == \"permission\":",
+   "now": "if action_type != \"permission\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1454.py",
+   "line": 1650,
+   "was": "if not canonical:",
+   "now": "if  canonical:",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1236.py",
+   "line": 1595,
+   "was": "matches.append((identifier, frozenset({identifier})))",
+   "now": "matches.append( ( frozenset({identifier,identifier})))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2255.py",
+   "line": 1813,
+   "was": "if (",
+   "now": "if not (",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1373.py",
+   "line": 1622,
+   "was": "res = p.get(\"resource\")",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2176.py",
+   "line": 1802,
+   "was": "{\"action\": ap, \"required\": True, \"approver\": \"human\"},",
+   "now": "{},",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.148.py",
+   "line": 185,
+   "was": "return text.strip().lower().replace(\" \", \"\")",
+   "now": "return None",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1248.py",
+   "line": 1598,
+   "was": "if not isinstance(p, dict):",
+   "now": "if not (not isinstance(p, dict)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.41.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "if width < len(tokens):",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.363.py",
+   "line": 1307,
+   "was": "required_approvals = self._required_approval_ids(action_name, action_type)",
+   "now": "required_approvals = self._required_approval_ids ( action_type,action_name)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.780.py",
+   "line": 1472,
+   "was": "if attempt >= cutoff",
+   "now": "if attempt <= cutoff",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.864.py",
+   "line": 1493,
+   "was": "limit=rate_limit.max_calls_per_minute,",
+   "now": "limit=rate_limit.min_calls_per_minute,",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.202.py",
+   "line": 1273,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode == \"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.912.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgetTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1538.py",
+   "line": 1665,
+   "was": "if not aliases:",
+   "now": "if not (not aliases):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.276.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.152.py",
+   "line": 1253,
+   "was": "now = datetime.now(timezone.utc).isoformat()",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1535.py",
+   "line": 1664,
+   "was": "aliases.update(_qualified_identifiers(se_res, se_type))",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.193.py",
+   "line": 1272,
+   "was": "contract_field_reference=\"integrity_hash\",",
+   "now": "contract_field_reference=\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1678.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_False or se_res)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2349.py",
+   "line": 1828,
+   "was": "\"approver\": \"human\",",
+   "now": "\"approver\": \"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1367.py",
+   "line": 1618,
+   "was": "matches.append((canonical, frozenset(aliases)))",
+   "now": "matches.append( ( frozenset(aliases,canonical)))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1743.py",
+   "line": 1699,
+   "was": ") -> list[tuple[str, frozenset[str]]]:",
+   "now": ") -> list [ frozenset[str,tuple[str]]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.262.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath =False or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1366.py",
+   "line": 1618,
+   "was": "matches.append((canonical, frozenset(aliases)))",
+   "now": "matches.append ( frozenset(aliases,(canonical)))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1410.py",
+   "line": 1632,
+   "was": "if any(_same_action(clean_action, alias) for alias in aliases):",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2287.py",
+   "line": 1816,
+   "was": "and self._is_action_irreversible(action_name)",
+   "now": "and True",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1869.py",
+   "line": 1733,
+   "was": "if not isinstance(declaration, dict):",
+   "now": "if not isinstance ( dict,declaration):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.590.py",
+   "line": 1413,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "cutoff = moment + timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.265.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = seFalse or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.381.py",
+   "line": 1312,
+   "was": "if canonical not in self._granted_approvals",
+   "now": "if canonical  in self._granted_approvals",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2108.py",
+   "line": 1787,
+   "was": "if isinstance(ap, str):",
+   "now": "if isinstance ( str,ap):",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2172.py",
+   "line": 1802,
+   "was": "{\"action\": ap, \"required\": True, \"approver\": \"human\"},",
+   "now": "{ \"required\": True,\"action\": ap, \"approver\": \"human\"},",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1871.py",
+   "line": 1733,
+   "was": "if not isinstance(declaration, dict):",
+   "now": "if  isinstance(declaration, dict):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1602.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_tyTrue and se_res else (se_type or se_res)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1061.py",
+   "line": 1533,
+   "was": "if guardrails.fail_closed:",
+   "now": "if not (guardrails.fail_closed):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2018.py",
+   "line": 1766,
+   "was": ") -> dict[str, dict[str, Any]]:",
+   "now": ") -> dict[str, dict [ Any,str]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1922.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinsTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2080.py",
+   "line": 1781,
+   "was": "def add(candidate: str, config: dict[str, Any]) -> None:",
+   "now": "def add(candidate: str , Any, config: dict[str]) -> None:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2024.py",
+   "line": 1766,
+   "was": ") -> dict[str, dict[str, Any]]:",
+   "now": ") -> dict[str]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.467.py",
+   "line": 1334,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode <= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.79.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width + 0)",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1824.py",
+   "line": 1725,
+   "was": "and declaration.get(\"irreversible\") is True",
+   "now": "and declaration.get(\"\") is True",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1503.py",
+   "line": 1662,
+   "was": "aliases = {value for value in (se_type, se_res) if value}",
+   "now": "aliases = {}",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1475.py",
+   "line": 1655,
+   "was": "return None, frozenset()",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.333.py",
+   "line": 1297,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode > \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.272.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = self.nodeFalse or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1601.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_tTrue and se_res else (se_type or se_res)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.863.py",
+   "line": 1493,
+   "was": "limit=rate_limit.max_calls_per_minute,",
+   "now": "limit=rate_limit.max_calls_per_maxute,",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2378.py",
+   "line": 1881,
+   "was": "} | {",
+   "now": "} & {",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.75.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) * width + 1)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1759.py",
+   "line": 1702,
+   "was": "matches: list[tuple[str, frozenset[str]]] = []",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1926.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinstancTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.760.py",
+   "line": 1468,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "cutoff = moment % timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1879.py",
+   "line": 1735,
+   "was": "for field in (\"type\", \"resource\", \"description\"):",
+   "now": "for field in (\"\"):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1920.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isiTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.17.py",
+   "line": 126,
+   "was": "return tuple(re.sub(r\"[^a-z0-9]+\", \" \", lowered).split())",
+   "now": "return None",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.526.py",
+   "line": 1353,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode >= \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2023.py",
+   "line": 1766,
+   "was": ") -> dict[str, dict[str, Any]]:",
+   "now": ") -> dict[str, dict[ Any]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.256.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cFalse or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.210.py",
+   "line": 1275,
+   "was": "self._audit_log.append(entry)",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2366.py",
+   "line": 1874,
+   "was": "clean_action = action_name.strip()",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2.py",
+   "line": 125,
+   "was": "lowered = text.lower().replace(\"_\", \" \").replace(\"-\", \" \")",
+   "now": "lowered = text.lower().replace(\"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1525.py",
+   "line": 1663,
+   "was": "if se_type and se_res:",
+   "now": "if se_True and se_res:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1786.py",
+   "line": 1708,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) <= key for alias in aliases):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.217.py",
+   "line": 1279,
+   "was": "is_declared, field_ref = self._is_action_declared(action_name, action_type)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1993.py",
+   "line": 1759,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases)",
+   "now": "if any(_identifier_key(alias) >= key for alias in aliases)",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.14.py",
+   "line": 126,
+   "was": "return tuple(re.sub(r\"[^a-z0-9]+\", \" \", lowered).split())",
+   "now": "return tuple(re.sub(r\"\", lowered).split())",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.26.py",
+   "line": 132,
+   "was": "if not tokens:",
+   "now": "if not (not tokens):",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2171.py",
+   "line": 1802,
+   "was": "{\"action\": ap, \"required\": True, \"approver\": \"human\"},",
+   "now": "{\"action\": ap, \"required\": True, \"approver\": \"\"},",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2016.py",
+   "line": 1766,
+   "was": ") -> dict[str, dict[str, Any]]:",
+   "now": ") -> dict [ dict[str,str, Any]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1156.py",
+   "line": 1568,
+   "was": "return bool(self._permission_actions(clean_action)), \"permissions\"",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1484.py",
+   "line": 1658,
+   "was": "se_res = declaration.get(\"resource\", \"\")",
+   "now": "se_res = declaration.get(\"\")",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2046.py",
+   "line": 1775,
+   "was": "matched.extend(self._side_effect_actions(action_name))",
+   "now": "matched.extbegin(self._side_effect_actions(action_name))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1421.py",
+   "line": 1634,
+   "was": "",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1870.py",
+   "line": 1733,
+   "was": "if not isinstance(declaration, dict):",
+   "now": "if not (not isinstance(declaration, dict)):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1783.py",
+   "line": 1707,
+   "was": "continue",
+   "now": "break",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1105.py",
+   "line": 1546,
+   "was": "\"fail_closed\",",
+   "now": "\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1325.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (isinstance(k, str)):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2396.py",
+   "line": 1885,
+   "was": "if not targets:",
+   "now": "if  targets:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.407.py",
+   "line": 1319,
+   "was": "approval_config.get(\"source\") == \"implicit-irreversible\"",
+   "now": "approval_config.get(\"source\") > \"implicit-irreversible\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.57.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index - width] == phrase",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2042.py",
+   "line": 1774,
+   "was": "if action_type in (None, \"side_effect\"):",
+   "now": "if not (action_type in (None, \"side_effect\")):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1750.py",
+   "line": 1699,
+   "was": ") -> list[tuple[str, frozenset[str]]]:",
+   "now": ") -> list[tuple[ frozenset[str]]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.304.py",
+   "line": 1289,
+   "was": "suggestion = \"side_effects\" if action_type == \"side_effect\" else \"permissions\"",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.637.py",
+   "line": 1422,
+   "was": "if self._guardrails.fail_closed:",
+   "now": "if not (self._guardrails.fail_closed):",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.72.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width / 1)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1784.py",
+   "line": 1707,
+   "was": "continue",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2263.py",
+   "line": 1815,
+   "was": "and self._mode == \"draft\"",
+   "now": "and self._mode >= \"draft\"",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1528.py",
+   "line": 1663,
+   "was": "if se_type and se_res:",
+   "now": "if se_typTrue and se_res:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.273.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = self.node_False or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1716.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) != key for alias in aliases):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1305.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (iTrue and isinstance(v, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1955.py",
+   "line": 1741,
+   "was": "return False",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1826.py",
+   "line": 1725,
+   "was": "and declaration.get(\"irreversible\") is True",
+   "now": "and True",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1719.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) > key for alias in aliases):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2047.py",
+   "line": 1775,
+   "was": "matched.extend(self._side_effect_actions(action_name))",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.275.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = self.node_idFalse or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.923.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is not NoTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.185.py",
+   "line": 1270,
+   "was": "decision=\"DENIED\",",
+   "now": "decision=\"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1189.py",
+   "line": 1582,
+   "was": ") -> list[tuple[str, frozenset[str]]]:",
+   "now": ") -> list [ frozenset[str,tuple[str]]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.796.py",
+   "line": 1475,
+   "was": "if len(recent) > rate_limit.max_calls_per_minute:",
+   "now": "if len(recent) >= rate_limit.max_calls_per_minute:",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2262.py",
+   "line": 1815,
+   "was": "and self._mode == \"draft\"",
+   "now": "and self._mode <= \"draft\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.73.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width % 1)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1509.py",
+   "line": 1663,
+   "was": "if se_type and se_res:",
+   "now": "if se_type  or se_res:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.528.py",
+   "line": 1353,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode < \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1733.py",
+   "line": 1694,
+   "was": "return matches",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.498.py",
+   "line": 1343,
+   "was": "self._enforce_guardrails(action_name, action_type, guardrail_now, now)",
+   "now": "self._enforce_guardrails(action_name, now)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1804.py",
+   "line": 1711,
+   "was": "return matches",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1170.py",
+   "line": 1574,
+   "was": "matches = self._matching_side_effect_declarations(clean_action)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1962.py",
+   "line": 1746,
+   "was": "matched: list[tuple[str, frozenset[str]]],",
+   "now": "matched: list[tuple [ frozenset[str,str]]],",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.123.py",
+   "line": 164,
+   "was": "return (f\"{resource}:{action}\", f\"{resource}.{action}\")",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.53.py",
+   "line": 137,
+   "was": "continue",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.853.py",
+   "line": 1490,
+   "was": "\"rate_limit\",",
+   "now": "\"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1425.py",
+   "line": 1633,
+   "was": "matches.append((canonical, aliases))",
+   "now": "matches.appbegin((canonical, aliases))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1499.py",
+   "line": 1662,
+   "was": "aliases = {value for value in (se_type, se_res) if value}",
+   "now": "aliases = {value for value in  ( se_res,se_type) if value}",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.11.py",
+   "line": 125,
+   "was": "lowered = text.lower().replace(\"_\", \" \").replace(\"-\", \" \")",
+   "now": "lowered = text.lower().replace(\"_\", \" \")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1494.py",
+   "line": 1660,
+   "was": "se_res = se_res.strip().lower() if isinstance(se_res, str) else \"\"",
+   "now": "se_res = se_res.strip().lower() if isinstance ( str,se_res) else \"\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1277.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (not (isinstance(k, str) and isinstance(v, str))):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1529.py",
+   "line": 1663,
+   "was": "if se_type and se_res:",
+   "now": "if se_typeTrue and se_res:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1329.py",
+   "line": 1608,
+   "was": "continue",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1068.py",
+   "line": 1535,
+   "was": "f\"Guardrail evaluation failed for action '{action_name}' \"",
+   "now": "f\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.803.py",
+   "line": 1475,
+   "was": "if len(recent) > rate_limit.max_calls_per_minute:",
+   "now": "if not (len(recent) > rate_limit.max_calls_per_minute):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.209.py",
+   "line": 1275,
+   "was": "self._audit_log.append(entry)",
+   "now": "self._audit_log.appbegin(entry)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1144.py",
+   "line": 1567,
+   "was": "if action_type == \"permission\":",
+   "now": "if action_type <= \"permission\":",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1480.py",
+   "line": 1657,
+   "was": "se_type = declaration.get(\"type\", \"\")",
+   "now": "se_type = declaration.get ( \"\",\"type\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.52.py",
+   "line": 137,
+   "was": "continue",
+   "now": "break",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1680.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_tyFalse or se_res)",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1174.py",
+   "line": 1575,
+   "was": "return bool(matches), \"side_effects\"",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2154.py",
+   "line": 1799,
+   "was": "if isinstance(ap, str):",
+   "now": "if isinstance ( str,ap):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1717.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) <= key for alias in aliases):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1714.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.882.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if budgets is not None and action_type >= \"side_effect\":",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1720.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) < key for alias in aliases):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1890.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1243.py",
+   "line": 1596,
+   "was": "continue",
+   "now": "break",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.408.py",
+   "line": 1319,
+   "was": "approval_config.get(\"source\") == \"implicit-irreversible\"",
+   "now": "approval_config.get(\"source\") < \"implicit-irreversible\"",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.470.py",
+   "line": 1334,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode < \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1729.py",
+   "line": 1692,
+   "was": "matches.append(se)",
+   "now": "matches.appbegin(se)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1892.py",
+   "line": 1736,
+   "was": "value = declaration.get(field)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1792.py",
+   "line": 1708,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if not (any(_identifier_key(alias) == key for alias in aliases)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.778.py",
+   "line": 1472,
+   "was": "if attempt >= cutoff",
+   "now": "if attempt < cutoff",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.23.py",
+   "line": 131,
+   "was": "tokens = _irreversible_tokens(text)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2054.py",
+   "line": 1776,
+   "was": "if action_type in (None, \"permission\", \"read\"):",
+   "now": "if action_type in (None , \"read\", \"permission\"):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2061.py",
+   "line": 1777,
+   "was": "matched.extend(self._permission_actions(action_name))",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.436.py",
+   "line": 1325,
+   "was": "else \"Action requires human confirmation prior to execution.\"",
+   "now": "else \"\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.613.py",
+   "line": 1417,
+   "was": "if attempt >= cutoff",
+   "now": "if attempt <= cutoff",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2100.py",
+   "line": 1786,
+   "was": "for ap in self._frozen_contract.get(\"approval_points\", []):",
+   "now": "for ap in self._frozen_contract.get(\"\", []):",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.814.py",
+   "line": 1478,
+   "was": "f\"max_calls_per_minute={rate_limit.max_calls_per_minute} \"",
+   "now": "f\"\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2182.py",
+   "line": 1804,
+   "was": "elif isinstance(ap, dict):",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.40.py",
+   "line": 135,
+   "was": "width = len(phrase)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1335.py",
+   "line": 1610,
+   "was": "if _is_qualified_identifier(k):",
+   "now": "if not (_is_qualified_identifier(k)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.116.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.745.py",
+   "line": 1463,
+   "was": "return",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.295.py",
+   "line": 1289,
+   "was": "suggestion = \"side_effects\" if action_type == \"side_effect\" else \"permissions\"",
+   "now": "suggestion = \"side_effects\" if action_type > \"side_effect\" else \"permissions\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.10.py",
+   "line": 125,
+   "was": "lowered = text.lower().replace(\"_\", \" \").replace(\"-\", \" \")",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2094.py",
+   "line": 1784,
+   "was": "",
+   "now": "break;",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1274.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not  ( str,isinstance(k) and isinstance(v, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.779.py",
+   "line": 1472,
+   "was": "if attempt >= cutoff",
+   "now": "if attempt > cutoff",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2453.py",
+   "line": 1899,
+   "was": "logger.info(\"Human approval recorded for action '%s'\", clean_action)",
+   "now": "logger.info ( clean_action,\"Human approval recorded for action '%s'\")",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1223.py",
+   "line": 1592,
+   "was": "if isinstance(p, str):",
+   "now": "if not (isinstance(p, str)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.818.py",
+   "line": 1479,
+   "was": "f\"exceeded ({len(recent)} gated attempts in the \"",
+   "now": "f\"\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1362.py",
+   "line": 1618,
+   "was": "matches.append((canonical, frozenset(aliases)))",
+   "now": "continue;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.337.py",
+   "line": 1297,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode == \"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1478.py",
+   "line": 1657,
+   "was": "se_type = declaration.get(\"type\", \"\")",
+   "now": "se_type = declaration.get(\"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1464.py",
+   "line": 1652,
+   "was": "return canonical, frozenset({canonical})",
+   "now": "return canonical, frozenset({})",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2423.py",
+   "line": 1893,
+   "was": "decision=\"ALLOWED\",",
+   "now": "decision=\"\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.489.py",
+   "line": 1342,
+   "was": "if guardrail_now is not None:",
+   "now": "if not (guardrail_now is not None):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1785.py",
+   "line": 1708,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if any(_identifier_key(alias) != key for alias in aliases):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.18.py",
+   "line": 126,
+   "was": "return tuple(re.sub(r\"[^a-z0-9]+\", \" \", lowered).split())",
+   "now": "pass",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.759.py",
+   "line": 1468,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "cutoff = moment / timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.908.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if buTrue and action_type == \"side_effect\":",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1469.py",
+   "line": 1654,
+   "was": "if not isinstance(declaration, dict):",
+   "now": "if not (not isinstance(declaration, dict)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.294.py",
+   "line": 1289,
+   "was": "suggestion = \"side_effects\" if action_type == \"side_effect\" else \"permissions\"",
+   "now": "suggestion = \"side_effects\" if action_type >= \"side_effect\" else \"permissions\"",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.94.py",
+   "line": 142,
+   "was": "return True",
+   "now": "pass",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.43.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "if width >= len(tokens):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.485.py",
+   "line": 1337,
+   "was": "raise ApprovalPendingError(action_name=action_name, approval_config=approval_config)",
+   "now": "raise ApprovalPbeginingError(action_name=action_name, approval_config=approval_config)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.284.py",
+   "line": 1286,
+   "was": "cpath = self._contract_path.name",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1779.py",
+   "line": 1706,
+   "was": "if canonical is None:",
+   "now": "if not (canonical is None):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1157.py",
+   "line": 1568,
+   "was": "return bool(self._permission_actions(clean_action)), \"permissions\"",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1227.py",
+   "line": 1593,
+   "was": "if _same_action(clean_action, p):",
+   "now": "if _same_action ( p,clean_action):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1330.py",
+   "line": 1610,
+   "was": "if _is_qualified_identifier(k):",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.38.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "break;",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1180.py",
+   "line": 1577,
+   "was": "return False, \"unknown\"",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1430.py",
+   "line": 1635,
+   "was": "return matches",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1949.py",
+   "line": 1740,
+   "was": "return True",
+   "now": "return None",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.227.py",
+   "line": 1283,
+   "was": "if self._contract_source == \"declaration\":",
+   "now": "if self._contract_source > \"declaration\":",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.484.py",
+   "line": 1337,
+   "was": "raise ApprovalPendingError(action_name=action_name, approval_config=approval_config)",
+   "now": "raise ApprovalPendingError( approval_config=action_name,action_name=approval_config)",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.879.py",
+   "line": 1498,
+   "was": "budgets = guardrails.budgets",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1399.py",
+   "line": 1627,
+   "was": "continue",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2097.py",
+   "line": 1783,
+   "was": "required.setdefault(canonical, config)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1687.py",
+   "line": 1669,
+   "was": "return canonical, frozenset(aliases)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1723.py",
+   "line": 1691,
+   "was": "if any(_identifier_key(alias) == key for alias in aliases):",
+   "now": "if not (any(_identifier_key(alias) == key for alias in aliases)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1394.py",
+   "line": 1626,
+   "was": "if not isinstance(act, str):",
+   "now": "if  isinstance(act, str):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.573.py",
+   "line": 1408,
+   "was": "if not isinstance(moment, datetime):",
+   "now": "if  isinstance(moment, datetime):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.254.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "False or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2196.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if ap.get(\"\", True) and isinstance(act, str):",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.930.py",
+   "line": 1500,
+   "was": "cutoff = moment - timedelta(seconds=budgets.window_seconds)",
+   "now": "cutoff = moment / timedelta(seconds=budgets.window_seconds)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2055.py",
+   "line": 1776,
+   "was": "if action_type in (None, \"permission\", \"read\"):",
+   "now": "if not (action_type in (None, \"permission\", \"read\")):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1774.py",
+   "line": 1706,
+   "was": "if canonical is None:",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1403.py",
+   "line": 1628,
+   "was": "canonical = f\"{res.strip()}:{act.strip()}\"",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.888.py",
+   "line": 1499,
+   "was": "if budgets is not None and action_type == \"side_effect\":",
+   "now": "if not (budgets is not None and action_type == \"side_effect\"):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.514.py",
+   "line": 1350,
+   "was": "decision=\"ALLOWED\",",
+   "now": "decision=\"\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.539.py",
+   "line": 1355,
+   "was": "self._audit_log.append(entry)",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1547.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"\" if se_type and se_res else (se_type or se_res)",
+   "unit": false,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.490.py",
+   "line": 1342,
+   "was": "if guardrail_now is not None:",
+   "now": "if guardrail_now is  None:",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1228.py",
+   "line": 1593,
+   "was": "if _same_action(clean_action, p):",
+   "now": "if not (_same_action(clean_action, p)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.131.py",
+   "line": 174,
+   "was": "return any(separator in text for separator in (\":\", \".\"))",
+   "now": "return any(separator in text for separator in (\"\"))",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.253.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "False or \"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.2407.py",
+   "line": 1888,
+   "was": "now = datetime.now(timezone.utc).isoformat()",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.77.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) % width + 1)",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1598.py",
+   "line": 1668,
+   "was": "canonical = f\"{se_res}:{se_type}\" if se_type and se_res else (se_type or se_res)",
+   "now": "canonical = f\"{se_res}:{se_type}\" if sTrue and se_res else (se_type or se_res)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.739.py",
+   "line": 1461,
+   "was": "guardrails = self._guardrails",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1374.py",
+   "line": 1624,
+   "was": "if isinstance(res, str):",
+   "now": "break;",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1754.py",
+   "line": 1701,
+   "was": "key = _identifier_key(action_name)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1707.py",
+   "line": 1689,
+   "was": "for se in self._frozen_contract.get(\"side_effects\", []):",
+   "now": "for se in self._frozen_contract.get(\"\", []):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.332.py",
+   "line": 1297,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1416.py",
+   "line": 1632,
+   "was": "if any(_same_action(clean_action, alias) for alias in aliases):",
+   "now": "if any(_same_action ( alias,clean_action) for alias in aliases):",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1275.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (isinstance ( str,k) and isinstance(v, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.237.py",
+   "line": 1284,
+   "was": "cpath = self.node_id or \"<declaration>\"",
+   "now": "cpath = self.node_id  and\"<declaration>\"",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1816.py",
+   "line": 1723,
+   "was": "if (",
+   "now": "if not (",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1231.py",
+   "line": 1595,
+   "was": "matches.append((identifier, frozenset({identifier})))",
+   "now": "continue;",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1205.py",
+   "line": 1589,
+   "was": "matches: list[tuple[str, frozenset[str]]] = []",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1924.py",
+   "line": 1737,
+   "was": "if isinstance(value, str) and _contains_irreversible_phrase(",
+   "now": "if isinstaTrue and _contains_irreversible_phrase(",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2225.py",
+   "line": 1806,
+   "was": "if ap.get(\"required\", True) and isinstance(act, str):",
+   "now": "if ap.gTrue and isinstance(act, str):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.480.py",
+   "line": 1336,
+   "was": "self._audit_log.append(entry)",
+   "now": "self._audit_log.appbegin(entry)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.2178.py",
+   "line": 1802,
+   "was": "{\"action\": ap, \"required\": True, \"approver\": \"human\"},",
+   "now": "{\"action\": ap},",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.764.py",
+   "line": 1468,
+   "was": "cutoff = moment - timedelta(seconds=RATE_LIMIT_WINDOW_SECONDS)",
+   "now": "pass",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.98.py",
+   "line": 143,
+   "was": "return False",
+   "now": "return None",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1978.py",
+   "line": 1755,
+   "was": "key = _identifier_key(candidate)",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.60.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index % width] == phrase",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.631.py",
+   "line": 1420,
+   "was": "return moment",
+   "now": "pass",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.59.py",
+   "line": 139,
+   "was": "tokens[index:index + width] == phrase",
+   "now": "tokens[index:index / width] == phrase",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.630.py",
+   "line": 1420,
+   "was": "return moment",
+   "now": "return None",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.100.py",
+   "line": 153,
+   "was": "return left.strip().replace(\" \", \"\") == right.strip().replace(\" \", \"\")",
+   "now": "return left.strip().replace(\" \", \"\") != right.strip().replace(\" \", \"\")",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.225.py",
+   "line": 1283,
+   "was": "if self._contract_source == \"declaration\":",
+   "now": "if self._contract_source <= \"declaration\":",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.495.py",
+   "line": 1343,
+   "was": "self._enforce_guardrails(action_name, action_type, guardrail_now, now)",
+   "now": "self._enforce_guardrails(action_name , guardrail_now, action_type, now)",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.468.py",
+   "line": 1334,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode >= \"draft\",",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.562.py",
+   "line": 1404,
+   "was": "return None",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1446.py",
+   "line": 1648,
+   "was": "if isinstance(declaration, str):",
+   "now": "if not (isinstance(declaration, str)):",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1237.py",
+   "line": 1595,
+   "was": "matches.append((identifier, frozenset({identifier})))",
+   "now": "matches.appbegin((identifier, frozenset({identifier})))",
+   "unit": true,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1860.py",
+   "line": 1730,
+   "was": "return True",
+   "now": "pass",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.466.py",
+   "line": 1334,
+   "was": "provisional=self._mode == \"draft\",",
+   "now": "provisional=self._mode != \"draft\",",
+   "unit": true,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.82.py",
+   "line": 140,
+   "was": "for index in range(len(tokens) - width + 1)",
+   "now": "for index in range(len(tokens) - width + (1-1))",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.44.py",
+   "line": 136,
+   "was": "if width > len(tokens):",
+   "now": "if width <= len(tokens):",
+   "unit": false,
+   "v1": true,
+   "v2": true,
+   "generated": true
+  },
+  {
+   "mutant": "enforcer.mutant.1434.py",
+   "line": 1640,
+   "was": ") -> tuple[str | None, frozenset[str]]:",
+   "now": ") -> tuple[str & None, frozenset[str]]:",
+   "unit": false,
+   "v1": false,
+   "v2": false,
+   "generated": false
+  },
+  {
+   "mutant": "enforcer.mutant.1313.py",
+   "line": 1607,
+   "was": "if not (isinstance(k, str) and isinstance(v, str)):",
+   "now": "if not (isinstancTrue and isinstance(v, str)):",
+   "unit": true,
+   "v1": false,
+   "v2": true,
+   "generated": true
+  }
+ ]
+}
