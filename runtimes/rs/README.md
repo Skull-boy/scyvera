@@ -176,6 +176,13 @@ assert_eq!(labeler.decide("comment", ActionType::SideEffect).decision, Decision:
   does not declare, a name that matches two declarations, an approval that names
   nothing the child declares, or a limit larger than the parent's.
 
+`cargo run --example delegation` shows a triage agent, a label-only helper and a
+read-only helper sharing one budget, three refused delegations, and the whole
+tree denying after the root file changes. `tests/attenuation_props.rs` checks the
+RFC's properties on seeded random trees (`SCYVERA_PROPS_CASES` for a longer run),
+and `research/authz_testing/delegation_check.py` compares the gate with an
+independent model.
+
 ## Trace
 
 `TraceLog::from_jsonl` is fail-closed: unknown or missing fields, a non-boolean
