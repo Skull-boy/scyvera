@@ -7,13 +7,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::contract::{field_array, load_contract_file, LoadedContract, Mode};
 use crate::errors::Error;
 use crate::guardrails::{
-    Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE, RATE_LIMIT_WINDOW_SECONDS,
+    parse_guardrails, Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE,
+    RATE_LIMIT_WINDOW_SECONDS,
 };
-use crate::json::Json;
+use crate::json::{compact, Json};
+use crate::schema::validate_contract_object;
 use crate::sha256;
 use crate::time;
 
@@ -44,7 +47,7 @@ impl ActionType {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum EffectiveActionType {
+pub(crate) enum EffectiveActionType {
     Permission,
     SideEffect,
 }
@@ -171,12 +174,12 @@ fn contains_irreversible_phrase(text: &str) -> bool {
 }
 
 /// Exact action-identifier equality, ignoring whitespace only.
-fn same_action(left: &str, right: &str) -> bool {
+pub(crate) fn same_action(left: &str, right: &str) -> bool {
     left.trim().replace(' ', "") == right.trim().replace(' ', "")
 }
 
 /// Canonical comparison key for an action or approval identifier.
-fn identifier_key(text: &str) -> String {
+pub(crate) fn identifier_key(text: &str) -> String {
     text.trim().to_lowercase().replace(' ', "")
 }
 
@@ -192,13 +195,497 @@ fn qualified_identifiers(resource: &str, action: &str) -> [String; 2] {
     ]
 }
 
+/// Re-read the pinned canonical path and compare its SHA-256 to load time.
+/// Removal, content change, and a path swap all fail closed.
+fn verify_file(loaded: &LoadedContract) -> Result<(), Error> {
+    let canonical = &loaded.contract_path;
+    let bytes = match std::fs::read(canonical) {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return Err(Error::tamper(format!(
+                "Contract file '{}' was removed from disk after load, so it cannot be \
+                 verified (tampered state). Reload the contract or restart the agent to \
+                 recover.",
+                canonical.display()
+            )));
+        }
+    };
+    let current = sha256::hex_digest(&bytes);
+    if current != loaded.integrity_hash {
+        return Err(Error::tamper(format!(
+            "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
+             hash: {}. Reload the contract or restart the agent to recover.",
+            canonical.display(),
+            loaded.integrity_hash,
+            current
+        )));
+    }
+
+    // Reads always use the pinned canonical path; this second resolution is
+    // only there to detect a post-load symlink or path swap (T14).
+    let current_target = std::fs::canonicalize(&loaded.requested_path).map_err(|_| {
+        Error::tamper(format!(
+            "Contract path '{}' could not be resolved after load (T14 path swap): the \
+             contract is in a tampered state. Reload the contract or restart the agent.",
+            loaded.requested_path.display()
+        ))
+    })?;
+    if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
+        return Err(Error::tamper(format!(
+            "Contract path '{}' now resolves to a different target than it was pinned to at \
+             load time. A symlink or path swap was detected after load (T14), so the contract \
+             is in a tampered state.",
+            loaded.requested_path.display()
+        )));
+    }
+
+    Ok(())
+}
+
+fn verify_loaded(loaded: &LoadedContract, derived: bool) -> Result<(), Error> {
+    if !derived {
+        return verify_file(loaded);
+    }
+    let current = sha256::hex_digest(compact(&loaded.contract).as_bytes());
+    if current != loaded.integrity_hash {
+        return Err(Error::tamper(format!(
+            "Delegated contract derived from '{}' has been modified in memory after \
+             delegation. Derived hash: {}, Current hash: {}. Delegate again to recover.",
+            loaded.contract_path.display(),
+            loaded.integrity_hash,
+            current
+        )));
+    }
+    Ok(())
+}
+
+/// One declared identifier: canonical id, accepted spellings, declaration.
+#[derive(Clone, Debug)]
+pub(crate) struct Declared {
+    pub(crate) canonical: String,
+    pub(crate) aliases: BTreeSet<String>,
+    pub(crate) declaration: Json,
+}
+
+/// The matching rules of one contract, without any session state.
+///
+/// A delegated child gate evaluates these rules for itself and for every
+/// ancestor (RFC 0009 §4.3), so they read only the contract and its mode.
+#[derive(Clone, Copy)]
+pub(crate) struct Rules<'a> {
+    contract: &'a Json,
+    mode: Mode,
+}
+
+impl<'a> Rules<'a> {
+    pub(crate) fn new(contract: &'a Json, mode: Mode) -> Rules<'a> {
+        Rules { contract, mode }
+    }
+
+    pub(crate) fn is_action_declared(
+        &self,
+        action_name: &str,
+        action_type: EffectiveActionType,
+    ) -> bool {
+        match action_type {
+            EffectiveActionType::Permission => !self.permission_actions(action_name).is_empty(),
+            EffectiveActionType::SideEffect => !self.side_effect_actions(action_name).is_empty(),
+        }
+    }
+
+    /// Every permission identifier the contract declares: its canonical id,
+    /// its exact accepted gate spellings, and the declaration narrowed to that
+    /// one identifier. The gate and attenuation both match through this list,
+    /// so they cannot drift apart (RFC 0009 §4.1).
+    ///
+    /// Aliases never include a bare `actions[]` token or a bare v1 service key.
+    pub(crate) fn permission_declarations(&self) -> Vec<Declared> {
+        let mut declared = Vec::new();
+
+        for permission in field_array(self.contract, "permissions") {
+            match permission {
+                Json::String(text) => {
+                    let identifier = text.trim().to_string();
+                    declared.push(Declared {
+                        canonical: identifier.clone(),
+                        aliases: BTreeSet::from([identifier]),
+                        declaration: permission.clone(),
+                    });
+                }
+                Json::Object(entries) => {
+                    // v1 format: {"github": "issues:write"} -> github:issues:write
+                    // or github.issues:write. A key that is already qualified
+                    // ({"github.read": "read"}) authorizes exactly that key.
+                    for (key, value) in entries {
+                        if key == "resource" || key == "actions" {
+                            continue;
+                        }
+                        let Json::String(action) = value else {
+                            continue;
+                        };
+                        let resource = key.trim();
+                        let action = action.trim();
+                        let mut aliases: BTreeSet<String> =
+                            qualified_identifiers(resource, action).into();
+                        if is_qualified_identifier(key) {
+                            aliases.insert(resource.to_string());
+                        }
+                        let canonical = if is_qualified_identifier(key) {
+                            resource.to_string()
+                        } else {
+                            format!("{resource}:{action}")
+                        };
+                        declared.push(Declared {
+                            canonical,
+                            aliases,
+                            declaration: Json::from_pairs([(key.as_str(), value.clone())]),
+                        });
+                    }
+
+                    // v1.1 format: {"resource": "github_issues", "actions": ["read"]}.
+                    // Only the qualified resource+action identifier matches.
+                    let Some(Json::String(resource_text)) = entries.get("resource") else {
+                        continue;
+                    };
+                    let Some(Json::Array(actions)) = entries.get("actions") else {
+                        continue;
+                    };
+                    for action_value in actions {
+                        let Some(action) = action_value.as_str() else {
+                            continue;
+                        };
+                        let resource = resource_text.trim();
+                        let action = action.trim();
+                        declared.push(Declared {
+                            canonical: format!("{resource}:{action}"),
+                            aliases: qualified_identifiers(resource, action).into(),
+                            declaration: Json::from_pairs([
+                                ("resource", Json::String(resource_text.clone())),
+                                ("actions", Json::Array(vec![action_value.clone()])),
+                            ]),
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        declared
+    }
+
+    /// Return `(canonical_id, aliases)` for matching permissions.
+    pub(crate) fn permission_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+        let clean = action_name.trim();
+        self.permission_declarations()
+            .into_iter()
+            .filter(|declared| {
+                declared
+                    .aliases
+                    .iter()
+                    .any(|alias| same_action(clean, alias))
+            })
+            .map(|declared| (declared.canonical, declared.aliases))
+            .collect()
+    }
+
+    /// Return `(canonical_id, aliases)` for one side-effect declaration.
+    ///
+    /// A structured declaration accepts its `type`, `resource`, and both
+    /// qualified spellings. A legacy v1 string accepts only the whole string.
+    fn side_effect_identifiers(declaration: &Json) -> Option<(String, BTreeSet<String>)> {
+        match declaration {
+            Json::String(text) => {
+                let canonical = text.trim().to_lowercase();
+                if canonical.is_empty() {
+                    return None;
+                }
+                Some((canonical.clone(), BTreeSet::from([canonical])))
+            }
+            Json::Object(entries) => {
+                let side_type = entries
+                    .get("type")
+                    .and_then(Json::as_str)
+                    .map(|text| text.trim().to_lowercase())
+                    .unwrap_or_default();
+                let resource = entries
+                    .get("resource")
+                    .and_then(Json::as_str)
+                    .map(|text| text.trim().to_lowercase())
+                    .unwrap_or_default();
+
+                let mut aliases = BTreeSet::new();
+                if !side_type.is_empty() {
+                    aliases.insert(side_type.clone());
+                }
+                if !resource.is_empty() {
+                    aliases.insert(resource.clone());
+                }
+                if !side_type.is_empty() && !resource.is_empty() {
+                    aliases.extend(qualified_identifiers(&resource, &side_type));
+                }
+                if aliases.is_empty() {
+                    return None;
+                }
+
+                let canonical = if !side_type.is_empty() && !resource.is_empty() {
+                    format!("{resource}:{side_type}")
+                } else if !side_type.is_empty() {
+                    side_type
+                } else {
+                    resource
+                };
+                Some((canonical, aliases))
+            }
+            _ => None,
+        }
+    }
+
+    /// Every side-effect declaration with its canonical id and aliases. The
+    /// declaration is kept whole, so `irreversible` and the description stay.
+    pub(crate) fn side_effect_declarations(&self) -> Vec<Declared> {
+        field_array(self.contract, "side_effects")
+            .iter()
+            .filter_map(|declaration| {
+                Self::side_effect_identifiers(declaration).map(|(canonical, aliases)| Declared {
+                    canonical,
+                    aliases,
+                    declaration: declaration.clone(),
+                })
+            })
+            .collect()
+    }
+
+    /// Return `(canonical_id, aliases)` for matching side effects.
+    pub(crate) fn side_effect_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+        let key = identifier_key(action_name);
+        let mut matches = Vec::new();
+
+        for side_effect in field_array(self.contract, "side_effects") {
+            let Some((canonical, aliases)) = Self::side_effect_identifiers(side_effect) else {
+                continue;
+            };
+            if aliases.iter().any(|alias| identifier_key(alias) == key) {
+                matches.push((canonical, aliases));
+            }
+        }
+
+        matches
+    }
+
+    /// RFC 0005 §4.3 requires the irreversible check to use exactly the gate's
+    /// side-effect matching algorithm, so this is the single implementation.
+    fn matching_side_effect_declarations(&self, action_name: &str) -> Vec<&'a Json> {
+        let key = identifier_key(action_name);
+        let mut matches = Vec::new();
+
+        for side_effect in field_array(self.contract, "side_effects") {
+            let Some((_, aliases)) = Self::side_effect_identifiers(side_effect) else {
+                continue;
+            };
+            if aliases.iter().any(|alias| identifier_key(alias) == key) {
+                matches.push(side_effect);
+            }
+        }
+        matches
+    }
+
+    fn is_action_irreversible(&self, action_name: &str) -> bool {
+        let matches = self.matching_side_effect_declarations(action_name);
+        for declaration in &matches {
+            if declaration.get("irreversible") == Some(&Json::Bool(true)) {
+                return true;
+            }
+        }
+        if contains_irreversible_phrase(action_name) {
+            return true;
+        }
+        for declaration in &matches {
+            let Some(entries) = declaration.as_object() else {
+                continue;
+            };
+            for field in ["type", "resource", "description"] {
+                if let Some(Json::String(text)) = entries.get(field) {
+                    if contains_irreversible_phrase(text) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// Map one approval spelling to the canonical ids it applies to.
+    ///
+    /// An approval matches a declaration when its normalized identifier equals
+    /// any accepted alias of that declaration. This is what makes `notify`,
+    /// `mailbox:notify`, and `mailbox.notify` name the same approval
+    /// requirement without substring matching.
+    pub(crate) fn approval_targets(
+        candidate: &str,
+        matched: &[(String, BTreeSet<String>)],
+    ) -> BTreeSet<String> {
+        let key = identifier_key(candidate);
+        matched
+            .iter()
+            .filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))
+            .map(|(canonical, _)| canonical.clone())
+            .collect()
+    }
+
+    fn insert_approval_targets(
+        required: &mut BTreeMap<String, Json>,
+        matched: &[(String, BTreeSet<String>)],
+        candidate: &str,
+        config: Json,
+    ) {
+        for canonical in Self::approval_targets(candidate, matched) {
+            required.entry(canonical).or_insert_with(|| config.clone());
+        }
+    }
+
+    /// Return `canonical_id -> approval config` for an action.
+    ///
+    /// Every matched declaration is canonicalized before approval matching, so
+    /// a gate may use any accepted spelling while approvals and granted
+    /// approvals stay on one identifier per declaration.
+    pub(crate) fn required_approval_ids(
+        &self,
+        action_name: &str,
+        action_type: EffectiveActionType,
+    ) -> BTreeMap<String, Json> {
+        let matched = match action_type {
+            EffectiveActionType::SideEffect => self.side_effect_actions(action_name),
+            EffectiveActionType::Permission => self.permission_actions(action_name),
+        };
+
+        let mut required: BTreeMap<String, Json> = BTreeMap::new();
+
+        for point in field_array(self.contract, "approval_points") {
+            if let Json::String(text) = point {
+                Self::insert_approval_targets(
+                    &mut required,
+                    &matched,
+                    text,
+                    Json::from_pairs([
+                        ("channel", Json::String("manual".to_string())),
+                        ("timeout", Json::String("unspecified".to_string())),
+                        ("approver", Json::String("human".to_string())),
+                    ]),
+                );
+            }
+        }
+
+        for approval in field_array(self.contract, "approvals") {
+            match approval {
+                Json::String(text) => {
+                    Self::insert_approval_targets(
+                        &mut required,
+                        &matched,
+                        text,
+                        Json::from_pairs([
+                            ("action", Json::String(text.trim().to_string())),
+                            ("required", Json::Bool(true)),
+                            ("approver", Json::String("human".to_string())),
+                        ]),
+                    );
+                }
+                Json::Object(entries) => {
+                    let Some(Json::String(action)) = entries.get("action") else {
+                        continue;
+                    };
+                    let required_flag = !matches!(entries.get("required"), Some(Json::Bool(false)));
+                    if required_flag {
+                        Self::insert_approval_targets(
+                            &mut required,
+                            &matched,
+                            action,
+                            Json::Object(entries.clone()),
+                        );
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        // RFC 0005 §4.2: in draft mode an irreversible action defaults to a
+        // human approval gate even when the draft declares no approval points
+        // or approvals at all. An explicit matching approval above wins.
+        if required.is_empty()
+            && self.mode == Mode::Draft
+            && self.is_action_irreversible(action_name)
+        {
+            let mut ids: BTreeSet<String> = self
+                .side_effect_actions(action_name)
+                .into_iter()
+                .map(|(canonical, _)| canonical)
+                .collect();
+            if ids.is_empty() {
+                ids.insert(identifier_key(action_name));
+            }
+            for canonical in ids {
+                required.insert(
+                    canonical,
+                    Json::from_pairs([
+                        ("action", Json::String(action_name.to_string())),
+                        ("required", Json::Bool(true)),
+                        ("approver", Json::String("human".to_string())),
+                        ("source", Json::String("implicit-irreversible".to_string())),
+                    ]),
+                );
+            }
+        }
+
+        required
+    }
+}
+
+/// Guardrail counters of one contract node, in microseconds since the epoch.
+///
+/// The ledger is shared with every contract delegated from this node, so a
+/// side effect admitted anywhere below it is counted here too (RFC 0009 §4.3).
+#[derive(Debug, Default)]
+pub(crate) struct Ledger {
+    pub(crate) attempts: Vec<i64>,
+    pub(crate) admissions: Vec<i64>,
+}
+
+pub(crate) type SharedLedger = Arc<Mutex<Ledger>>;
+
+/// Lock a ledger. A poisoned lock only means another thread panicked while
+/// holding it; the counters stay valid, so the gate keeps counting.
+pub(crate) fn lock(ledger: &SharedLedger) -> MutexGuard<'_, Ledger> {
+    ledger
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// A contract above a delegated gate, with the ledger it shares.
+#[derive(Debug)]
+struct Ancestor {
+    loaded: LoadedContract,
+    ledger: SharedLedger,
+    derived: bool,
+}
+
+/// Where a gate sits in a delegation tree (RFC 0009 §5). **Experimental.**
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Delegation {
+    /// 0 for a contract loaded from a file, 1 for its child, and so on.
+    pub depth: usize,
+    /// Integrity hash of the contract this one was derived from.
+    pub parent_hash: Option<String>,
+}
+
 pub struct ContractEnforcer {
     loaded: LoadedContract,
-    clock: Clock,
+    clock: Arc<dyn Fn() -> i64 + Send + Sync>,
     audit_log: Vec<AuditEntry>,
     granted_approvals: BTreeSet<String>,
-    guardrail_attempts: Vec<i64>,
-    guardrail_admissions: Vec<i64>,
+    ledger: SharedLedger,
+    /// True when the contract was derived by `delegate`, not read from a file.
+    derived: bool,
+    /// The contracts this one was derived from, nearest first.
+    ancestors: Vec<Arc<Ancestor>>,
 }
 
 impl ContractEnforcer {
@@ -214,12 +701,77 @@ impl ContractEnforcer {
         let loaded = load_contract_file(path, mode)?;
         Ok(ContractEnforcer {
             loaded,
-            clock,
+            clock: Arc::from(clock),
             audit_log: Vec::new(),
-            granted_approvals: std::collections::BTreeSet::new(),
-            guardrail_attempts: Vec::new(),
-            guardrail_admissions: Vec::new(),
+            granted_approvals: BTreeSet::new(),
+            ledger: SharedLedger::default(),
+            derived: false,
+            ancestors: Vec::new(),
         })
+    }
+
+    /// Derive a gate for a child agent (RFC 0009). **Experimental.**
+    ///
+    /// The child's contract keeps only what `restriction` names, every
+    /// approval duty of this contract, and the restriction's own limits. The
+    /// child is then checked against this gate and all of its ancestors on
+    /// every call, and each side effect it admits is charged to every
+    /// ancestor's budget. The child starts with no granted approvals.
+    pub fn delegate(&self, restriction: &Json) -> Result<ContractEnforcer, Error> {
+        let child = crate::attenuate::attenuate(
+            &self.loaded.contract,
+            self.loaded.mode,
+            self.loaded.guardrails.as_ref(),
+            restriction,
+        )?;
+        crate::contract::validate_security_constraints(&child, &self.loaded.contract_path)?;
+        validate_contract_object(&child).map_err(|error| {
+            Error::validation_with(
+                format!(
+                    "Delegation refused: the derived contract is invalid: {}",
+                    error.message()
+                ),
+                error.issues().to_vec(),
+            )
+        })?;
+        let guardrails = parse_guardrails(child.get("guardrails"))?;
+        let integrity_hash = sha256::hex_digest(compact(&child).as_bytes());
+
+        let mut ancestors = vec![Arc::new(Ancestor {
+            loaded: self.loaded.clone(),
+            ledger: Arc::clone(&self.ledger),
+            derived: self.derived,
+        })];
+        ancestors.extend(self.ancestors.iter().cloned());
+
+        Ok(ContractEnforcer {
+            loaded: LoadedContract {
+                contract_path: self.loaded.contract_path.clone(),
+                requested_path: self.loaded.requested_path.clone(),
+                contract: child,
+                integrity_hash,
+                mode: self.loaded.mode,
+                resolved_symlink: self.loaded.resolved_symlink,
+                guardrails,
+            },
+            clock: Arc::clone(&self.clock),
+            audit_log: Vec::new(),
+            granted_approvals: BTreeSet::new(),
+            ledger: SharedLedger::default(),
+            derived: true,
+            ancestors,
+        })
+    }
+
+    /// Depth and parent of this gate in its delegation tree. **Experimental.**
+    pub fn delegation(&self) -> Delegation {
+        Delegation {
+            depth: self.ancestors.len(),
+            parent_hash: self
+                .ancestors
+                .first()
+                .map(|parent| parent.loaded.integrity_hash.clone()),
+        }
     }
 
     pub fn mode(&self) -> Mode {
@@ -250,51 +802,55 @@ impl ContractEnforcer {
         &self.audit_log
     }
 
-    /// Re-read the pinned canonical path and compare its SHA-256 to load time.
-    /// Removal, content change, and a path swap all fail closed.
+    /// Check the contract and, for a delegated gate, every ancestor. A file
+    /// contract is re-read from its pinned canonical path and compared to its
+    /// load-time SHA-256; removal, content change and a path swap all fail
+    /// closed. A derived contract is compared to the hash it was derived with.
     pub fn verify_integrity(&self) -> Result<(), Error> {
-        let canonical = &self.loaded.contract_path;
-        let bytes = match std::fs::read(canonical) {
-            Ok(bytes) => bytes,
-            Err(_) => {
-                return Err(Error::tamper(format!(
-                    "Contract file '{}' was removed from disk after load, so it cannot be \
-                     verified (tampered state). Reload the contract or restart the agent to \
-                     recover.",
-                    canonical.display()
-                )));
-            }
-        };
-        let current = sha256::hex_digest(&bytes);
-        if current != self.loaded.integrity_hash {
-            return Err(Error::tamper(format!(
-                "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
-                 hash: {}. Reload the contract or restart the agent to recover.",
-                canonical.display(),
-                self.loaded.integrity_hash,
-                current
-            )));
+        verify_loaded(&self.loaded, self.derived)?;
+        for ancestor in &self.ancestors {
+            verify_loaded(&ancestor.loaded, ancestor.derived)?;
         }
-
-        // Reads always use the pinned canonical path; this second resolution is
-        // only there to detect a post-load symlink or path swap (T14).
-        let current_target = std::fs::canonicalize(&self.loaded.requested_path).map_err(|_| {
-            Error::tamper(format!(
-                "Contract path '{}' could not be resolved after load (T14 path swap): the \
-                 contract is in a tampered state. Reload the contract or restart the agent.",
-                self.loaded.requested_path.display()
-            ))
-        })?;
-        if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
-            return Err(Error::tamper(format!(
-                "Contract path '{}' now resolves to a different target than it was pinned to at \
-                 load time. A symlink or path swap was detected after load (T14), so the contract \
-                 is in a tampered state.",
-                self.loaded.requested_path.display()
-            )));
-        }
-
         Ok(())
+    }
+
+    fn display_name(&self) -> String {
+        let name = self.loaded.display_name();
+        if self.ancestors.is_empty() {
+            name
+        } else {
+            format!("{name} (delegated, depth {})", self.ancestors.len())
+        }
+    }
+
+    /// This contract's rules followed by every ancestor's, nearest first.
+    fn path_rules(&self) -> Vec<Rules<'_>> {
+        std::iter::once(self.rules())
+            .chain(
+                self.ancestors
+                    .iter()
+                    .map(|ancestor| Rules::new(&ancestor.loaded.contract, ancestor.loaded.mode)),
+            )
+            .collect()
+    }
+
+    /// Guardrails and ledger of every node on the path to the root, with the
+    /// number of levels above this gate.
+    fn path_limits(&self) -> Vec<(Guardrails, SharedLedger, usize)> {
+        let mut limits = Vec::new();
+        if let Some(guardrails) = &self.loaded.guardrails {
+            limits.push((guardrails.clone(), Arc::clone(&self.ledger), 0));
+        }
+        for (index, ancestor) in self.ancestors.iter().enumerate() {
+            if let Some(guardrails) = &ancestor.loaded.guardrails {
+                limits.push((guardrails.clone(), Arc::clone(&ancestor.ledger), index + 1));
+            }
+        }
+        limits
+    }
+
+    fn rules(&self) -> Rules<'_> {
+        Rules::new(&self.loaded.contract, self.loaded.mode)
     }
 
     fn provisional(&self) -> bool {
@@ -340,7 +896,13 @@ impl ContractEnforcer {
             return Err(error);
         }
 
-        if !self.is_action_declared(action_name, effective) {
+        // RFC 0009 §4.3: a delegated gate needs the action declared by
+        // itself and by every ancestor.
+        if !self
+            .path_rules()
+            .iter()
+            .all(|rules| rules.is_action_declared(action_name, effective))
+        {
             let suggestion = match effective {
                 EffectiveActionType::SideEffect => "side_effects",
                 EffectiveActionType::Permission => "permissions",
@@ -358,12 +920,18 @@ impl ContractEnforcer {
             );
             return Err(Error::undeclared(
                 action_name,
-                &self.loaded.display_name(),
+                &self.display_name(),
                 suggestion,
             ));
         }
 
-        let required_approvals = self.required_approval_ids(action_name, effective);
+        // RFC 0009 §4.3: the approval duties of every ancestor still apply.
+        let mut required_approvals: BTreeMap<String, Json> = BTreeMap::new();
+        for rules in self.path_rules() {
+            for (canonical, config) in rules.required_approval_ids(action_name, effective) {
+                required_approvals.entry(canonical).or_insert(config);
+            }
+        }
         if let Some((_, config)) = required_approvals
             .iter()
             .find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))
@@ -437,10 +1005,11 @@ impl ContractEnforcer {
         // approving "notify", "mailbox:notify", or "mailbox.notify" grants the
         // same requirement (GHSA-525c-rqqr-5hc9).
         let mut targets: BTreeSet<String> = BTreeSet::new();
-        for (canonical, _) in self.side_effect_actions(&clean) {
+        let rules = self.rules();
+        for (canonical, _) in rules.side_effect_actions(&clean) {
             targets.insert(canonical);
         }
-        for (canonical, _) in self.permission_actions(&clean) {
+        for (canonical, _) in rules.permission_actions(&clean) {
             targets.insert(canonical);
         }
         if targets.is_empty() {
@@ -458,327 +1027,19 @@ impl ContractEnforcer {
         );
     }
 
-    fn is_action_declared(&self, action_name: &str, action_type: EffectiveActionType) -> bool {
-        match action_type {
-            EffectiveActionType::Permission => !self.permission_actions(action_name).is_empty(),
-            EffectiveActionType::SideEffect => !self.side_effect_actions(action_name).is_empty(),
-        }
-    }
-
-    /// Return `(canonical_id, aliases)` for matching permissions.
-    ///
-    /// Aliases are the exact accepted gate spellings. They never include a
-    /// bare `actions[]` token or a bare v1 service key.
-    fn permission_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
-        let clean = action_name.trim();
-        let mut matches = Vec::new();
-
-        for permission in field_array(&self.loaded.contract, "permissions") {
-            match permission {
-                Json::String(text) => {
-                    if same_action(clean, text) {
-                        let identifier = text.trim().to_string();
-                        matches.push((identifier.clone(), BTreeSet::from([identifier])));
-                    }
-                }
-                Json::Object(entries) => {
-                    // v1 format: {"github": "issues:write"} -> github:issues:write
-                    // or github.issues:write. A key that is already qualified
-                    // ({"github.read": "read"}) authorizes exactly that key.
-                    for (key, value) in entries {
-                        if key == "resource" || key == "actions" {
-                            continue;
-                        }
-                        let Json::String(action) = value else {
-                            continue;
-                        };
-                        let resource = key.trim();
-                        let action = action.trim();
-                        let mut aliases: BTreeSet<String> =
-                            qualified_identifiers(resource, action).into();
-                        if is_qualified_identifier(key) {
-                            aliases.insert(resource.to_string());
-                        }
-                        if aliases.iter().any(|alias| same_action(clean, alias)) {
-                            let canonical = if is_qualified_identifier(key) {
-                                resource.to_string()
-                            } else {
-                                format!("{resource}:{action}")
-                            };
-                            matches.push((canonical, aliases));
-                        }
-                    }
-
-                    // v1.1 format: {"resource": "github_issues", "actions": ["read"]}.
-                    // Only the qualified resource+action identifier matches.
-                    let Some(Json::String(resource)) = entries.get("resource") else {
-                        continue;
-                    };
-                    let Some(Json::Array(actions)) = entries.get("actions") else {
-                        continue;
-                    };
-                    for action in actions {
-                        let Some(action) = action.as_str() else {
-                            continue;
-                        };
-                        let resource = resource.trim();
-                        let action = action.trim();
-                        let canonical = format!("{resource}:{action}");
-                        let aliases: BTreeSet<String> =
-                            qualified_identifiers(resource, action).into();
-                        if aliases.iter().any(|alias| same_action(clean, alias)) {
-                            matches.push((canonical, aliases));
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        matches
-    }
-
-    /// Return `(canonical_id, aliases)` for one side-effect declaration.
-    ///
-    /// A structured declaration accepts its `type`, `resource`, and both
-    /// qualified spellings. A legacy v1 string accepts only the whole string.
-    fn side_effect_identifiers(declaration: &Json) -> Option<(String, BTreeSet<String>)> {
-        match declaration {
-            Json::String(text) => {
-                let canonical = text.trim().to_lowercase();
-                if canonical.is_empty() {
-                    return None;
-                }
-                Some((canonical.clone(), BTreeSet::from([canonical])))
-            }
-            Json::Object(entries) => {
-                let side_type = entries
-                    .get("type")
-                    .and_then(Json::as_str)
-                    .map(|text| text.trim().to_lowercase())
-                    .unwrap_or_default();
-                let resource = entries
-                    .get("resource")
-                    .and_then(Json::as_str)
-                    .map(|text| text.trim().to_lowercase())
-                    .unwrap_or_default();
-
-                let mut aliases = BTreeSet::new();
-                if !side_type.is_empty() {
-                    aliases.insert(side_type.clone());
-                }
-                if !resource.is_empty() {
-                    aliases.insert(resource.clone());
-                }
-                if !side_type.is_empty() && !resource.is_empty() {
-                    aliases.extend(qualified_identifiers(&resource, &side_type));
-                }
-                if aliases.is_empty() {
-                    return None;
-                }
-
-                let canonical = if !side_type.is_empty() && !resource.is_empty() {
-                    format!("{resource}:{side_type}")
-                } else if !side_type.is_empty() {
-                    side_type
-                } else {
-                    resource
-                };
-                Some((canonical, aliases))
-            }
-            _ => None,
-        }
-    }
-
-    /// Return `(canonical_id, aliases)` for matching side effects.
-    fn side_effect_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
-        let key = identifier_key(action_name);
-        let mut matches = Vec::new();
-
-        for side_effect in field_array(&self.loaded.contract, "side_effects") {
-            let Some((canonical, aliases)) = Self::side_effect_identifiers(side_effect) else {
-                continue;
-            };
-            if aliases.iter().any(|alias| identifier_key(alias) == key) {
-                matches.push((canonical, aliases));
-            }
-        }
-
-        matches
-    }
-
-    /// RFC 0005 §4.3 requires the irreversible check to use exactly the gate's
-    /// side-effect matching algorithm, so this is the single implementation.
-    fn matching_side_effect_declarations<'a>(&'a self, action_name: &str) -> Vec<&'a Json> {
-        let key = identifier_key(action_name);
-        let mut matches = Vec::new();
-
-        for side_effect in field_array(&self.loaded.contract, "side_effects") {
-            let Some((_, aliases)) = Self::side_effect_identifiers(side_effect) else {
-                continue;
-            };
-            if aliases.iter().any(|alias| identifier_key(alias) == key) {
-                matches.push(side_effect);
-            }
-        }
-        matches
-    }
-
-    fn is_action_irreversible(&self, action_name: &str) -> bool {
-        let matches = self.matching_side_effect_declarations(action_name);
-        for declaration in &matches {
-            if declaration.get("irreversible") == Some(&Json::Bool(true)) {
-                return true;
-            }
-        }
-        if contains_irreversible_phrase(action_name) {
-            return true;
-        }
-        for declaration in &matches {
-            let Some(entries) = declaration.as_object() else {
-                continue;
-            };
-            for field in ["type", "resource", "description"] {
-                if let Some(Json::String(text)) = entries.get(field) {
-                    if contains_irreversible_phrase(text) {
-                        return true;
-                    }
-                }
-            }
-        }
-        false
-    }
-
-    /// Map one approval spelling to the canonical ids it applies to.
-    ///
-    /// An approval matches a declaration when its normalized identifier equals
-    /// any accepted alias of that declaration. This is what makes `notify`,
-    /// `mailbox:notify`, and `mailbox.notify` name the same approval
-    /// requirement without substring matching.
-    fn approval_targets(
-        candidate: &str,
-        matched: &[(String, BTreeSet<String>)],
-    ) -> BTreeSet<String> {
-        let key = identifier_key(candidate);
-        matched
-            .iter()
-            .filter(|(_, aliases)| aliases.iter().any(|alias| identifier_key(alias) == key))
-            .map(|(canonical, _)| canonical.clone())
-            .collect()
-    }
-
-    fn insert_approval_targets(
-        required: &mut BTreeMap<String, Json>,
-        matched: &[(String, BTreeSet<String>)],
-        candidate: &str,
-        config: Json,
-    ) {
-        for canonical in Self::approval_targets(candidate, matched) {
-            required.entry(canonical).or_insert_with(|| config.clone());
-        }
-    }
-
-    /// Return `canonical_id -> approval config` for an action.
-    ///
-    /// Every matched declaration is canonicalized before approval matching, so
-    /// a gate may use any accepted spelling while approvals and granted
-    /// approvals stay on one identifier per declaration.
-    fn required_approval_ids(
-        &self,
-        action_name: &str,
-        action_type: EffectiveActionType,
-    ) -> BTreeMap<String, Json> {
-        let matched = match action_type {
-            EffectiveActionType::SideEffect => self.side_effect_actions(action_name),
-            EffectiveActionType::Permission => self.permission_actions(action_name),
-        };
-
-        let mut required: BTreeMap<String, Json> = BTreeMap::new();
-
-        for point in field_array(&self.loaded.contract, "approval_points") {
-            if let Json::String(text) = point {
-                Self::insert_approval_targets(
-                    &mut required,
-                    &matched,
-                    text,
-                    Json::from_pairs([
-                        ("channel", Json::String("manual".to_string())),
-                        ("timeout", Json::String("unspecified".to_string())),
-                        ("approver", Json::String("human".to_string())),
-                    ]),
-                );
-            }
-        }
-
-        for approval in field_array(&self.loaded.contract, "approvals") {
-            match approval {
-                Json::String(text) => {
-                    Self::insert_approval_targets(
-                        &mut required,
-                        &matched,
-                        text,
-                        Json::from_pairs([
-                            ("action", Json::String(text.trim().to_string())),
-                            ("required", Json::Bool(true)),
-                            ("approver", Json::String("human".to_string())),
-                        ]),
-                    );
-                }
-                Json::Object(entries) => {
-                    let Some(Json::String(action)) = entries.get("action") else {
-                        continue;
-                    };
-                    let required_flag = !matches!(entries.get("required"), Some(Json::Bool(false)));
-                    if required_flag {
-                        Self::insert_approval_targets(
-                            &mut required,
-                            &matched,
-                            action,
-                            Json::Object(entries.clone()),
-                        );
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        // RFC 0005 §4.2: in draft mode an irreversible action defaults to a
-        // human approval gate even when the draft declares no approval points
-        // or approvals at all. An explicit matching approval above wins.
-        if required.is_empty()
-            && self.mode() == Mode::Draft
-            && self.is_action_irreversible(action_name)
-        {
-            let mut ids: BTreeSet<String> = self
-                .side_effect_actions(action_name)
-                .into_iter()
-                .map(|(canonical, _)| canonical)
-                .collect();
-            if ids.is_empty() {
-                ids.insert(identifier_key(action_name));
-            }
-            for canonical in ids {
-                required.insert(
-                    canonical,
-                    Json::from_pairs([
-                        ("action", Json::String(action_name.to_string())),
-                        ("required", Json::Bool(true)),
-                        ("approver", Json::String("human".to_string())),
-                        ("source", Json::String("implicit-irreversible".to_string())),
-                    ]),
-                );
-            }
-        }
-
-        required
-    }
-
+    /// Record a gated attempt with every node on the path that has guardrails.
     fn record_guardrail_attempt(&mut self) -> Option<i64> {
-        self.loaded.guardrails.as_ref()?;
+        let limits = self.path_limits();
+        if limits.is_empty() {
+            return None;
+        }
         let moment = (self.clock)();
         let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-        self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);
-        self.guardrail_attempts.push(moment);
+        for (_, ledger, _) in &limits {
+            let mut ledger = lock(ledger);
+            ledger.attempts.retain(|attempt| *attempt >= cutoff);
+            ledger.attempts.push(moment);
+        }
         Some(moment)
     }
 
@@ -808,21 +1069,36 @@ impl ContractEnforcer {
         moment: i64,
         timestamp: &str,
     ) -> Result<(), Error> {
-        let Some(guardrails) = self.loaded.guardrails.clone() else {
-            return Ok(());
+        let limits = self.path_limits();
+        // Messages for this gate's own limits are unchanged; an ancestor's
+        // limit says which level it belongs to.
+        let origin = |levels: usize| {
+            if levels == 0 {
+                String::new()
+            } else {
+                format!(" in the delegating contract {levels} level(s) up")
+            }
         };
 
-        if let Some(rate_limit) = &guardrails.rate_limit {
+        for (guardrails, ledger, levels) in &limits {
+            let Some(rate_limit) = &guardrails.rate_limit else {
+                continue;
+            };
             let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-            self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);
-            if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {
+            let attempts = {
+                let mut ledger = lock(ledger);
+                ledger.attempts.retain(|attempt| *attempt >= cutoff);
+                ledger.attempts.len()
+            };
+            if attempts as i64 > rate_limit.max_calls_per_minute {
                 let reason = format!(
                     "Guardrail 'rate_limit' denied action '{action_name}': \
                      max_calls_per_minute={} exceeded ({} gated attempts in the trailing {}s \
-                     window).",
+                     window){}.",
                     rate_limit.max_calls_per_minute,
-                    self.guardrail_attempts.len(),
-                    RATE_LIMIT_WINDOW_SECONDS
+                    attempts,
+                    RATE_LIMIT_WINDOW_SECONDS,
+                    origin(*levels)
                 );
                 return Err(self.guardrail_denial(
                     action_name,
@@ -834,16 +1110,26 @@ impl ContractEnforcer {
             }
         }
 
-        if let Some(budgets) = &guardrails.budgets {
-            if action_type == EffectiveActionType::SideEffect {
+        if action_type == EffectiveActionType::SideEffect {
+            // A side effect is admitted only if every budget on the path has
+            // room, and is then charged to all of them (RFC 0009 §4.3).
+            for (guardrails, ledger, levels) in &limits {
+                let Some(budgets) = &guardrails.budgets else {
+                    continue;
+                };
                 let cutoff = moment - budgets.window_seconds * 1_000_000;
-                self.guardrail_admissions
-                    .retain(|admission| *admission >= cutoff);
-                if self.guardrail_admissions.len() as i64 >= budgets.side_effects_per_window {
+                let admitted = {
+                    let mut ledger = lock(ledger);
+                    ledger.admissions.retain(|admission| *admission >= cutoff);
+                    ledger.admissions.len()
+                };
+                if admitted as i64 >= budgets.side_effects_per_window {
                     let reason = format!(
                         "Guardrail 'budgets' denied action '{action_name}': \
-                         side_effects_per_window={} reached within window '{}'.",
-                        budgets.side_effects_per_window, budgets.window
+                         side_effects_per_window={} reached within window '{}'{}.",
+                        budgets.side_effects_per_window,
+                        budgets.window,
+                        origin(*levels)
                     );
                     return Err(self.guardrail_denial(
                         action_name,
@@ -853,7 +1139,11 @@ impl ContractEnforcer {
                         reason,
                     ));
                 }
-                self.guardrail_admissions.push(moment);
+            }
+            for (guardrails, ledger, _) in &limits {
+                if guardrails.budgets.is_some() {
+                    lock(ledger).admissions.push(moment);
+                }
             }
         }
 
@@ -868,6 +1158,90 @@ impl ContractEnforcer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// RFC 0009 §4.3 step 2 is defence in depth: even if derivation produced
+    /// a child declaring more than its parent, the ancestor check denies it.
+    #[test]
+    fn a_faulty_derived_contract_cannot_exceed_its_parent() {
+        let directory = std::env::temp_dir().join(format!(
+            "scyvera-rs-unit-faulty-child-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("contract.yaml");
+        std::fs::write(
+            &path,
+            "version: 1.1\nsystem:\n  name: a\nlifecycle:\n  mode: request-response\n\
+             permissions: [\"mail:send\"]\nside_effects: []\n",
+        )
+        .unwrap();
+        let parent = ContractEnforcer::load(&path, Mode::Full).unwrap();
+        let mut child = parent
+            .delegate(&Json::from_pairs([(
+                "permissions",
+                Json::Array(vec![Json::String("mail:send".to_string())]),
+            )]))
+            .unwrap();
+
+        // Plant a declaration the parent does not have, with a matching hash.
+        let mut fields = child.loaded.contract.as_object().unwrap().clone();
+        fields.insert(
+            "permissions".to_string(),
+            Json::Array(vec![
+                Json::String("mail:send".to_string()),
+                Json::String("shell:exec".to_string()),
+            ]),
+        );
+        child.loaded.contract = Json::Object(fields);
+        child.loaded.integrity_hash =
+            sha256::hex_digest(compact(&child.loaded.contract).as_bytes());
+
+        assert!(child
+            .rules()
+            .is_action_declared("shell:exec", EffectiveActionType::Permission));
+        let outcome = child.decide("shell:exec", ActionType::Permission);
+        assert_eq!(outcome.decision, Decision::Denied);
+        assert!(outcome.error.unwrap().message().contains("not declared"));
+        assert_eq!(
+            child.decide("mail:send", ActionType::Permission).decision,
+            Decision::Allowed
+        );
+        let _ = std::fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn a_derived_contract_changed_in_memory_is_tampered() {
+        let directory = std::env::temp_dir().join(format!(
+            "scyvera-rs-unit-memory-tamper-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("contract.yaml");
+        std::fs::write(
+            &path,
+            "version: 1.1\nsystem:\n  name: a\nlifecycle:\n  mode: request-response\n\
+             permissions: [\"mail:send\"]\nside_effects: []\n",
+        )
+        .unwrap();
+        let parent = ContractEnforcer::load(&path, Mode::Full).unwrap();
+        let mut child = parent
+            .delegate(&Json::from_pairs::<[(&str, Json); 0], &str>([]))
+            .unwrap();
+        let mut fields = child.loaded.contract.as_object().unwrap().clone();
+        fields.insert(
+            "permissions".to_string(),
+            Json::Array(vec![Json::String("mail:send".to_string())]),
+        );
+        child.loaded.contract = Json::Object(fields);
+        let outcome = child.decide("mail:send", ActionType::Permission);
+        assert_eq!(outcome.decision, Decision::Denied);
+        assert!(outcome
+            .error
+            .unwrap()
+            .message()
+            .contains("modified in memory"));
+        let _ = std::fs::remove_dir_all(&directory);
+    }
 
     #[test]
     fn irreversible_phrases_are_token_matched() {

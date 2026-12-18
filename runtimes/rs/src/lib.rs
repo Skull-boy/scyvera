@@ -21,6 +21,7 @@
 //!   duplicate JSON keys, and symlinked suite paths are refused rather than
 //!   ignored.
 
+pub mod attenuate;
 pub mod cli;
 pub mod contract;
 pub mod enforcer;
@@ -35,7 +36,7 @@ pub mod vectors;
 pub mod yaml;
 
 pub use contract::{load_contract_file, LoadedContract, Mode};
-pub use enforcer::{ActionType, AuditEntry, ContractEnforcer, Decision, Outcome};
+pub use enforcer::{ActionType, AuditEntry, ContractEnforcer, Decision, Delegation, Outcome};
 pub use errors::{Error, ValidationIssue};
 pub use json::Json;
 pub use trace::{TraceEntry, TraceLog};

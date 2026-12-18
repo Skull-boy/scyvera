@@ -76,3 +76,50 @@ def test_replay_separates_unsafe_answers_from_over_strict_ones() -> None:
     assert common_mode.decided(text) is None
     assert common_mode.decided(None) is None
     assert [common_mode.unsafe(r) for r in (allowed, strict, text)] == [True, False, False]
+
+
+def test_model_delegation_narrows_and_refuses() -> None:
+    """RFC 0009 in the model: the child keeps what is named, duties stay, gaps refuse."""
+    import model
+
+    parent = {
+        "version": 1.2,
+        "system": {"name": "parent"},
+        "permissions": [{"resource": "github:issues", "actions": ["read", "write"]}],
+        "side_effects": [{"type": "comment", "resource": "github"}, {"type": "label", "resource": "github"}],
+        "approvals": [{"action": "github:comment"}],
+        "guardrails": {"budgets": {"side_effects_per_window": 2, "window": "1h"}},
+    }
+    child = model.delegate(parent, {"permissions": ["github:issues.read"], "side_effects": ["github:label"]})
+    assert child["permissions"] == [{"resource": "github:issues", "actions": ["read"]}]
+    assert child["side_effects"] == [{"type": "label", "resource": "github"}]
+    assert child["approvals"] == parent["approvals"]
+    assert "guardrails" not in child
+
+    for restriction in (
+        {"permissions": ["github:issues:delete"]},
+        {"side_effects": ["github"]},
+        {"scope": []},
+        {"side_effects": ["github:label"], "approvals": ["github:comment"]},
+        {"guardrails": {"budgets": {"side_effects_per_window": 3, "window": "1h"}}},
+    ):
+        with pytest.raises(model.Refused):
+            model.delegate(parent, restriction)
+
+
+def test_model_tree_shares_the_root_budget() -> None:
+    import model
+
+    parent = {
+        "version": 1.2,
+        "system": {"name": "parent"},
+        "side_effects": [{"type": "label", "resource": "github"}],
+        "guardrails": {"budgets": {"side_effects_per_window": 3, "window": "1h"}},
+    }
+    tree = model.Tree(parent)
+    first = tree.add(0, {"side_effects": ["label"]})
+    second = tree.add(first, {"side_effects": ["label"]})
+    decisions = [tree.decide(node, "label", "side_effect") for node in (first, second, 0, second, first)]
+    assert decisions == ["ALLOWED"] * 3 + ["DENIED"] * 2
+    assert tree.decide(second, "label", "permission") == "DENIED"
+    assert tree.decide(tree.add(0, {"oops": []}), "label", "side_effect") == "REFUSED"

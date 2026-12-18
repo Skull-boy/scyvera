@@ -101,7 +101,7 @@ failure, `2` suite configuration or usage error (including a suite-version
 mismatch — a runtime must never run a subset of a newer suite).
 
 The runner reads `vectors/suite-version` first and refuses to run if it does not
-equal the pinned `1`. It never writes to `vectors/`, never imports a target, and
+equal the pinned `2`. It never writes to `vectors/`, never imports a target, and
 rejects symlinked suite paths, non-canonical vector files, unknown categories,
 duplicate IDs, and unknown envelope keys.
 
@@ -142,6 +142,46 @@ allowed**.
   counters, exactly like the Python reference. They are not a distributed quota.
 - Every decision is appended to an audit trail carrying the decision, action
   type, reason, contract field reference, and the draft-mode `provisional` flag.
+
+## Delegation (experimental, RFC 0009)
+
+A gate can derive a narrower gate for a child agent. This API is Rust-only and
+experimental: Python and TypeScript do not have it, and no shared vector covers
+it yet. See [RFC 0009](../../rfcs/0009-contract-attenuation.md).
+
+```rust
+use std::path::Path;
+use scyvera_rs::enforcer::{ActionType, ContractEnforcer, Decision};
+use scyvera_rs::{json, Mode};
+
+let parent = ContractEnforcer::load(Path::new("contract.yaml"), Mode::Full)?;
+let restriction = json::parse(
+    r#"{"permissions": ["github:issues:read"], "side_effects": ["label"]}"#,
+)
+.expect("valid JSON");
+let mut labeler = parent.delegate(&restriction)?;
+assert_eq!(labeler.decide("label", ActionType::SideEffect).decision, Decision::Allowed);
+assert_eq!(labeler.decide("comment", ActionType::SideEffect).decision, Decision::Denied);
+```
+
+- The child keeps only the permissions and side effects the restriction names,
+  in the parent's own form. A missing list keeps none.
+- Every approval duty of the parent stays. A restriction may add duties
+  (`approvals`) and tighter limits (`guardrails`), never looser ones.
+- Every call is checked against the child **and** all of its ancestors.
+- Each side effect a child admits is charged to every ancestor's budget, so a
+  parent's budget bounds the whole tree within one process.
+- If the root contract file changes, every descendant denies.
+- Anything the rules do not cover is refused: an unknown key, a name the parent
+  does not declare, a name that matches two declarations, an approval that names
+  nothing the child declares, or a limit larger than the parent's.
+
+`cargo run --example delegation` shows a triage agent, a label-only helper and a
+read-only helper sharing one budget, three refused delegations, and the whole
+tree denying after the root file changes. `tests/attenuation_props.rs` checks the
+RFC's properties on seeded random trees (`SCYVERA_PROPS_CASES` for a longer run),
+and `research/authz_testing/delegation_check.py` compares the gate with an
+independent model.
 
 ## Trace
 

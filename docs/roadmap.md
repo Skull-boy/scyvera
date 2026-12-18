@@ -395,6 +395,20 @@ amendment and two separate test suites, never two drifting copies.
 
 ---
 
+## Research lane (R steps)
+
+The research lane builds the project's research objectives beside the product lanes. The rule "one
+lane at a time" applies to the product lanes; R steps are separate and change no shipped semantics
+without an RFC.
+
+| Step | Deliverable | Status |
+|---|---|---|
+| **R1** | Near-miss vectors (suite version 2) and a mutation study of the gate in three runtimes, with an independent reference model in `research/authz_testing/` | **Merged on 2026-12-16 (PR #129)** |
+| **R2** | Contract attenuation with a side-effect budget shared by the delegation tree, [RFC 0009](../rfcs/0009-contract-attenuation.md); Rust first, experimental | In progress |
+| **R3** | Signed restrictions for delegation across processes | Planned |
+
+---
+
 ## Current status (2026-12-06)
 
 **Shipped**
