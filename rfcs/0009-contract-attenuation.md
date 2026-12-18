@@ -154,8 +154,10 @@ the ancestor check closes it; see open question 4.
    allows it (§4.1 step 2). It only narrows.
 2. Should the gate refuse, at load, an approval that names no declaration, as delegation already does?
    That is a semantics change for all runtimes and needs its own amendment and a vector-suite bump.
-3. Signed restrictions (Biscuit) for delegation across processes, R3.
+3. Signed restrictions for delegation across processes, R3: see [RFC 0010](0010-signed-delegation-tokens.md)
+   (HMAC-SHA256 tokens, no new dependency).
 4. Before a derived contract can be used without its ancestors (R3), a name that is ambiguous in the
    parent must not keep a wider meaning in the child. The options are to refuse such a delegation,
    to emit the side effect in a form without the ambiguous alias, or to carry the parent's duty with
-   the restriction. This RFC does not choose yet.
+   the restriction. This RFC does not choose yet. *Closed by RFC 0010 §4.2: a token carries
+   restrictions, and the receiving gate re-derives and checks every ancestor.*
