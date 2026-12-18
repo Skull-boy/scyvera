@@ -22,6 +22,7 @@
 //!   ignored.
 
 pub mod attenuate;
+pub mod base64url;
 pub mod cli;
 pub mod contract;
 pub mod enforcer;
