@@ -120,7 +120,7 @@ fn validate_version_invariants(contract: &Json, path: &Path) -> Result<(), Error
     Ok(())
 }
 
-fn validate_security_constraints(contract: &Json, path: &Path) -> Result<(), Error> {
+pub(crate) fn validate_security_constraints(contract: &Json, path: &Path) -> Result<(), Error> {
     if let Some(Json::Array(permissions)) = contract.get("permissions") {
         for permission in permissions {
             match permission {

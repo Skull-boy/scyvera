@@ -12,9 +12,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use crate::contract::{field_array, load_contract_file, LoadedContract, Mode};
 use crate::errors::Error;
 use crate::guardrails::{
-    Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE, RATE_LIMIT_WINDOW_SECONDS,
+    parse_guardrails, Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE,
+    RATE_LIMIT_WINDOW_SECONDS,
 };
-use crate::json::Json;
+use crate::json::{compact, Json};
+use crate::schema::validate_contract_object;
 use crate::sha256;
 use crate::time;
 
@@ -45,7 +47,7 @@ impl ActionType {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum EffectiveActionType {
+pub(crate) enum EffectiveActionType {
     Permission,
     SideEffect,
 }
@@ -172,12 +174,12 @@ fn contains_irreversible_phrase(text: &str) -> bool {
 }
 
 /// Exact action-identifier equality, ignoring whitespace only.
-fn same_action(left: &str, right: &str) -> bool {
+pub(crate) fn same_action(left: &str, right: &str) -> bool {
     left.trim().replace(' ', "") == right.trim().replace(' ', "")
 }
 
 /// Canonical comparison key for an action or approval identifier.
-fn identifier_key(text: &str) -> String {
+pub(crate) fn identifier_key(text: &str) -> String {
     text.trim().to_lowercase().replace(' ', "")
 }
 
@@ -191,6 +193,78 @@ fn qualified_identifiers(resource: &str, action: &str) -> [String; 2] {
         format!("{resource}:{action}"),
         format!("{resource}.{action}"),
     ]
+}
+
+/// Re-read the pinned canonical path and compare its SHA-256 to load time.
+/// Removal, content change, and a path swap all fail closed.
+fn verify_file(loaded: &LoadedContract) -> Result<(), Error> {
+    let canonical = &loaded.contract_path;
+    let bytes = match std::fs::read(canonical) {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return Err(Error::tamper(format!(
+                "Contract file '{}' was removed from disk after load, so it cannot be \
+                 verified (tampered state). Reload the contract or restart the agent to \
+                 recover.",
+                canonical.display()
+            )));
+        }
+    };
+    let current = sha256::hex_digest(&bytes);
+    if current != loaded.integrity_hash {
+        return Err(Error::tamper(format!(
+            "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
+             hash: {}. Reload the contract or restart the agent to recover.",
+            canonical.display(),
+            loaded.integrity_hash,
+            current
+        )));
+    }
+
+    // Reads always use the pinned canonical path; this second resolution is
+    // only there to detect a post-load symlink or path swap (T14).
+    let current_target = std::fs::canonicalize(&loaded.requested_path).map_err(|_| {
+        Error::tamper(format!(
+            "Contract path '{}' could not be resolved after load (T14 path swap): the \
+             contract is in a tampered state. Reload the contract or restart the agent.",
+            loaded.requested_path.display()
+        ))
+    })?;
+    if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
+        return Err(Error::tamper(format!(
+            "Contract path '{}' now resolves to a different target than it was pinned to at \
+             load time. A symlink or path swap was detected after load (T14), so the contract \
+             is in a tampered state.",
+            loaded.requested_path.display()
+        )));
+    }
+
+    Ok(())
+}
+
+fn verify_loaded(loaded: &LoadedContract, derived: bool) -> Result<(), Error> {
+    if !derived {
+        return verify_file(loaded);
+    }
+    let current = sha256::hex_digest(compact(&loaded.contract).as_bytes());
+    if current != loaded.integrity_hash {
+        return Err(Error::tamper(format!(
+            "Delegated contract derived from '{}' has been modified in memory after \
+             delegation. Derived hash: {}, Current hash: {}. Delegate again to recover.",
+            loaded.contract_path.display(),
+            loaded.integrity_hash,
+            current
+        )));
+    }
+    Ok(())
+}
+
+/// One declared identifier: canonical id, accepted spellings, declaration.
+#[derive(Clone, Debug)]
+pub(crate) struct Declared {
+    pub(crate) canonical: String,
+    pub(crate) aliases: BTreeSet<String>,
+    pub(crate) declaration: Json,
 }
 
 /// The matching rules of one contract, without any session state.
@@ -208,28 +282,35 @@ impl<'a> Rules<'a> {
         Rules { contract, mode }
     }
 
-    fn is_action_declared(&self, action_name: &str, action_type: EffectiveActionType) -> bool {
+    pub(crate) fn is_action_declared(
+        &self,
+        action_name: &str,
+        action_type: EffectiveActionType,
+    ) -> bool {
         match action_type {
             EffectiveActionType::Permission => !self.permission_actions(action_name).is_empty(),
             EffectiveActionType::SideEffect => !self.side_effect_actions(action_name).is_empty(),
         }
     }
 
-    /// Return `(canonical_id, aliases)` for matching permissions.
+    /// Every permission identifier the contract declares: its canonical id,
+    /// its exact accepted gate spellings, and the declaration narrowed to that
+    /// one identifier. The gate and attenuation both match through this list,
+    /// so they cannot drift apart (RFC 0009 §4.1).
     ///
-    /// Aliases are the exact accepted gate spellings. They never include a
-    /// bare `actions[]` token or a bare v1 service key.
-    fn permission_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
-        let clean = action_name.trim();
-        let mut matches = Vec::new();
+    /// Aliases never include a bare `actions[]` token or a bare v1 service key.
+    pub(crate) fn permission_declarations(&self) -> Vec<Declared> {
+        let mut declared = Vec::new();
 
         for permission in field_array(self.contract, "permissions") {
             match permission {
                 Json::String(text) => {
-                    if same_action(clean, text) {
-                        let identifier = text.trim().to_string();
-                        matches.push((identifier.clone(), BTreeSet::from([identifier])));
-                    }
+                    let identifier = text.trim().to_string();
+                    declared.push(Declared {
+                        canonical: identifier.clone(),
+                        aliases: BTreeSet::from([identifier]),
+                        declaration: permission.clone(),
+                    });
                 }
                 Json::Object(entries) => {
                     // v1 format: {"github": "issues:write"} -> github:issues:write
@@ -249,43 +330,62 @@ impl<'a> Rules<'a> {
                         if is_qualified_identifier(key) {
                             aliases.insert(resource.to_string());
                         }
-                        if aliases.iter().any(|alias| same_action(clean, alias)) {
-                            let canonical = if is_qualified_identifier(key) {
-                                resource.to_string()
-                            } else {
-                                format!("{resource}:{action}")
-                            };
-                            matches.push((canonical, aliases));
-                        }
+                        let canonical = if is_qualified_identifier(key) {
+                            resource.to_string()
+                        } else {
+                            format!("{resource}:{action}")
+                        };
+                        declared.push(Declared {
+                            canonical,
+                            aliases,
+                            declaration: Json::from_pairs([(key.as_str(), value.clone())]),
+                        });
                     }
 
                     // v1.1 format: {"resource": "github_issues", "actions": ["read"]}.
                     // Only the qualified resource+action identifier matches.
-                    let Some(Json::String(resource)) = entries.get("resource") else {
+                    let Some(Json::String(resource_text)) = entries.get("resource") else {
                         continue;
                     };
                     let Some(Json::Array(actions)) = entries.get("actions") else {
                         continue;
                     };
-                    for action in actions {
-                        let Some(action) = action.as_str() else {
+                    for action_value in actions {
+                        let Some(action) = action_value.as_str() else {
                             continue;
                         };
-                        let resource = resource.trim();
+                        let resource = resource_text.trim();
                         let action = action.trim();
-                        let canonical = format!("{resource}:{action}");
-                        let aliases: BTreeSet<String> =
-                            qualified_identifiers(resource, action).into();
-                        if aliases.iter().any(|alias| same_action(clean, alias)) {
-                            matches.push((canonical, aliases));
-                        }
+                        declared.push(Declared {
+                            canonical: format!("{resource}:{action}"),
+                            aliases: qualified_identifiers(resource, action).into(),
+                            declaration: Json::from_pairs([
+                                ("resource", Json::String(resource_text.clone())),
+                                ("actions", Json::Array(vec![action_value.clone()])),
+                            ]),
+                        });
                     }
                 }
                 _ => {}
             }
         }
 
-        matches
+        declared
+    }
+
+    /// Return `(canonical_id, aliases)` for matching permissions.
+    pub(crate) fn permission_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+        let clean = action_name.trim();
+        self.permission_declarations()
+            .into_iter()
+            .filter(|declared| {
+                declared
+                    .aliases
+                    .iter()
+                    .any(|alias| same_action(clean, alias))
+            })
+            .map(|declared| (declared.canonical, declared.aliases))
+            .collect()
     }
 
     /// Return `(canonical_id, aliases)` for one side-effect declaration.
@@ -340,8 +440,23 @@ impl<'a> Rules<'a> {
         }
     }
 
+    /// Every side-effect declaration with its canonical id and aliases. The
+    /// declaration is kept whole, so `irreversible` and the description stay.
+    pub(crate) fn side_effect_declarations(&self) -> Vec<Declared> {
+        field_array(self.contract, "side_effects")
+            .iter()
+            .filter_map(|declaration| {
+                Self::side_effect_identifiers(declaration).map(|(canonical, aliases)| Declared {
+                    canonical,
+                    aliases,
+                    declaration: declaration.clone(),
+                })
+            })
+            .collect()
+    }
+
     /// Return `(canonical_id, aliases)` for matching side effects.
-    fn side_effect_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
+    pub(crate) fn side_effect_actions(&self, action_name: &str) -> Vec<(String, BTreeSet<String>)> {
         let key = identifier_key(action_name);
         let mut matches = Vec::new();
 
@@ -405,7 +520,7 @@ impl<'a> Rules<'a> {
     /// any accepted alias of that declaration. This is what makes `notify`,
     /// `mailbox:notify`, and `mailbox.notify` name the same approval
     /// requirement without substring matching.
-    fn approval_targets(
+    pub(crate) fn approval_targets(
         candidate: &str,
         matched: &[(String, BTreeSet<String>)],
     ) -> BTreeSet<String> {
@@ -433,7 +548,7 @@ impl<'a> Rules<'a> {
     /// Every matched declaration is canonicalized before approval matching, so
     /// a gate may use any accepted spelling while approvals and granted
     /// approvals stay on one identifier per declaration.
-    fn required_approval_ids(
+    pub(crate) fn required_approval_ids(
         &self,
         action_name: &str,
         action_type: EffectiveActionType,
@@ -544,12 +659,33 @@ pub(crate) fn lock(ledger: &SharedLedger) -> MutexGuard<'_, Ledger> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// A contract above a delegated gate, with the ledger it shares.
+#[derive(Debug)]
+struct Ancestor {
+    loaded: LoadedContract,
+    ledger: SharedLedger,
+    derived: bool,
+}
+
+/// Where a gate sits in a delegation tree (RFC 0009 §5). **Experimental.**
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Delegation {
+    /// 0 for a contract loaded from a file, 1 for its child, and so on.
+    pub depth: usize,
+    /// Integrity hash of the contract this one was derived from.
+    pub parent_hash: Option<String>,
+}
+
 pub struct ContractEnforcer {
     loaded: LoadedContract,
     clock: Arc<dyn Fn() -> i64 + Send + Sync>,
     audit_log: Vec<AuditEntry>,
     granted_approvals: BTreeSet<String>,
     ledger: SharedLedger,
+    /// True when the contract was derived by `delegate`, not read from a file.
+    derived: bool,
+    /// The contracts this one was derived from, nearest first.
+    ancestors: Vec<Arc<Ancestor>>,
 }
 
 impl ContractEnforcer {
@@ -569,7 +705,73 @@ impl ContractEnforcer {
             audit_log: Vec::new(),
             granted_approvals: BTreeSet::new(),
             ledger: SharedLedger::default(),
+            derived: false,
+            ancestors: Vec::new(),
         })
+    }
+
+    /// Derive a gate for a child agent (RFC 0009). **Experimental.**
+    ///
+    /// The child's contract keeps only what `restriction` names, every
+    /// approval duty of this contract, and the restriction's own limits. The
+    /// child is then checked against this gate and all of its ancestors on
+    /// every call, and each side effect it admits is charged to every
+    /// ancestor's budget. The child starts with no granted approvals.
+    pub fn delegate(&self, restriction: &Json) -> Result<ContractEnforcer, Error> {
+        let child = crate::attenuate::attenuate(
+            &self.loaded.contract,
+            self.loaded.mode,
+            self.loaded.guardrails.as_ref(),
+            restriction,
+        )?;
+        crate::contract::validate_security_constraints(&child, &self.loaded.contract_path)?;
+        validate_contract_object(&child).map_err(|error| {
+            Error::validation_with(
+                format!(
+                    "Delegation refused: the derived contract is invalid: {}",
+                    error.message()
+                ),
+                error.issues().to_vec(),
+            )
+        })?;
+        let guardrails = parse_guardrails(child.get("guardrails"))?;
+        let integrity_hash = sha256::hex_digest(compact(&child).as_bytes());
+
+        let mut ancestors = vec![Arc::new(Ancestor {
+            loaded: self.loaded.clone(),
+            ledger: Arc::clone(&self.ledger),
+            derived: self.derived,
+        })];
+        ancestors.extend(self.ancestors.iter().cloned());
+
+        Ok(ContractEnforcer {
+            loaded: LoadedContract {
+                contract_path: self.loaded.contract_path.clone(),
+                requested_path: self.loaded.requested_path.clone(),
+                contract: child,
+                integrity_hash,
+                mode: self.loaded.mode,
+                resolved_symlink: self.loaded.resolved_symlink,
+                guardrails,
+            },
+            clock: Arc::clone(&self.clock),
+            audit_log: Vec::new(),
+            granted_approvals: BTreeSet::new(),
+            ledger: SharedLedger::default(),
+            derived: true,
+            ancestors,
+        })
+    }
+
+    /// Depth and parent of this gate in its delegation tree. **Experimental.**
+    pub fn delegation(&self) -> Delegation {
+        Delegation {
+            depth: self.ancestors.len(),
+            parent_hash: self
+                .ancestors
+                .first()
+                .map(|parent| parent.loaded.integrity_hash.clone()),
+        }
     }
 
     pub fn mode(&self) -> Mode {
@@ -600,51 +802,51 @@ impl ContractEnforcer {
         &self.audit_log
     }
 
-    /// Re-read the pinned canonical path and compare its SHA-256 to load time.
-    /// Removal, content change, and a path swap all fail closed.
+    /// Check the contract and, for a delegated gate, every ancestor. A file
+    /// contract is re-read from its pinned canonical path and compared to its
+    /// load-time SHA-256; removal, content change and a path swap all fail
+    /// closed. A derived contract is compared to the hash it was derived with.
     pub fn verify_integrity(&self) -> Result<(), Error> {
-        let canonical = &self.loaded.contract_path;
-        let bytes = match std::fs::read(canonical) {
-            Ok(bytes) => bytes,
-            Err(_) => {
-                return Err(Error::tamper(format!(
-                    "Contract file '{}' was removed from disk after load, so it cannot be \
-                     verified (tampered state). Reload the contract or restart the agent to \
-                     recover.",
-                    canonical.display()
-                )));
-            }
-        };
-        let current = sha256::hex_digest(&bytes);
-        if current != self.loaded.integrity_hash {
-            return Err(Error::tamper(format!(
-                "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
-                 hash: {}. Reload the contract or restart the agent to recover.",
-                canonical.display(),
-                self.loaded.integrity_hash,
-                current
-            )));
+        verify_loaded(&self.loaded, self.derived)?;
+        for ancestor in &self.ancestors {
+            verify_loaded(&ancestor.loaded, ancestor.derived)?;
         }
-
-        // Reads always use the pinned canonical path; this second resolution is
-        // only there to detect a post-load symlink or path swap (T14).
-        let current_target = std::fs::canonicalize(&self.loaded.requested_path).map_err(|_| {
-            Error::tamper(format!(
-                "Contract path '{}' could not be resolved after load (T14 path swap): the \
-                 contract is in a tampered state. Reload the contract or restart the agent.",
-                self.loaded.requested_path.display()
-            ))
-        })?;
-        if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
-            return Err(Error::tamper(format!(
-                "Contract path '{}' now resolves to a different target than it was pinned to at \
-                 load time. A symlink or path swap was detected after load (T14), so the contract \
-                 is in a tampered state.",
-                self.loaded.requested_path.display()
-            )));
-        }
-
         Ok(())
+    }
+
+    fn display_name(&self) -> String {
+        let name = self.loaded.display_name();
+        if self.ancestors.is_empty() {
+            name
+        } else {
+            format!("{name} (delegated, depth {})", self.ancestors.len())
+        }
+    }
+
+    /// This contract's rules followed by every ancestor's, nearest first.
+    fn path_rules(&self) -> Vec<Rules<'_>> {
+        std::iter::once(self.rules())
+            .chain(
+                self.ancestors
+                    .iter()
+                    .map(|ancestor| Rules::new(&ancestor.loaded.contract, ancestor.loaded.mode)),
+            )
+            .collect()
+    }
+
+    /// Guardrails and ledger of every node on the path to the root, with the
+    /// number of levels above this gate.
+    fn path_limits(&self) -> Vec<(Guardrails, SharedLedger, usize)> {
+        let mut limits = Vec::new();
+        if let Some(guardrails) = &self.loaded.guardrails {
+            limits.push((guardrails.clone(), Arc::clone(&self.ledger), 0));
+        }
+        for (index, ancestor) in self.ancestors.iter().enumerate() {
+            if let Some(guardrails) = &ancestor.loaded.guardrails {
+                limits.push((guardrails.clone(), Arc::clone(&ancestor.ledger), index + 1));
+            }
+        }
+        limits
     }
 
     fn rules(&self) -> Rules<'_> {
@@ -694,7 +896,13 @@ impl ContractEnforcer {
             return Err(error);
         }
 
-        if !self.rules().is_action_declared(action_name, effective) {
+        // RFC 0009 §4.3: a delegated gate needs the action declared by
+        // itself and by every ancestor.
+        if !self
+            .path_rules()
+            .iter()
+            .all(|rules| rules.is_action_declared(action_name, effective))
+        {
             let suggestion = match effective {
                 EffectiveActionType::SideEffect => "side_effects",
                 EffectiveActionType::Permission => "permissions",
@@ -712,12 +920,18 @@ impl ContractEnforcer {
             );
             return Err(Error::undeclared(
                 action_name,
-                &self.loaded.display_name(),
+                &self.display_name(),
                 suggestion,
             ));
         }
 
-        let required_approvals = self.rules().required_approval_ids(action_name, effective);
+        // RFC 0009 §4.3: the approval duties of every ancestor still apply.
+        let mut required_approvals: BTreeMap<String, Json> = BTreeMap::new();
+        for rules in self.path_rules() {
+            for (canonical, config) in rules.required_approval_ids(action_name, effective) {
+                required_approvals.entry(canonical).or_insert(config);
+            }
+        }
         if let Some((_, config)) = required_approvals
             .iter()
             .find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))
@@ -813,13 +1027,19 @@ impl ContractEnforcer {
         );
     }
 
+    /// Record a gated attempt with every node on the path that has guardrails.
     fn record_guardrail_attempt(&mut self) -> Option<i64> {
-        self.loaded.guardrails.as_ref()?;
+        let limits = self.path_limits();
+        if limits.is_empty() {
+            return None;
+        }
         let moment = (self.clock)();
         let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-        let mut ledger = lock(&self.ledger);
-        ledger.attempts.retain(|attempt| *attempt >= cutoff);
-        ledger.attempts.push(moment);
+        for (_, ledger, _) in &limits {
+            let mut ledger = lock(ledger);
+            ledger.attempts.retain(|attempt| *attempt >= cutoff);
+            ledger.attempts.push(moment);
+        }
         Some(moment)
     }
 
@@ -849,14 +1069,24 @@ impl ContractEnforcer {
         moment: i64,
         timestamp: &str,
     ) -> Result<(), Error> {
-        let Some(guardrails) = self.loaded.guardrails.clone() else {
-            return Ok(());
+        let limits = self.path_limits();
+        // Messages for this gate's own limits are unchanged; an ancestor's
+        // limit says which level it belongs to.
+        let origin = |levels: usize| {
+            if levels == 0 {
+                String::new()
+            } else {
+                format!(" in the delegating contract {levels} level(s) up")
+            }
         };
 
-        if let Some(rate_limit) = &guardrails.rate_limit {
+        for (guardrails, ledger, levels) in &limits {
+            let Some(rate_limit) = &guardrails.rate_limit else {
+                continue;
+            };
             let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
             let attempts = {
-                let mut ledger = lock(&self.ledger);
+                let mut ledger = lock(ledger);
                 ledger.attempts.retain(|attempt| *attempt >= cutoff);
                 ledger.attempts.len()
             };
@@ -864,8 +1094,11 @@ impl ContractEnforcer {
                 let reason = format!(
                     "Guardrail 'rate_limit' denied action '{action_name}': \
                      max_calls_per_minute={} exceeded ({} gated attempts in the trailing {}s \
-                     window).",
-                    rate_limit.max_calls_per_minute, attempts, RATE_LIMIT_WINDOW_SECONDS
+                     window){}.",
+                    rate_limit.max_calls_per_minute,
+                    attempts,
+                    RATE_LIMIT_WINDOW_SECONDS,
+                    origin(*levels)
                 );
                 return Err(self.guardrail_denial(
                     action_name,
@@ -877,19 +1110,26 @@ impl ContractEnforcer {
             }
         }
 
-        if let Some(budgets) = &guardrails.budgets {
-            if action_type == EffectiveActionType::SideEffect {
+        if action_type == EffectiveActionType::SideEffect {
+            // A side effect is admitted only if every budget on the path has
+            // room, and is then charged to all of them (RFC 0009 §4.3).
+            for (guardrails, ledger, levels) in &limits {
+                let Some(budgets) = &guardrails.budgets else {
+                    continue;
+                };
                 let cutoff = moment - budgets.window_seconds * 1_000_000;
                 let admitted = {
-                    let mut ledger = lock(&self.ledger);
+                    let mut ledger = lock(ledger);
                     ledger.admissions.retain(|admission| *admission >= cutoff);
                     ledger.admissions.len()
                 };
                 if admitted as i64 >= budgets.side_effects_per_window {
                     let reason = format!(
                         "Guardrail 'budgets' denied action '{action_name}': \
-                         side_effects_per_window={} reached within window '{}'.",
-                        budgets.side_effects_per_window, budgets.window
+                         side_effects_per_window={} reached within window '{}'{}.",
+                        budgets.side_effects_per_window,
+                        budgets.window,
+                        origin(*levels)
                     );
                     return Err(self.guardrail_denial(
                         action_name,
@@ -899,7 +1139,11 @@ impl ContractEnforcer {
                         reason,
                     ));
                 }
-                lock(&self.ledger).admissions.push(moment);
+            }
+            for (guardrails, ledger, _) in &limits {
+                if guardrails.budgets.is_some() {
+                    lock(ledger).admissions.push(moment);
+                }
             }
         }
 
@@ -914,6 +1158,90 @@ impl ContractEnforcer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// RFC 0009 §4.3 step 2 is defence in depth: even if derivation produced
+    /// a child declaring more than its parent, the ancestor check denies it.
+    #[test]
+    fn a_faulty_derived_contract_cannot_exceed_its_parent() {
+        let directory = std::env::temp_dir().join(format!(
+            "scyvera-rs-unit-faulty-child-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("contract.yaml");
+        std::fs::write(
+            &path,
+            "version: 1.1\nsystem:\n  name: a\nlifecycle:\n  mode: request-response\n\
+             permissions: [\"mail:send\"]\nside_effects: []\n",
+        )
+        .unwrap();
+        let parent = ContractEnforcer::load(&path, Mode::Full).unwrap();
+        let mut child = parent
+            .delegate(&Json::from_pairs([(
+                "permissions",
+                Json::Array(vec![Json::String("mail:send".to_string())]),
+            )]))
+            .unwrap();
+
+        // Plant a declaration the parent does not have, with a matching hash.
+        let mut fields = child.loaded.contract.as_object().unwrap().clone();
+        fields.insert(
+            "permissions".to_string(),
+            Json::Array(vec![
+                Json::String("mail:send".to_string()),
+                Json::String("shell:exec".to_string()),
+            ]),
+        );
+        child.loaded.contract = Json::Object(fields);
+        child.loaded.integrity_hash =
+            sha256::hex_digest(compact(&child.loaded.contract).as_bytes());
+
+        assert!(child
+            .rules()
+            .is_action_declared("shell:exec", EffectiveActionType::Permission));
+        let outcome = child.decide("shell:exec", ActionType::Permission);
+        assert_eq!(outcome.decision, Decision::Denied);
+        assert!(outcome.error.unwrap().message().contains("not declared"));
+        assert_eq!(
+            child.decide("mail:send", ActionType::Permission).decision,
+            Decision::Allowed
+        );
+        let _ = std::fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn a_derived_contract_changed_in_memory_is_tampered() {
+        let directory = std::env::temp_dir().join(format!(
+            "scyvera-rs-unit-memory-tamper-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("contract.yaml");
+        std::fs::write(
+            &path,
+            "version: 1.1\nsystem:\n  name: a\nlifecycle:\n  mode: request-response\n\
+             permissions: [\"mail:send\"]\nside_effects: []\n",
+        )
+        .unwrap();
+        let parent = ContractEnforcer::load(&path, Mode::Full).unwrap();
+        let mut child = parent
+            .delegate(&Json::from_pairs::<[(&str, Json); 0], &str>([]))
+            .unwrap();
+        let mut fields = child.loaded.contract.as_object().unwrap().clone();
+        fields.insert(
+            "permissions".to_string(),
+            Json::Array(vec![Json::String("mail:send".to_string())]),
+        );
+        child.loaded.contract = Json::Object(fields);
+        let outcome = child.decide("mail:send", ActionType::Permission);
+        assert_eq!(outcome.decision, Decision::Denied);
+        assert!(outcome
+            .error
+            .unwrap()
+            .message()
+            .contains("modified in memory"));
+        let _ = std::fs::remove_dir_all(&directory);
+    }
 
     #[test]
     fn irreversible_phrases_are_token_matched() {
