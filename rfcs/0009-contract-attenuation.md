@@ -65,8 +65,9 @@ narrows by default.
 
 1. **Declarations.** Each restriction entry is resolved with the parent's own matcher. It must match
    at least one parent declaration, and all matched declarations must have the same canonical
-   identifier. The child receives that declaration narrowed to the matched action, in the parent's
-   form: a structured permission keeps its `resource` with only the matched action, a v1 service
+   identifier. The child receives every matched declaration (a parent may declare one identifier
+   twice, for example with and without a description), each narrowed to the matched action, in the
+   parent's form: a structured permission keeps its `resource` with only the matched action, a v1 service
    map keeps the matched pair, a string keeps the string, and a side effect is copied whole, so its
    `irreversible` flag and description stay. Duplicates collapse.
 2. **Approvals.** The child keeps all of the parent's `approvals` and `approval_points` unchanged and

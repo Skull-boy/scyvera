@@ -1,0 +1,13 @@
+{
+  "cases": 20000,
+  "count": 20000,
+  "delegations": 49816,
+  "delegations accepted": 22928,
+  "differences": 0,
+  "seed": 1,
+  "steps": 119190,
+  "steps ALLOWED": 28199,
+  "steps DENIED": 77892,
+  "steps PENDING": 6595,
+  "steps REFUSED": 6504
+}

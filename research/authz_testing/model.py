@@ -8,6 +8,10 @@ compared with, so it must not share their code.
 The model covers full and draft mode, declaration, approval, side-effect budget
 and rate limit. It assumes all steps of one scenario fall inside every time
 window, which holds because scenarios take milliseconds.
+
+``delegate`` and ``Tree`` add contract attenuation from RFC 0009 sections 4.1
+to 4.3: deriving a child contract, the cases that refuse delegation, and the
+decision of a child against itself and every ancestor with shared limits.
 """
 from __future__ import annotations
 
@@ -176,3 +180,154 @@ def expectation(outcomes: list[Outcome]) -> dict:
         if o.code
     ]
     return {"decisions": [o.decision for o in outcomes], "errors": errors}
+
+
+# --- RFC 0009: contract attenuation -------------------------------------------
+
+RESTRICTION_KEYS = ("permissions", "side_effects", "approvals", "guardrails")
+
+
+class Refused(Exception):
+    """Delegation refused (RFC 0009 section 4.2)."""
+
+
+def _narrowed_permissions(contract: dict) -> list[tuple[Declared, Any]]:
+    """Each permission declaration with the entry a child keeps for it: a string
+    stays a string, a service pair stays that pair alone, and a structured entry
+    keeps its resource with only the one action."""
+    out = []
+    for entry in contract.get("permissions", []):
+        found = permissions({"permissions": [entry]})
+        if isinstance(entry, str):
+            out += [(d, entry) for d in found]
+            continue
+        pairs = [(k, v) for k, v in entry.items() if k not in ("resource", "actions") and isinstance(v, str)]
+        for d, (key, value) in zip(found, pairs):
+            out.append((d, {key: value}))
+        resource = entry.get("resource")
+        scopes = entry.get("actions", []) if isinstance(resource, str) else []
+        for d, scope in zip(found[len(pairs):], scopes):
+            out.append((d, {"resource": resource, "actions": [scope]}))
+    return out
+
+
+def _resolve(entry: Any, declared: list[tuple[Declared, Any]], key: Any, what: str) -> list:
+    if not isinstance(entry, str):
+        raise Refused(f"{what} entries must be strings")
+    hits = [(d, kept) for d, kept in declared if key(entry) in d.spellings]
+    if not hits:
+        raise Refused(f"{what} {entry!r} is not declared by the parent")
+    if len({d.identity for d, _ in hits}) > 1:
+        raise Refused(f"{what} {entry!r} matches several parent declarations")
+    return [kept for _, kept in hits]
+
+
+def delegate(parent: dict, restriction: Any) -> dict:
+    """The child contract RFC 0009 section 4.1 derives, or ``Refused``."""
+    if not isinstance(restriction, dict):
+        raise Refused("a restriction must be a mapping")
+    unknown = set(restriction) - set(RESTRICTION_KEYS)
+    if unknown:
+        raise Refused(f"unknown restriction key {sorted(unknown)[0]!r}")
+    for key in ("permissions", "side_effects", "approvals"):
+        if not isinstance(restriction.get(key, []), list):
+            raise Refused(f"{key} must be a list")
+
+    child = {k: v for k, v in parent.items() if k not in ("permissions", "side_effects", "approvals", "guardrails")}
+    kept_permissions: list = []
+    for entry in restriction.get("permissions", []):
+        for kept in _resolve(entry, _narrowed_permissions(parent), squeeze, "permission"):
+            if kept not in kept_permissions:
+                kept_permissions.append(kept)
+    effects = [(d, d.source) for d in side_effects(parent)]
+    kept_effects: list = []
+    for entry in restriction.get("side_effects", []):
+        for kept in _resolve(entry, effects, fold, "side effect"):
+            if kept not in kept_effects:
+                kept_effects.append(kept)
+    child["permissions"], child["side_effects"] = kept_permissions, kept_effects
+
+    extra = restriction.get("approvals", [])
+    child["approvals"] = list(parent.get("approvals", [])) + list(extra)
+    declared = permissions(child) + side_effects(child)
+    for entry in extra:
+        target = entry if isinstance(entry, str) else entry.get("action") if isinstance(entry, dict) else None
+        if not isinstance(target, str) or not any(fold(target) in set(map(fold, d.spellings)) for d in declared):
+            raise Refused(f"approval {target!r} binds no child declaration")
+
+    if "guardrails" in restriction:
+        if parent.get("version") != 1.2:
+            raise Refused("guardrails need a version 1.2 parent")
+        mine, theirs = restriction["guardrails"], parent.get("guardrails", {})
+        budget, limit = mine.get("budgets"), theirs.get("budgets")
+        if budget and limit and budget.get("window") == limit.get("window") and (
+            budget["side_effects_per_window"] > limit["side_effects_per_window"]
+        ):
+            raise Refused("budget larger than the parent's")
+        rate, cap = mine.get("rate_limit"), theirs.get("rate_limit")
+        if rate and cap and rate["max_calls_per_minute"] > cap["max_calls_per_minute"]:
+            raise Refused("rate limit larger than the parent's")
+        child["guardrails"] = mine
+    return child
+
+
+class Tree:
+    """A root contract and the contracts delegated from it, with shared limits.
+
+    Node 0 is the root. ``add`` derives a child of an existing node, or records
+    ``None`` when delegation is refused.
+    """
+
+    def __init__(self, contract: dict, mode: str = "full") -> None:
+        self.gates: list[Gate | None] = [Gate(contract, mode)]
+        self.parent: list[int | None] = [None]
+
+    def add(self, parent: int, restriction: Any) -> int:
+        gate = self.gates[parent] if 0 <= parent < len(self.gates) else None
+        child = None
+        if gate is not None:
+            try:
+                child = Gate(delegate(gate.contract, restriction), gate.mode)
+            except Refused:
+                child = None
+        self.gates.append(child)
+        self.parent.append(parent if child is not None else None)
+        return len(self.gates) - 1
+
+    def path(self, node: int) -> list[Gate]:
+        out = []
+        current: int | None = node
+        while current is not None:
+            out.append(self.gates[current])
+            current = self.parent[current]
+        return out
+
+    def decide(self, node: int, action: str, kind: str, approve: bool = False) -> str:
+        """RFC 0009 section 4.3; ``REFUSED`` for a node that does not exist."""
+        if not 0 <= node < len(self.gates) or self.gates[node] is None:
+            return "REFUSED"
+        own = self.gates[node]
+        if approve:
+            own.approve(action)
+        kind = "permission" if kind == "read" else kind
+        path = self.path(node)
+        limited = [g for g in path if g.contract.get("version") == 1.2 and g.contract.get("guardrails")]
+        for g in limited:
+            g.calls += 1
+        matched = [g._matches(action, kind) for g in path]
+        if not all(matched):
+            return UNDECLARED.decision
+        needed = set().union(*(g._needs(action, m) for g, m in zip(path, matched)))
+        if needed - own.granted:
+            return PENDING.decision
+        for g in limited:
+            rate = g.contract["guardrails"].get("rate_limit", {}).get("max_calls_per_minute")
+            if rate is not None and g.calls > rate:
+                return OVER_RATE.decision
+        if kind == "side_effect":
+            budgeted = [g for g in limited if g.contract["guardrails"].get("budgets")]
+            if any(g.admitted >= g.contract["guardrails"]["budgets"]["side_effects_per_window"] for g in budgeted):
+                return OVER_BUDGET.decision
+            for g in budgeted:
+                g.admitted += 1
+        return ALLOWED.decision
