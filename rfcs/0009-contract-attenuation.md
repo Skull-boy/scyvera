@@ -119,6 +119,13 @@ For a child `C_c = attenuate(C_p, R)`:
 
 These replace Proposition 4 of the paper, which claimed the single-enforcer form of P3.
 
+P1 and P2 hold for the **gate**, which checks every ancestor. They do not all hold for a derived
+contract used on its own, without its ancestors. A name can be ambiguous in the parent: `comment`
+matches both `tasks:comment` and `mail:comment`, so the parent requires both approvals for it. A child
+that keeps only `mail:comment` reads `comment` as `mail:comment` alone, and its contract cannot state
+a duty for a side effect it does not declare. Property testing found this case (§6). In one process
+the ancestor check closes it; see open question 4.
+
 ## 5. Scope and exceptions
 
 - **Rust first.** The roadmap's principle 3 requires every runtime to pass the same vectors. This
@@ -133,7 +140,8 @@ These replace Proposition 4 of the paper, which claimed the single-enforcer form
 ## 6. Verification
 
 - Unit tests for each rule and each refusal in §4.2.
-- Property tests over seeded random contracts, restrictions and call sequences for P1 to P4.
+- Property tests over seeded random contracts, restrictions and call sequences for P1 to P4, for the
+  gate and, on names that are not ambiguous in the parent, for each derived contract on its own.
 - The independent reference model in `research/authz_testing/model.py` is extended with §4, and
   generated delegation trees are compared with the Rust decisions.
 - All 59 shared vectors and every existing test still pass, so a contract without delegation behaves
@@ -146,3 +154,7 @@ These replace Proposition 4 of the paper, which claimed the single-enforcer form
 2. Should the gate refuse, at load, an approval that names no declaration, as delegation already does?
    That is a semantics change for all runtimes and needs its own amendment and a vector-suite bump.
 3. Signed restrictions (Biscuit) for delegation across processes, R3.
+4. Before a derived contract can be used without its ancestors (R3), a name that is ambiguous in the
+   parent must not keep a wider meaning in the child. The options are to refuse such a delegation,
+   to emit the side effect in a form without the ambiguous alias, or to carry the parent's duty with
+   the restriction. This RFC does not choose yet.
