@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::contract::{field_array, load_contract_file, LoadedContract, Mode};
 use crate::errors::Error;
@@ -192,270 +193,19 @@ fn qualified_identifiers(resource: &str, action: &str) -> [String; 2] {
     ]
 }
 
-pub struct ContractEnforcer {
-    loaded: LoadedContract,
-    clock: Clock,
-    audit_log: Vec<AuditEntry>,
-    granted_approvals: BTreeSet<String>,
-    guardrail_attempts: Vec<i64>,
-    guardrail_admissions: Vec<i64>,
+/// The matching rules of one contract, without any session state.
+///
+/// A delegated child gate evaluates these rules for itself and for every
+/// ancestor (RFC 0009 §4.3), so they read only the contract and its mode.
+#[derive(Clone, Copy)]
+pub(crate) struct Rules<'a> {
+    contract: &'a Json,
+    mode: Mode,
 }
 
-impl ContractEnforcer {
-    pub fn load(path: &Path, mode: Mode) -> Result<ContractEnforcer, Error> {
-        ContractEnforcer::load_with_clock(path, mode, default_clock())
-    }
-
-    pub fn load_with_clock(
-        path: &Path,
-        mode: Mode,
-        clock: Clock,
-    ) -> Result<ContractEnforcer, Error> {
-        let loaded = load_contract_file(path, mode)?;
-        Ok(ContractEnforcer {
-            loaded,
-            clock,
-            audit_log: Vec::new(),
-            granted_approvals: std::collections::BTreeSet::new(),
-            guardrail_attempts: Vec::new(),
-            guardrail_admissions: Vec::new(),
-        })
-    }
-
-    pub fn mode(&self) -> Mode {
-        self.loaded.mode
-    }
-
-    pub fn contract(&self) -> &Json {
-        &self.loaded.contract
-    }
-
-    pub fn contract_path(&self) -> &Path {
-        &self.loaded.contract_path
-    }
-
-    pub fn integrity_hash(&self) -> &str {
-        &self.loaded.integrity_hash
-    }
-
-    pub fn guardrails(&self) -> Option<&Guardrails> {
-        self.loaded.guardrails.as_ref()
-    }
-
-    pub fn is_provisional(&self) -> bool {
-        self.loaded.is_provisional()
-    }
-
-    pub fn audit_log(&self) -> &[AuditEntry] {
-        &self.audit_log
-    }
-
-    /// Re-read the pinned canonical path and compare its SHA-256 to load time.
-    /// Removal, content change, and a path swap all fail closed.
-    pub fn verify_integrity(&self) -> Result<(), Error> {
-        let canonical = &self.loaded.contract_path;
-        let bytes = match std::fs::read(canonical) {
-            Ok(bytes) => bytes,
-            Err(_) => {
-                return Err(Error::tamper(format!(
-                    "Contract file '{}' was removed from disk after load, so it cannot be \
-                     verified (tampered state). Reload the contract or restart the agent to \
-                     recover.",
-                    canonical.display()
-                )));
-            }
-        };
-        let current = sha256::hex_digest(&bytes);
-        if current != self.loaded.integrity_hash {
-            return Err(Error::tamper(format!(
-                "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
-                 hash: {}. Reload the contract or restart the agent to recover.",
-                canonical.display(),
-                self.loaded.integrity_hash,
-                current
-            )));
-        }
-
-        // Reads always use the pinned canonical path; this second resolution is
-        // only there to detect a post-load symlink or path swap (T14).
-        let current_target = std::fs::canonicalize(&self.loaded.requested_path).map_err(|_| {
-            Error::tamper(format!(
-                "Contract path '{}' could not be resolved after load (T14 path swap): the \
-                 contract is in a tampered state. Reload the contract or restart the agent.",
-                self.loaded.requested_path.display()
-            ))
-        })?;
-        if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
-            return Err(Error::tamper(format!(
-                "Contract path '{}' now resolves to a different target than it was pinned to at \
-                 load time. A symlink or path swap was detected after load (T14), so the contract \
-                 is in a tampered state.",
-                self.loaded.requested_path.display()
-            )));
-        }
-
-        Ok(())
-    }
-
-    fn provisional(&self) -> bool {
-        self.loaded.mode == Mode::Draft
-    }
-
-    fn record(
-        &mut self,
-        timestamp: String,
-        action_name: &str,
-        action_type: &str,
-        decision: Decision,
-        reason: String,
-        field_reference: &str,
-    ) {
-        let provisional = self.provisional();
-        self.audit_log.push(AuditEntry {
-            timestamp,
-            action_name: action_name.to_string(),
-            action_type: action_type.to_string(),
-            decision,
-            reason,
-            contract_field_reference: field_reference.to_string(),
-            provisional,
-        });
-    }
-
-    /// Gate one action. Denial and pending are returned as native errors.
-    pub fn enforce(&mut self, action_name: &str, action_type: ActionType) -> Result<(), Error> {
-        let effective = action_type.effective();
-        let moment = self.record_guardrail_attempt();
-        let now = moment.map(timestamp_for).unwrap_or_else(time::now_iso8601);
-
-        if let Err(error) = self.verify_integrity() {
-            self.record(
-                now,
-                action_name,
-                effective.as_str(),
-                Decision::Denied,
-                "Contract was tampered with; gate denied.".to_string(),
-                "integrity_hash",
-            );
-            return Err(error);
-        }
-
-        if !self.is_action_declared(action_name, effective) {
-            let suggestion = match effective {
-                EffectiveActionType::SideEffect => "side_effects",
-                EffectiveActionType::Permission => "permissions",
-            };
-            self.record(
-                now.clone(),
-                action_name,
-                effective.as_str(),
-                Decision::Denied,
-                format!(
-                    "Action '{action_name}' is not declared in '{}s'.",
-                    effective.as_str()
-                ),
-                suggestion,
-            );
-            return Err(Error::undeclared(
-                action_name,
-                &self.loaded.display_name(),
-                suggestion,
-            ));
-        }
-
-        let required_approvals = self.required_approval_ids(action_name, effective);
-        if let Some((_, config)) = required_approvals
-            .iter()
-            .find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))
-        {
-            let implied = config
-                .get("source")
-                .and_then(Json::as_str)
-                .is_some_and(|source| source == "implicit-irreversible");
-            let pending_reason = if implied {
-                "Action requires human confirmation prior to execution (irreversible in draft \
-                 mode)."
-            } else {
-                "Action requires human confirmation prior to execution."
-            };
-            self.record(
-                now.clone(),
-                action_name,
-                effective.as_str(),
-                Decision::Pending,
-                pending_reason.to_string(),
-                "approval_points / approvals",
-            );
-            return Err(Error::approval_pending(action_name, config));
-        }
-
-        if let Some(moment) = moment {
-            self.enforce_guardrails(action_name, effective, moment, &now)?;
-        }
-
-        self.record(
-            now,
-            action_name,
-            effective.as_str(),
-            Decision::Allowed,
-            format!("Action '{action_name}' matched declared contract specification."),
-            match effective {
-                EffectiveActionType::SideEffect => "side_effects",
-                EffectiveActionType::Permission => "permissions",
-            },
-        );
-        Ok(())
-    }
-
-    /// Gate one action and return the decision instead of propagating denial.
-    ///
-    /// Approval maps to `PENDING`; declaration, integrity, and guardrail
-    /// failures map to `DENIED`, which is the same shape as the reference
-    /// (`GuardrailViolationError` is a `ContractViolationError` there).
-    pub fn decide(&mut self, action_name: &str, action_type: ActionType) -> Outcome {
-        match self.enforce(action_name, action_type) {
-            Ok(()) => Outcome {
-                decision: Decision::Allowed,
-                error: None,
-            },
-            Err(error) => {
-                let decision = match &error {
-                    Error::ApprovalPending { .. } => Decision::Pending,
-                    _ => Decision::Denied,
-                };
-                Outcome {
-                    decision,
-                    error: Some(error),
-                }
-            }
-        }
-    }
-
-    pub fn approve(&mut self, action_name: &str, token: &str) {
-        let clean = action_name.trim().to_string();
-        // Canonicalize the approved spelling to every declaration it names, so
-        // approving "notify", "mailbox:notify", or "mailbox.notify" grants the
-        // same requirement (GHSA-525c-rqqr-5hc9).
-        let mut targets: BTreeSet<String> = BTreeSet::new();
-        for (canonical, _) in self.side_effect_actions(&clean) {
-            targets.insert(canonical);
-        }
-        for (canonical, _) in self.permission_actions(&clean) {
-            targets.insert(canonical);
-        }
-        if targets.is_empty() {
-            targets.insert(clean.clone());
-        }
-        self.granted_approvals.extend(targets);
-        let timestamp = time::now_iso8601();
-        self.record(
-            timestamp,
-            &clean,
-            "approval",
-            Decision::Allowed,
-            format!("Human approval granted manually with token='{token}'."),
-            "approval_points / approvals",
-        );
+impl<'a> Rules<'a> {
+    pub(crate) fn new(contract: &'a Json, mode: Mode) -> Rules<'a> {
+        Rules { contract, mode }
     }
 
     fn is_action_declared(&self, action_name: &str, action_type: EffectiveActionType) -> bool {
@@ -473,7 +223,7 @@ impl ContractEnforcer {
         let clean = action_name.trim();
         let mut matches = Vec::new();
 
-        for permission in field_array(&self.loaded.contract, "permissions") {
+        for permission in field_array(self.contract, "permissions") {
             match permission {
                 Json::String(text) => {
                     if same_action(clean, text) {
@@ -595,7 +345,7 @@ impl ContractEnforcer {
         let key = identifier_key(action_name);
         let mut matches = Vec::new();
 
-        for side_effect in field_array(&self.loaded.contract, "side_effects") {
+        for side_effect in field_array(self.contract, "side_effects") {
             let Some((canonical, aliases)) = Self::side_effect_identifiers(side_effect) else {
                 continue;
             };
@@ -609,11 +359,11 @@ impl ContractEnforcer {
 
     /// RFC 0005 §4.3 requires the irreversible check to use exactly the gate's
     /// side-effect matching algorithm, so this is the single implementation.
-    fn matching_side_effect_declarations<'a>(&'a self, action_name: &str) -> Vec<&'a Json> {
+    fn matching_side_effect_declarations(&self, action_name: &str) -> Vec<&'a Json> {
         let key = identifier_key(action_name);
         let mut matches = Vec::new();
 
-        for side_effect in field_array(&self.loaded.contract, "side_effects") {
+        for side_effect in field_array(self.contract, "side_effects") {
             let Some((_, aliases)) = Self::side_effect_identifiers(side_effect) else {
                 continue;
             };
@@ -695,7 +445,7 @@ impl ContractEnforcer {
 
         let mut required: BTreeMap<String, Json> = BTreeMap::new();
 
-        for point in field_array(&self.loaded.contract, "approval_points") {
+        for point in field_array(self.contract, "approval_points") {
             if let Json::String(text) = point {
                 Self::insert_approval_targets(
                     &mut required,
@@ -710,7 +460,7 @@ impl ContractEnforcer {
             }
         }
 
-        for approval in field_array(&self.loaded.contract, "approvals") {
+        for approval in field_array(self.contract, "approvals") {
             match approval {
                 Json::String(text) => {
                     Self::insert_approval_targets(
@@ -746,7 +496,7 @@ impl ContractEnforcer {
         // human approval gate even when the draft declares no approval points
         // or approvals at all. An explicit matching approval above wins.
         if required.is_empty()
-            && self.mode() == Mode::Draft
+            && self.mode == Mode::Draft
             && self.is_action_irreversible(action_name)
         {
             let mut ids: BTreeSet<String> = self
@@ -772,13 +522,304 @@ impl ContractEnforcer {
 
         required
     }
+}
+
+/// Guardrail counters of one contract node, in microseconds since the epoch.
+///
+/// The ledger is shared with every contract delegated from this node, so a
+/// side effect admitted anywhere below it is counted here too (RFC 0009 §4.3).
+#[derive(Debug, Default)]
+pub(crate) struct Ledger {
+    pub(crate) attempts: Vec<i64>,
+    pub(crate) admissions: Vec<i64>,
+}
+
+pub(crate) type SharedLedger = Arc<Mutex<Ledger>>;
+
+/// Lock a ledger. A poisoned lock only means another thread panicked while
+/// holding it; the counters stay valid, so the gate keeps counting.
+pub(crate) fn lock(ledger: &SharedLedger) -> MutexGuard<'_, Ledger> {
+    ledger
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+pub struct ContractEnforcer {
+    loaded: LoadedContract,
+    clock: Arc<dyn Fn() -> i64 + Send + Sync>,
+    audit_log: Vec<AuditEntry>,
+    granted_approvals: BTreeSet<String>,
+    ledger: SharedLedger,
+}
+
+impl ContractEnforcer {
+    pub fn load(path: &Path, mode: Mode) -> Result<ContractEnforcer, Error> {
+        ContractEnforcer::load_with_clock(path, mode, default_clock())
+    }
+
+    pub fn load_with_clock(
+        path: &Path,
+        mode: Mode,
+        clock: Clock,
+    ) -> Result<ContractEnforcer, Error> {
+        let loaded = load_contract_file(path, mode)?;
+        Ok(ContractEnforcer {
+            loaded,
+            clock: Arc::from(clock),
+            audit_log: Vec::new(),
+            granted_approvals: BTreeSet::new(),
+            ledger: SharedLedger::default(),
+        })
+    }
+
+    pub fn mode(&self) -> Mode {
+        self.loaded.mode
+    }
+
+    pub fn contract(&self) -> &Json {
+        &self.loaded.contract
+    }
+
+    pub fn contract_path(&self) -> &Path {
+        &self.loaded.contract_path
+    }
+
+    pub fn integrity_hash(&self) -> &str {
+        &self.loaded.integrity_hash
+    }
+
+    pub fn guardrails(&self) -> Option<&Guardrails> {
+        self.loaded.guardrails.as_ref()
+    }
+
+    pub fn is_provisional(&self) -> bool {
+        self.loaded.is_provisional()
+    }
+
+    pub fn audit_log(&self) -> &[AuditEntry] {
+        &self.audit_log
+    }
+
+    /// Re-read the pinned canonical path and compare its SHA-256 to load time.
+    /// Removal, content change, and a path swap all fail closed.
+    pub fn verify_integrity(&self) -> Result<(), Error> {
+        let canonical = &self.loaded.contract_path;
+        let bytes = match std::fs::read(canonical) {
+            Ok(bytes) => bytes,
+            Err(_) => {
+                return Err(Error::tamper(format!(
+                    "Contract file '{}' was removed from disk after load, so it cannot be \
+                     verified (tampered state). Reload the contract or restart the agent to \
+                     recover.",
+                    canonical.display()
+                )));
+            }
+        };
+        let current = sha256::hex_digest(&bytes);
+        if current != self.loaded.integrity_hash {
+            return Err(Error::tamper(format!(
+                "Contract file '{}' has been tampered with on disk! Load-time hash: {}, Current \
+                 hash: {}. Reload the contract or restart the agent to recover.",
+                canonical.display(),
+                self.loaded.integrity_hash,
+                current
+            )));
+        }
+
+        // Reads always use the pinned canonical path; this second resolution is
+        // only there to detect a post-load symlink or path swap (T14).
+        let current_target = std::fs::canonicalize(&self.loaded.requested_path).map_err(|_| {
+            Error::tamper(format!(
+                "Contract path '{}' could not be resolved after load (T14 path swap): the \
+                 contract is in a tampered state. Reload the contract or restart the agent.",
+                self.loaded.requested_path.display()
+            ))
+        })?;
+        if crate::contract::strip_verbatim(current_target).as_path() != canonical.as_path() {
+            return Err(Error::tamper(format!(
+                "Contract path '{}' now resolves to a different target than it was pinned to at \
+                 load time. A symlink or path swap was detected after load (T14), so the contract \
+                 is in a tampered state.",
+                self.loaded.requested_path.display()
+            )));
+        }
+
+        Ok(())
+    }
+
+    fn rules(&self) -> Rules<'_> {
+        Rules::new(&self.loaded.contract, self.loaded.mode)
+    }
+
+    fn provisional(&self) -> bool {
+        self.loaded.mode == Mode::Draft
+    }
+
+    fn record(
+        &mut self,
+        timestamp: String,
+        action_name: &str,
+        action_type: &str,
+        decision: Decision,
+        reason: String,
+        field_reference: &str,
+    ) {
+        let provisional = self.provisional();
+        self.audit_log.push(AuditEntry {
+            timestamp,
+            action_name: action_name.to_string(),
+            action_type: action_type.to_string(),
+            decision,
+            reason,
+            contract_field_reference: field_reference.to_string(),
+            provisional,
+        });
+    }
+
+    /// Gate one action. Denial and pending are returned as native errors.
+    pub fn enforce(&mut self, action_name: &str, action_type: ActionType) -> Result<(), Error> {
+        let effective = action_type.effective();
+        let moment = self.record_guardrail_attempt();
+        let now = moment.map(timestamp_for).unwrap_or_else(time::now_iso8601);
+
+        if let Err(error) = self.verify_integrity() {
+            self.record(
+                now,
+                action_name,
+                effective.as_str(),
+                Decision::Denied,
+                "Contract was tampered with; gate denied.".to_string(),
+                "integrity_hash",
+            );
+            return Err(error);
+        }
+
+        if !self.rules().is_action_declared(action_name, effective) {
+            let suggestion = match effective {
+                EffectiveActionType::SideEffect => "side_effects",
+                EffectiveActionType::Permission => "permissions",
+            };
+            self.record(
+                now.clone(),
+                action_name,
+                effective.as_str(),
+                Decision::Denied,
+                format!(
+                    "Action '{action_name}' is not declared in '{}s'.",
+                    effective.as_str()
+                ),
+                suggestion,
+            );
+            return Err(Error::undeclared(
+                action_name,
+                &self.loaded.display_name(),
+                suggestion,
+            ));
+        }
+
+        let required_approvals = self.rules().required_approval_ids(action_name, effective);
+        if let Some((_, config)) = required_approvals
+            .iter()
+            .find(|(canonical, _)| !self.granted_approvals.contains(canonical.as_str()))
+        {
+            let implied = config
+                .get("source")
+                .and_then(Json::as_str)
+                .is_some_and(|source| source == "implicit-irreversible");
+            let pending_reason = if implied {
+                "Action requires human confirmation prior to execution (irreversible in draft \
+                 mode)."
+            } else {
+                "Action requires human confirmation prior to execution."
+            };
+            self.record(
+                now.clone(),
+                action_name,
+                effective.as_str(),
+                Decision::Pending,
+                pending_reason.to_string(),
+                "approval_points / approvals",
+            );
+            return Err(Error::approval_pending(action_name, config));
+        }
+
+        if let Some(moment) = moment {
+            self.enforce_guardrails(action_name, effective, moment, &now)?;
+        }
+
+        self.record(
+            now,
+            action_name,
+            effective.as_str(),
+            Decision::Allowed,
+            format!("Action '{action_name}' matched declared contract specification."),
+            match effective {
+                EffectiveActionType::SideEffect => "side_effects",
+                EffectiveActionType::Permission => "permissions",
+            },
+        );
+        Ok(())
+    }
+
+    /// Gate one action and return the decision instead of propagating denial.
+    ///
+    /// Approval maps to `PENDING`; declaration, integrity, and guardrail
+    /// failures map to `DENIED`, which is the same shape as the reference
+    /// (`GuardrailViolationError` is a `ContractViolationError` there).
+    pub fn decide(&mut self, action_name: &str, action_type: ActionType) -> Outcome {
+        match self.enforce(action_name, action_type) {
+            Ok(()) => Outcome {
+                decision: Decision::Allowed,
+                error: None,
+            },
+            Err(error) => {
+                let decision = match &error {
+                    Error::ApprovalPending { .. } => Decision::Pending,
+                    _ => Decision::Denied,
+                };
+                Outcome {
+                    decision,
+                    error: Some(error),
+                }
+            }
+        }
+    }
+
+    pub fn approve(&mut self, action_name: &str, token: &str) {
+        let clean = action_name.trim().to_string();
+        // Canonicalize the approved spelling to every declaration it names, so
+        // approving "notify", "mailbox:notify", or "mailbox.notify" grants the
+        // same requirement (GHSA-525c-rqqr-5hc9).
+        let mut targets: BTreeSet<String> = BTreeSet::new();
+        let rules = self.rules();
+        for (canonical, _) in rules.side_effect_actions(&clean) {
+            targets.insert(canonical);
+        }
+        for (canonical, _) in rules.permission_actions(&clean) {
+            targets.insert(canonical);
+        }
+        if targets.is_empty() {
+            targets.insert(clean.clone());
+        }
+        self.granted_approvals.extend(targets);
+        let timestamp = time::now_iso8601();
+        self.record(
+            timestamp,
+            &clean,
+            "approval",
+            Decision::Allowed,
+            format!("Human approval granted manually with token='{token}'."),
+            "approval_points / approvals",
+        );
+    }
 
     fn record_guardrail_attempt(&mut self) -> Option<i64> {
         self.loaded.guardrails.as_ref()?;
         let moment = (self.clock)();
         let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-        self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);
-        self.guardrail_attempts.push(moment);
+        let mut ledger = lock(&self.ledger);
+        ledger.attempts.retain(|attempt| *attempt >= cutoff);
+        ledger.attempts.push(moment);
         Some(moment)
     }
 
@@ -814,15 +855,17 @@ impl ContractEnforcer {
 
         if let Some(rate_limit) = &guardrails.rate_limit {
             let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-            self.guardrail_attempts.retain(|attempt| *attempt >= cutoff);
-            if self.guardrail_attempts.len() as i64 > rate_limit.max_calls_per_minute {
+            let attempts = {
+                let mut ledger = lock(&self.ledger);
+                ledger.attempts.retain(|attempt| *attempt >= cutoff);
+                ledger.attempts.len()
+            };
+            if attempts as i64 > rate_limit.max_calls_per_minute {
                 let reason = format!(
                     "Guardrail 'rate_limit' denied action '{action_name}': \
                      max_calls_per_minute={} exceeded ({} gated attempts in the trailing {}s \
                      window).",
-                    rate_limit.max_calls_per_minute,
-                    self.guardrail_attempts.len(),
-                    RATE_LIMIT_WINDOW_SECONDS
+                    rate_limit.max_calls_per_minute, attempts, RATE_LIMIT_WINDOW_SECONDS
                 );
                 return Err(self.guardrail_denial(
                     action_name,
@@ -837,9 +880,12 @@ impl ContractEnforcer {
         if let Some(budgets) = &guardrails.budgets {
             if action_type == EffectiveActionType::SideEffect {
                 let cutoff = moment - budgets.window_seconds * 1_000_000;
-                self.guardrail_admissions
-                    .retain(|admission| *admission >= cutoff);
-                if self.guardrail_admissions.len() as i64 >= budgets.side_effects_per_window {
+                let admitted = {
+                    let mut ledger = lock(&self.ledger);
+                    ledger.admissions.retain(|admission| *admission >= cutoff);
+                    ledger.admissions.len()
+                };
+                if admitted as i64 >= budgets.side_effects_per_window {
                     let reason = format!(
                         "Guardrail 'budgets' denied action '{action_name}': \
                          side_effects_per_window={} reached within window '{}'.",
@@ -853,7 +899,7 @@ impl ContractEnforcer {
                         reason,
                     ));
                 }
-                self.guardrail_admissions.push(moment);
+                lock(&self.ledger).admissions.push(moment);
             }
         }
 
