@@ -28,12 +28,18 @@ Usage:
       --action <name> --action-type <permission|side_effect|read> \\
       [--approve] [--token <text>] [--audit]
   scyvera-rs validate <contract.yaml>
+  scyvera-rs token verify --contract <root.yaml> --key-file <file> <token|->
   scyvera-rs --version
   scyvera-rs --help
 
 Categories: contract-model, gate-decision, trace-roundtrip
 
 Exit codes: 0 pass/allowed, 1 failure/denied/pending, 2 usage/config.
+
+`token verify` (experimental, RFC 0010) checks a delegation token against the
+root contract: signature, expiry, root hash and every derived level. It prints
+the chain but never the signature or the key. `-` reads the token from stdin.
+Tokens are issued through the library, whose gates keep the budget ledger.
 
 `lint`, `check`, and `audit` are Python-owned in this release: the audit rule
 registry is not part of the cross-runtime surface (RFC 0005 section 6.10), and
@@ -64,6 +70,7 @@ pub fn run(mut args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i
         "vectors" => run_vectors(args, out, err),
         "gate" => run_gate(args, out, err),
         "validate" => run_validate(args, out, err),
+        "token" => run_token(args, out, err),
         "lint" | "check" | "audit" => {
             let _ = writeln!(
                 err,
@@ -322,6 +329,108 @@ fn run_validate(mut args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write)
             } else {
                 1
             }
+        }
+    }
+}
+
+fn run_token(mut args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    use crate::enforcer::ContractEnforcer;
+    use crate::token::{decode, TokenKey};
+
+    if args.first().map(String::as_str) != Some("verify") {
+        return usage_error(&Error::usage("token supports one subcommand: verify"), err);
+    }
+    args.remove(0);
+    let (contract, key_file) = match (
+        take_option(&mut args, "--contract"),
+        take_option(&mut args, "--key-file"),
+    ) {
+        (Ok(Some(contract)), Ok(Some(key_file))) => {
+            (PathBuf::from(contract), PathBuf::from(key_file))
+        }
+        (Err(error), _) | (_, Err(error)) => return usage_error(&error, err),
+        _ => {
+            return usage_error(
+                &Error::usage("token verify requires --contract and --key-file"),
+                err,
+            )
+        }
+    };
+    if args.len() != 1 {
+        return usage_error(
+            &Error::usage("token verify takes exactly one token, or -"),
+            err,
+        );
+    }
+    let token = if args[0] == "-" {
+        let mut text = String::new();
+        if let Err(error) = std::io::Read::read_to_string(&mut std::io::stdin(), &mut text) {
+            write_line(err, &format!("scyvera-rs: cannot read the token: {error}"));
+            return 2;
+        }
+        text
+    } else {
+        args.remove(0)
+    };
+    let key = match TokenKey::from_file(&key_file) {
+        Ok(key) => key,
+        Err(error) => {
+            write_line(err, &format!("scyvera-rs: {}", error.message()));
+            return 2;
+        }
+    };
+    let checked = decode(&token, &key).and_then(|body| {
+        ContractEnforcer::from_token(&contract, &token, &key, None).map(|gate| (body, gate))
+    });
+    match checked {
+        Ok((body, gate)) => {
+            write_line(out, &format!("PASS  token {}", body.token_id));
+            write_line(out, &format!("      key      {}", body.kid));
+            write_line(
+                out,
+                &format!("      root     {} ({})", body.root, contract.display()),
+            );
+            write_line(out, &format!("      mode     {}", body.mode.as_str()));
+            write_line(
+                out,
+                &format!(
+                    "      expires  {}",
+                    crate::time::iso8601_from_unix(body.expires_at(), 0)
+                ),
+            );
+            for (index, block) in body.blocks.iter().enumerate() {
+                let lease = block
+                    .lease
+                    .map_or_else(|| "no lease".to_string(), |lease| format!("lease {lease}"));
+                write_line(
+                    out,
+                    &format!(
+                        "      level {}  {}  {}",
+                        index + 1,
+                        crate::json::compact(&block.restriction),
+                        lease
+                    ),
+                );
+            }
+            let declared = |key: &str| {
+                gate.contract()
+                    .get(key)
+                    .map_or_else(|| "[]".to_string(), crate::json::compact)
+            };
+            write_line(
+                out,
+                &format!("      child permissions   {}", declared("permissions")),
+            );
+            write_line(
+                out,
+                &format!("      child side effects  {}", declared("side_effects")),
+            );
+            0
+        }
+        Err(error) => {
+            write_line(err, "FAIL  token");
+            write_line(err, &format!("      {}", error.message()));
+            1
         }
     }
 }
