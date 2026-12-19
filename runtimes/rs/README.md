@@ -183,6 +183,59 @@ RFC's properties on seeded random trees (`SCYVERA_PROPS_CASES` for a longer run)
 and `research/authz_testing/delegation_check.py` compares the gate with an
 independent model.
 
+## Signed delegation tokens (experimental, RFC 0010)
+
+A delegation can be carried to another process as an HMAC-SHA256 signed token.
+Like delegation itself, this is Rust-only and experimental. See
+[RFC 0010](../../rfcs/0010-signed-delegation-tokens.md).
+
+```rust
+use std::path::Path;
+use scyvera_rs::enforcer::ContractEnforcer;
+use scyvera_rs::{json, Mode, TokenKey};
+
+// Issuing process: holds the root contract and the key.
+let key = TokenKey::from_file(Path::new("token.key"))?; // at least 32 bytes, owner-only
+let mut triage = ContractEnforcer::load(Path::new("contract.yaml"), Mode::Full)?;
+let restriction = json::parse(r#"{"side_effects": ["label"]}"#).expect("valid JSON");
+let token = triage.issue_token(&restriction, &key, Some(2), 300)?; // lease 2, 5 minutes
+
+// Receiving process: loads the same root contract and key itself.
+let mut labeler = ContractEnforcer::from_token(
+    Path::new("contract.yaml"),
+    &token,
+    &key,
+    Some(Path::new("redeemed")), // optional, an existing directory: accept each token once
+)?;
+```
+
+- The token names the root contract by its SHA-256 and lists each delegation
+  level. The receiver loads the root itself and re-derives every level with
+  RFC 0009, so a token can never grant more than the contracts allow.
+- Only key holders can issue or extend a token. A changed token, a token signed
+  with another key, a token for another contract, and an expired token are all
+  refused. Expiry is capped at the issuer's own expiry.
+- **Leases.** If any gate on the issuer's path has a side-effect budget, the
+  token must carry a lease: that many side effects are reserved in every budget
+  on the path until the token expires, and the receiving gate allows at most that
+  many. Budgets therefore hold across processes, provided each token is redeemed
+  once; the redemption directory enforces that on one machine.
+- Rate limits are counted per process.
+- Keep the key out of logs and command lines. Its `Debug` output shows only the
+  key id.
+
+`scyvera-rs token verify --contract <root.yaml> --key-file <file> <token|->`
+checks a token without running anything and prints its levels and leases, never
+the signature or the key. `-` reads the token from stdin. Exit codes: `0` pass,
+`1` refused, `2` usage or I/O error.
+
+`cargo run --example tokens` runs a triage agent that issues a label-only token
+into a temporary directory and prints the commands that start each helper as its
+own process: the lease stops the first worker, a second copy is refused as
+already redeemed, and a changed token is refused. `tests/token_props.rs` checks the RFC's properties on seeded
+random cases, and `research/authz_testing/token_check.py` compares the tokens and
+decisions with an independent model that also verifies every signature.
+
 ## Trace
 
 `TraceLog::from_jsonl` is fail-closed: unknown or missing fields, a non-boolean

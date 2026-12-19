@@ -22,6 +22,7 @@
 //!   ignored.
 
 pub mod attenuate;
+pub mod base64url;
 pub mod cli;
 pub mod contract;
 pub mod enforcer;
@@ -31,6 +32,7 @@ pub mod json;
 pub mod schema;
 pub mod sha256;
 pub mod time;
+pub mod token;
 pub mod trace;
 pub mod vectors;
 pub mod yaml;
@@ -39,6 +41,7 @@ pub use contract::{load_contract_file, LoadedContract, Mode};
 pub use enforcer::{ActionType, AuditEntry, ContractEnforcer, Decision, Delegation, Outcome};
 pub use errors::{Error, ValidationIssue};
 pub use json::Json;
+pub use token::{TokenBody, TokenKey};
 pub use trace::{TraceEntry, TraceLog};
 
 /// Package version, printed by `scyvera-rs --version`.

@@ -12,6 +12,9 @@ window, which holds because scenarios take milliseconds.
 ``delegate`` and ``Tree`` add contract attenuation from RFC 0009 sections 4.1
 to 4.3: deriving a child contract, the cases that refuse delegation, and the
 decision of a child against itself and every ancestor with shared limits.
+``Tree.issue`` and ``Tree.accept`` add RFC 0010 tokens: leases reserved in the
+issuer's budgets, and a receiving gate re-derived from the root. Signatures are
+outside the model; a token here is its chain of restrictions and its lease.
 """
 from __future__ import annotations
 
@@ -107,6 +110,11 @@ class Gate:
         self.contract, self.mode = contract, mode
         self.granted: set[str] = set()
         self.calls = self.admitted = 0
+        # RFC 0010: a level re-derived from a token counts no budget here; a
+        # token gate holds a lease; leases issued from a gate are reserved.
+        self.remote = False
+        self.lease: int | None = None
+        self.lease_used = self.reserved = 0
 
     def _matches(self, action: str, kind: str) -> list[Declared]:
         if kind == "side_effect":
@@ -279,11 +287,17 @@ class Tree:
     """
 
     def __init__(self, contract: dict, mode: str = "full") -> None:
+        self.root, self.mode = contract, mode
         self.gates: list[Gate | None] = [Gate(contract, mode)]
         self.parent: list[int | None] = [None]
+        self.chain: list[list[Any]] = [[]]
+        self.redeemed: set[int] = set()
+
+    def _live(self, node: int) -> Gate | None:
+        return self.gates[node] if 0 <= node < len(self.gates) else None
 
     def add(self, parent: int, restriction: Any) -> int:
-        gate = self.gates[parent] if 0 <= parent < len(self.gates) else None
+        gate = self._live(parent)
         child = None
         if gate is not None:
             try:
@@ -292,7 +306,59 @@ class Tree:
                 child = None
         self.gates.append(child)
         self.parent.append(parent if child is not None else None)
+        self.chain.append(self.chain[parent] + [restriction] if child is not None else [])
         return len(self.gates) - 1
+
+    @staticmethod
+    def _budget(gate: Gate) -> int | None:
+        rails = gate.contract.get("guardrails", {}) if gate.contract.get("version") == 1.2 else {}
+        budget = rails.get("budgets", {}).get("side_effects_per_window")
+        return None if gate.remote else budget
+
+    def issue(self, node: int, restriction: Any, lease: int | None) -> dict | None:
+        """RFC 0010 section 4.1: a token, or ``None`` when issuing is refused."""
+        gate = self._live(node)
+        if gate is None:
+            return None
+        try:
+            delegate(gate.contract, restriction)
+        except Refused:
+            return None
+        path = self.path(node)
+        if lease is None and any(g.lease is not None or self._budget(g) is not None for g in path):
+            return None
+        reserve = lease or 0
+        for g in path:
+            if g.lease is not None and g.lease_used + reserve > g.lease:
+                return None
+            budget = self._budget(g)
+            if budget is not None and g.admitted + g.reserved + reserve > budget:
+                return None
+        for g in path:
+            if g.lease is not None:
+                g.lease_used += reserve
+            if self._budget(g) is not None:
+                g.reserved += reserve
+        return {"chain": self.chain[node] + [restriction], "lease": lease}
+
+    def accept(self, token: dict | None, number: int) -> int | None:
+        """RFC 0010 section 4.2, once per token: the new node, or ``None``."""
+        if token is None or number in self.redeemed:
+            return None
+        self.redeemed.add(number)
+        current = len(self.gates)
+        self.gates.append(Gate(self.root, self.mode))
+        self.parent.append(None)
+        self.chain.append([])
+        for restriction in token["chain"]:
+            self.gates[current].remote = True
+            child = self.add(current, restriction)
+            if self.gates[child] is None:
+                return None
+            current = child
+        self.gates[current].lease = token["lease"]
+        self.chain[current] = list(token["chain"])
+        return current
 
     def path(self, node: int) -> list[Gate]:
         out = []
@@ -311,7 +377,10 @@ class Tree:
             own.approve(action)
         kind = "permission" if kind == "read" else kind
         path = self.path(node)
-        limited = [g for g in path if g.contract.get("version") == 1.2 and g.contract.get("guardrails")]
+        limited = [
+            g for g in path
+            if (g.contract.get("version") == 1.2 and g.contract.get("guardrails")) or g.lease is not None
+        ]
         for g in limited:
             g.calls += 1
         matched = [g._matches(action, kind) for g in path]
@@ -321,13 +390,18 @@ class Tree:
         if needed - own.granted:
             return PENDING.decision
         for g in limited:
-            rate = g.contract["guardrails"].get("rate_limit", {}).get("max_calls_per_minute")
+            rate = g.contract.get("guardrails", {}).get("rate_limit", {}).get("max_calls_per_minute")
             if rate is not None and g.calls > rate:
                 return OVER_RATE.decision
         if kind == "side_effect":
-            budgeted = [g for g in limited if g.contract["guardrails"].get("budgets")]
-            if any(g.admitted >= g.contract["guardrails"]["budgets"]["side_effects_per_window"] for g in budgeted):
+            budgeted = [g for g in limited if self._budget(g) is not None]
+            leased = [g for g in limited if g.lease is not None]
+            if any(g.admitted + g.reserved >= self._budget(g) for g in budgeted) or any(
+                g.lease_used >= g.lease for g in leased
+            ):
                 return OVER_BUDGET.decision
             for g in budgeted:
                 g.admitted += 1
+            for g in leased:
+                g.lease_used += 1
         return ALLOWED.decision

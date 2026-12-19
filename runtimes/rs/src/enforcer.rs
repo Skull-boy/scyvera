@@ -98,7 +98,7 @@ pub struct Outcome {
 /// Microseconds since the Unix epoch.
 pub type Clock = Box<dyn Fn() -> i64 + Send + Sync>;
 
-fn default_clock() -> Clock {
+pub(crate) fn default_clock() -> Clock {
     Box::new(|| {
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -647,6 +647,38 @@ impl<'a> Rules<'a> {
 pub(crate) struct Ledger {
     pub(crate) attempts: Vec<i64>,
     pub(crate) admissions: Vec<i64>,
+    /// `(end, count)` of each lease reserved for a token (RFC 0010 §4.4). A
+    /// reservation counts in every budget window that reaches its end.
+    pub(crate) reservations: Vec<(i64, i64)>,
+    /// Side effects this node may admit until its token expires (RFC 0010).
+    pub(crate) lease: Option<i64>,
+    /// Lease used so far: side effects admitted plus leases reserved from it.
+    pub(crate) lease_used: i64,
+}
+
+impl Ledger {
+    /// Side effects counted against a budget window that starts at `cutoff`.
+    pub(crate) fn counted_since(&mut self, cutoff: i64) -> i64 {
+        self.admissions.retain(|admission| *admission >= cutoff);
+        self.reservations.retain(|(end, _)| *end >= cutoff);
+        self.admissions.len() as i64
+            + self
+                .reservations
+                .iter()
+                .map(|(_, count)| count)
+                .sum::<i64>()
+    }
+}
+
+/// The limits of one node on a gate's path to the root.
+pub(crate) struct Limit {
+    pub(crate) guardrails: Option<Guardrails>,
+    pub(crate) ledger: SharedLedger,
+    /// Levels above the deciding gate; 0 for the gate itself.
+    pub(crate) levels: usize,
+    /// False for a node re-derived from a token: its budget is enforced in the
+    /// process that holds it (RFC 0010 §4.3).
+    pub(crate) counts_budget: bool,
 }
 
 pub(crate) type SharedLedger = Arc<Mutex<Ledger>>;
@@ -661,10 +693,11 @@ pub(crate) fn lock(ledger: &SharedLedger) -> MutexGuard<'_, Ledger> {
 
 /// A contract above a delegated gate, with the ledger it shares.
 #[derive(Debug)]
-struct Ancestor {
-    loaded: LoadedContract,
-    ledger: SharedLedger,
-    derived: bool,
+pub(crate) struct Ancestor {
+    pub(crate) loaded: LoadedContract,
+    pub(crate) ledger: SharedLedger,
+    pub(crate) derived: bool,
+    pub(crate) remote: bool,
 }
 
 /// Where a gate sits in a delegation tree (RFC 0009 §5). **Experimental.**
@@ -677,15 +710,22 @@ pub struct Delegation {
 }
 
 pub struct ContractEnforcer {
-    loaded: LoadedContract,
-    clock: Arc<dyn Fn() -> i64 + Send + Sync>,
+    pub(crate) loaded: LoadedContract,
+    pub(crate) clock: Arc<dyn Fn() -> i64 + Send + Sync>,
     audit_log: Vec<AuditEntry>,
     granted_approvals: BTreeSet<String>,
-    ledger: SharedLedger,
+    pub(crate) ledger: SharedLedger,
     /// True when the contract was derived by `delegate`, not read from a file.
-    derived: bool,
+    pub(crate) derived: bool,
     /// The contracts this one was derived from, nearest first.
-    ancestors: Vec<Arc<Ancestor>>,
+    pub(crate) ancestors: Vec<Arc<Ancestor>>,
+    /// True for a level re-derived from a token whose budget is enforced by
+    /// another process (RFC 0010 §4.3).
+    pub(crate) remote: bool,
+    /// When this gate stops allowing anything, in microseconds (RFC 0010).
+    pub(crate) expires_at: Option<i64>,
+    /// One block per delegation from the root down to this gate (RFC 0010 §3).
+    pub(crate) chain: Vec<Json>,
 }
 
 impl ContractEnforcer {
@@ -707,6 +747,9 @@ impl ContractEnforcer {
             ledger: SharedLedger::default(),
             derived: false,
             ancestors: Vec::new(),
+            remote: false,
+            expires_at: None,
+            chain: Vec::new(),
         })
     }
 
@@ -741,8 +784,11 @@ impl ContractEnforcer {
             loaded: self.loaded.clone(),
             ledger: Arc::clone(&self.ledger),
             derived: self.derived,
+            remote: self.remote,
         })];
         ancestors.extend(self.ancestors.iter().cloned());
+        let mut chain = self.chain.clone();
+        chain.push(Json::from_pairs([("restriction", restriction.clone())]));
 
         Ok(ContractEnforcer {
             loaded: LoadedContract {
@@ -760,6 +806,9 @@ impl ContractEnforcer {
             ledger: SharedLedger::default(),
             derived: true,
             ancestors,
+            remote: false,
+            expires_at: self.expires_at,
+            chain,
         })
     }
 
@@ -834,19 +883,25 @@ impl ContractEnforcer {
             .collect()
     }
 
-    /// Guardrails and ledger of every node on the path to the root, with the
-    /// number of levels above this gate.
-    fn path_limits(&self) -> Vec<(Guardrails, SharedLedger, usize)> {
-        let mut limits = Vec::new();
-        if let Some(guardrails) = &self.loaded.guardrails {
-            limits.push((guardrails.clone(), Arc::clone(&self.ledger), 0));
-        }
-        for (index, ancestor) in self.ancestors.iter().enumerate() {
-            if let Some(guardrails) = &ancestor.loaded.guardrails {
-                limits.push((guardrails.clone(), Arc::clone(&ancestor.ledger), index + 1));
-            }
-        }
-        limits
+    /// Every node on the path to the root that has guardrails or a lease.
+    pub(crate) fn path_limits(&self) -> Vec<Limit> {
+        let nodes = std::iter::once((&self.loaded, &self.ledger, self.remote)).chain(
+            self.ancestors
+                .iter()
+                .map(|ancestor| (&ancestor.loaded, &ancestor.ledger, ancestor.remote)),
+        );
+        nodes
+            .enumerate()
+            .filter(|(_, (loaded, ledger, _))| {
+                loaded.guardrails.is_some() || lock(ledger).lease.is_some()
+            })
+            .map(|(levels, (loaded, ledger, remote))| Limit {
+                guardrails: loaded.guardrails.clone(),
+                ledger: Arc::clone(ledger),
+                levels,
+                counts_budget: !remote,
+            })
+            .collect()
     }
 
     fn rules(&self) -> Rules<'_> {
@@ -894,6 +949,25 @@ impl ContractEnforcer {
                 "integrity_hash",
             );
             return Err(error);
+        }
+
+        // RFC 0010 §4.3: nothing is allowed after the token's expiry.
+        if let Some(expires_at) = self.expires_at {
+            if (self.clock)() > expires_at {
+                let reason = format!(
+                    "Delegation token expired at {}; gate denied.",
+                    timestamp_for(expires_at)
+                );
+                self.record(
+                    now,
+                    action_name,
+                    effective.as_str(),
+                    Decision::Denied,
+                    reason.clone(),
+                    "delegation_token",
+                );
+                return Err(Error::expired(reason));
+            }
         }
 
         // RFC 0009 §4.3: a delegated gate needs the action declared by
@@ -1035,8 +1109,8 @@ impl ContractEnforcer {
         }
         let moment = (self.clock)();
         let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
-        for (_, ledger, _) in &limits {
-            let mut ledger = lock(ledger);
+        for limit in &limits {
+            let mut ledger = lock(&limit.ledger);
             ledger.attempts.retain(|attempt| *attempt >= cutoff);
             ledger.attempts.push(moment);
         }
@@ -1080,13 +1154,18 @@ impl ContractEnforcer {
             }
         };
 
-        for (guardrails, ledger, levels) in &limits {
-            let Some(rate_limit) = &guardrails.rate_limit else {
+        for limit in &limits {
+            let Some(rate_limit) = limit
+                .guardrails
+                .as_ref()
+                .and_then(|g| g.rate_limit.as_ref())
+            else {
                 continue;
             };
+            let levels = &limit.levels;
             let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
             let attempts = {
-                let mut ledger = lock(ledger);
+                let mut ledger = lock(&limit.ledger);
                 ledger.attempts.retain(|attempt| *attempt >= cutoff);
                 ledger.attempts.len()
             };
@@ -1113,17 +1192,39 @@ impl ContractEnforcer {
         if action_type == EffectiveActionType::SideEffect {
             // A side effect is admitted only if every budget on the path has
             // room, and is then charged to all of them (RFC 0009 §4.3).
-            for (guardrails, ledger, levels) in &limits {
-                let Some(budgets) = &guardrails.budgets else {
+            for limit in &limits {
+                let levels = &limit.levels;
+                let (lease, used) = {
+                    let ledger = lock(&limit.ledger);
+                    (ledger.lease, ledger.lease_used)
+                };
+                if let Some(lease) = lease {
+                    if used >= lease {
+                        let reason = format!(
+                            "Guardrail 'budgets' denied action '{action_name}': the delegation \
+                             token's lease of {lease} side effect(s) is used up{}.",
+                            origin(*levels)
+                        );
+                        return Err(self.guardrail_denial(
+                            action_name,
+                            action_type,
+                            timestamp,
+                            BUDGETS_FIELD_REFERENCE,
+                            reason,
+                        ));
+                    }
+                }
+                let Some(budgets) = limit
+                    .guardrails
+                    .as_ref()
+                    .and_then(|g| g.budgets.as_ref())
+                    .filter(|_| limit.counts_budget)
+                else {
                     continue;
                 };
                 let cutoff = moment - budgets.window_seconds * 1_000_000;
-                let admitted = {
-                    let mut ledger = lock(ledger);
-                    ledger.admissions.retain(|admission| *admission >= cutoff);
-                    ledger.admissions.len()
-                };
-                if admitted as i64 >= budgets.side_effects_per_window {
+                let admitted = lock(&limit.ledger).counted_since(cutoff);
+                if admitted >= budgets.side_effects_per_window {
                     let reason = format!(
                         "Guardrail 'budgets' denied action '{action_name}': \
                          side_effects_per_window={} reached within window '{}'{}.",
@@ -1140,9 +1241,18 @@ impl ContractEnforcer {
                     ));
                 }
             }
-            for (guardrails, ledger, _) in &limits {
-                if guardrails.budgets.is_some() {
-                    lock(ledger).admissions.push(moment);
+            for limit in &limits {
+                let mut ledger = lock(&limit.ledger);
+                let budgeted = limit.counts_budget
+                    && limit
+                        .guardrails
+                        .as_ref()
+                        .is_some_and(|g| g.budgets.is_some());
+                if budgeted {
+                    ledger.admissions.push(moment);
+                }
+                if ledger.lease.is_some() {
+                    ledger.lease_used += 1;
                 }
             }
         }

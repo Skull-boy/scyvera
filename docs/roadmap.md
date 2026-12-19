@@ -404,8 +404,8 @@ without an RFC.
 | Step | Deliverable | Status |
 |---|---|---|
 | **R1** | Near-miss vectors (suite version 2) and a mutation study of the gate in three runtimes, with an independent reference model in `research/authz_testing/` | **Merged on 2026-12-16 (PR #129)** |
-| **R2** | Contract attenuation with a side-effect budget shared by the delegation tree, [RFC 0009](../rfcs/0009-contract-attenuation.md); Rust first, experimental | In progress |
-| **R3** | Signed restrictions for delegation across processes | Planned |
+| **R2** | Contract attenuation with a side-effect budget shared by the delegation tree, [RFC 0009](../rfcs/0009-contract-attenuation.md); Rust first, experimental | **Merged on 2026-12-18 (PR #130)** |
+| **R3** | Signed delegation tokens for delegation across processes, with budget leases, [RFC 0010](../rfcs/0010-signed-delegation-tokens.md); Rust first, experimental | In progress |
 
 ---
 

@@ -185,3 +185,77 @@ fn unknown_commands_are_usage_errors() {
     assert_eq!(output.code, 2);
     assert!(output.stderr.contains("unknown command"));
 }
+
+fn key_file(directory: &TempDir) -> PathBuf {
+    let path = directory.write("token.key", "0123456789abcdef0123456789abcdef");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    path
+}
+
+#[test]
+fn token_verify_prints_the_chain_and_never_the_signature() {
+    use scyvera_rs::contract::Mode;
+    use scyvera_rs::enforcer::ContractEnforcer;
+    use scyvera_rs::token::TokenKey;
+
+    let directory = TempDir::new("cli-token");
+    let contract = directory.write(
+        "contract.yaml",
+        "version: 1.2\nsystem:\n  name: a\nlifecycle:\n  mode: request-response\n\
+         permissions: [\"mail:read\", \"mail:send\"]\nside_effects: []\n",
+    );
+    let keys = key_file(&directory);
+    let key = TokenKey::from_file(&keys).unwrap();
+    let root = ContractEnforcer::load(&contract, Mode::Full).unwrap();
+    let restriction = scyvera_rs::json::parse(r#"{"permissions": ["mail:read"]}"#).unwrap();
+    let token = root.issue_token(&restriction, &key, None, 600).unwrap();
+    let contract_arg = contract.to_string_lossy().to_string();
+    let key_arg = keys.to_string_lossy().to_string();
+
+    let ok = run(&[
+        "token",
+        "verify",
+        "--contract",
+        &contract_arg,
+        "--key-file",
+        &key_arg,
+        &token,
+    ]);
+    assert_eq!(ok.code, 0, "{}", ok.stderr);
+    assert!(ok.stdout.starts_with("PASS  token "));
+    assert!(
+        ok.stdout
+            .contains(r#"level 1  {"permissions":["mail:read"]}  no lease"#),
+        "{}",
+        ok.stdout
+    );
+    assert!(
+        ok.stdout.contains(r#"child permissions   ["mail:read"]"#),
+        "{}",
+        ok.stdout
+    );
+    let signature = token.rsplit('.').next().unwrap();
+    assert!(!ok.stdout.contains(signature));
+
+    let mut forged = token.clone();
+    forged.push('A');
+    let bad = run(&[
+        "token",
+        "verify",
+        "--contract",
+        &contract_arg,
+        "--key-file",
+        &key_arg,
+        &forged,
+    ]);
+    assert_eq!(bad.code, 1);
+    assert!(bad.stderr.contains("Token refused"), "{}", bad.stderr);
+
+    let usage = run(&["token", "verify", "--contract", &contract_arg, &token]);
+    assert_eq!(usage.code, 2);
+    assert_eq!(run(&["token", "issue"]).code, 2);
+}

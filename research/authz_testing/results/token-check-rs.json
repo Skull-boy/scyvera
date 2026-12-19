@@ -1,0 +1,15 @@
+{
+  "cases": 20000,
+  "count": 20000,
+  "differences": 0,
+  "ops": 170457,
+  "ops ACCEPTED": 5974,
+  "ops ADDED": 11944,
+  "ops ALLOWED": 25303,
+  "ops DENIED": 49776,
+  "ops ISSUED": 16787,
+  "ops PENDING": 5119,
+  "ops REFUSED": 55554,
+  "seed": 1,
+  "tokens checked in Python": 16787
+}

@@ -153,6 +153,13 @@ impl Error {
         }
     }
 
+    /// A delegation token past its expiry (RFC 0010 §4.3).
+    pub fn expired(message: impl Into<String>) -> Self {
+        Error::ContractViolation {
+            message: message.into(),
+        }
+    }
+
     pub fn tamper(message: impl Into<String>) -> Self {
         Error::Tamper {
             message: message.into(),
