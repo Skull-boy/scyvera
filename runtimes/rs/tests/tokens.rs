@@ -360,6 +360,14 @@ fn changed_reordered_or_forged_tokens_are_refused() {
     bytes[middle] = if bytes[middle] == b'A' { b'B' } else { b'A' };
     assert!(refused(s.accept(&String::from_utf8(bytes).unwrap())).starts_with("Token refused"));
 
+    // An unsigned body is never parsed: garbage is a signature failure.
+    let signature = token.rsplit('.').next().unwrap();
+    let garbage = format!(
+        "sct1.{}.{signature}",
+        scyvera_rs::base64url::encode(b"{not json")
+    );
+    assert!(refused(s.accept(&garbage)).contains("signature does not match"));
+
     for bad in ["", "sct1", "sct1.a.b.c", "sct2.e30.AA", "sct1.!!!.AA"] {
         assert!(refused(s.accept(bad)).starts_with("Token refused"), "{bad}");
     }

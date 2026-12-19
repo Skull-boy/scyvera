@@ -79,15 +79,15 @@ add, remove nor reorder blocks.
 
 `from_token(root_path, token, key, redemption)` refuses, never repairs, in this order:
 
-1. Malformed: not `sct1.<body>.<signature>`, bad base64url, larger than 64 KiB, or a body that is not
-   the shape of §3.
-2. Signature: HMAC-SHA256 of the body bytes, compared in constant time. A wrong `kid` is reported
-   as such.
-3. Expiry: the earliest `expires_at` of all blocks is in the past.
-4. Root: the contract at `root_path`, loaded in mode `m`, has a different hash from `h`.
-5. Derivation: each block's restriction is applied with RFC 0009 to the gate built so far. Any
+1. Malformed: not `sct1.<body>.<signature>`, bad base64url, or larger than 64 KiB.
+2. Signature: HMAC-SHA256 of the body bytes, compared in constant time, before the body is parsed.
+   A wrong `kid` is reported as such.
+3. Shape: the body is not UTF-8 JSON of the shape of §3.
+4. Expiry: the earliest `expires_at` of all blocks is in the past.
+5. Root: the contract at `root_path`, loaded in mode `m`, has a different hash from `h`.
+6. Derivation: each block's restriction is applied with RFC 0009 to the gate built so far. Any
    refusal refuses the token.
-6. Redemption (optional): if a redemption directory is given, a file named by the token id is
+7. Redemption (optional): if a redemption directory is given, a file named by the token id is
    created there with exclusive create. If it already exists, the token was already redeemed.
 
 The result is a gate whose ancestors are the re-derived levels, so the decision of RFC 0009 §4.3
@@ -121,7 +121,7 @@ For a token `T` accepted by `from_token`:
   admitted within any window by a gate and all gates holding tokens issued under it are at most its
   budget. A redemption directory enforces "one process" on a host or shared file system. Without
   one it is an assumption.
-- **P4′, tamper.** A token for another contract is refused (§4.2 step 4). If the root file changes
+- **P4′, tamper.** A token for another contract is refused (§4.2 step 5). If the root file changes
   after acceptance, the token gate denies, as every gate does (RFC 0003 §C4). Changing any byte of a
   token, or removing or reordering a block, makes the signature check fail.
 - **P5, expiry.** No call is allowed after the earliest block expiry.

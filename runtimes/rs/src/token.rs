@@ -249,13 +249,14 @@ pub fn decode(token: &str, key: &TokenKey) -> Result<TokenBody, Error> {
         base64url::decode(body_text).ok_or_else(|| refuse("the body is not base64url"))?;
     let signature = base64url::decode(signature_text)
         .ok_or_else(|| refuse("the signature is not base64url"))?;
-    let body_text =
-        std::str::from_utf8(&body_bytes).map_err(|_| refuse("the body is not UTF-8"))?;
-    let body = parse(body_text).map_err(|_| refuse("the body is not JSON"))?;
-
+    // Check the signature before the body is parsed: nothing unauthenticated
+    // reaches the JSON parser except to name the key in a refusal.
     if !sha256::constant_time_eq(&signature, &key.sign(&body_bytes)) {
-        let kid = body.get("kid").and_then(Json::as_str).unwrap_or_default();
-        if kid != key.kid() {
+        let kid = std::str::from_utf8(&body_bytes)
+            .ok()
+            .and_then(|text| parse(text).ok())
+            .and_then(|body| body.get("kid").and_then(Json::as_str).map(str::to_string));
+        if let Some(kid) = kid.filter(|kid| *kid != key.kid()) {
             return Err(refuse(format!(
                 "signed with key '{kid}', but this gate holds key '{}'",
                 key.kid()
@@ -265,6 +266,9 @@ pub fn decode(token: &str, key: &TokenKey) -> Result<TokenBody, Error> {
             "the signature does not match; the token was changed or forged",
         ));
     }
+    let body_text =
+        std::str::from_utf8(&body_bytes).map_err(|_| refuse("the body is not UTF-8"))?;
+    let body = parse(body_text).map_err(|_| refuse("the body is not JSON"))?;
     let token_id = sha256::hex_digest(&signature)[..32].to_string();
     parse_body(&body, token_id)
 }
