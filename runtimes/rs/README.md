@@ -229,10 +229,10 @@ checks a token without running anything and prints its levels and leases, never
 the signature or the key. `-` reads the token from stdin. Exit codes: `0` pass,
 `1` refused, `2` usage or I/O error.
 
-`cargo run --example tokens` runs a triage agent that hands a label-only token to
-worker processes: the lease stops the first worker, a second copy is refused as
-already redeemed, a changed token is refused, and the triage process keeps the
-rest of its budget. `tests/token_props.rs` checks the RFC's properties on seeded
+`cargo run --example tokens` runs a triage agent that issues a label-only token
+into a temporary directory and prints the commands that start each helper as its
+own process: the lease stops the first worker, a second copy is refused as
+already redeemed, and a changed token is refused. `tests/token_props.rs` checks the RFC's properties on seeded
 random cases, and `research/authz_testing/token_check.py` compares the tokens and
 decisions with an independent model that also verifies every signature.
 
