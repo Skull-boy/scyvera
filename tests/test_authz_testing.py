@@ -123,3 +123,26 @@ def test_model_tree_shares_the_root_budget() -> None:
     assert decisions == ["ALLOWED"] * 3 + ["DENIED"] * 2
     assert tree.decide(second, "label", "permission") == "DENIED"
     assert tree.decide(tree.add(0, {"oops": []}), "label", "side_effect") == "REFUSED"
+
+
+def test_model_tokens_reserve_leases_and_redeem_once() -> None:
+    """RFC 0010 in the model: a lease is reserved in the issuer's budget."""
+    import model
+
+    parent = {
+        "version": 1.2,
+        "system": {"name": "parent"},
+        "side_effects": [{"type": "label", "resource": "github"}],
+        "guardrails": {"budgets": {"side_effects_per_window": 3, "window": "1h"}},
+    }
+    tree = model.Tree(parent)
+    assert tree.issue(0, {"side_effects": ["label"]}, None) is None
+    token = tree.issue(0, {"side_effects": ["label"]}, 2)
+    assert token == {"chain": [{"side_effects": ["label"]}], "lease": 2}
+    assert tree.issue(0, {"side_effects": ["label"]}, 2) is None
+    assert [tree.decide(0, "label", "side_effect") for _ in range(2)] == ["ALLOWED", "DENIED"]
+
+    holder = tree.accept(token, 0)
+    assert holder is not None and tree.accept(token, 0) is None
+    decisions = [tree.decide(holder, "label", "side_effect") for _ in range(3)]
+    assert decisions == ["ALLOWED", "ALLOWED", "DENIED"]

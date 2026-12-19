@@ -164,8 +164,18 @@ fn exact_keys(value: &Json, allowed: &[&str], required: &[&str], what: &str) -> 
     Ok(())
 }
 
+/// A value no other token gets: process id, issuing time and a per-process
+/// counter, hashed. Two tokens with the same contents stay distinct, so each
+/// can be redeemed once (RFC 0010 §3).
+fn nonce(now: i64) -> String {
+    static ISSUED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let count = ISSUED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let material = format!("{}:{now}:{count}", std::process::id());
+    sha256::hex_digest(material.as_bytes())[..32].to_string()
+}
+
 fn parse_body(body: &Json, token_id: String) -> Result<TokenBody, Error> {
-    let keys = ["v", "kid", "root", "mode", "blocks"];
+    let keys = ["v", "kid", "root", "mode", "nonce", "blocks"];
     exact_keys(body, &keys, &keys, "the token body")?;
     if whole_number(body.get("v"), "v")? != VERSION {
         return Err(refuse(format!(
@@ -174,6 +184,9 @@ fn parse_body(body: &Json, token_id: String) -> Result<TokenBody, Error> {
     }
     let text = |key: &str| body.get(key).and_then(Json::as_str).map(str::to_string);
     let kid = text("kid").ok_or_else(|| refuse("kid must be a string"))?;
+    text("nonce")
+        .filter(|nonce| !nonce.is_empty())
+        .ok_or_else(|| refuse("nonce must be a non-empty string"))?;
     let root = text("root")
         .filter(|root| root.len() == 64 && root.bytes().all(|b| b.is_ascii_hexdigit()))
         .ok_or_else(|| refuse("root must be a SHA-256 hex digest"))?;
@@ -291,15 +304,15 @@ impl ContractEnforcer {
             return Err(refuse("a lease cannot be negative"));
         }
         let now = (self.clock)();
-        let expires_seconds = now.div_euclid(MICROS) + ttl_seconds;
-        let expires_micros = expires_seconds * MICROS;
+        let mut expires_seconds = now.div_euclid(MICROS).saturating_add(ttl_seconds);
         if let Some(own) = self.expires_at {
-            if expires_micros > own {
-                return Err(refuse(
-                    "the token would outlive the token this gate was built from",
-                ));
+            if now > own {
+                return Err(refuse("the token this gate was built from has expired"));
             }
+            // A token never outlives the token its issuer was built from: cap it.
+            expires_seconds = expires_seconds.min(own.div_euclid(MICROS));
         }
+        let expires_micros = expires_seconds.saturating_mul(MICROS);
 
         let limits = self.path_limits();
         let budgeted = limits.iter().any(|limit| {
@@ -393,6 +406,7 @@ impl ContractEnforcer {
             ("kid", Json::String(key.kid())),
             ("root", Json::String(root.integrity_hash.clone())),
             ("mode", Json::String(self.loaded.mode.as_str().to_string())),
+            ("nonce", Json::String(nonce(now))),
             ("blocks", Json::Array(blocks)),
         ]);
         Ok(encode(&body, key))

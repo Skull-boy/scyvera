@@ -47,8 +47,10 @@ carries restrictions, never a finished contract, so a child never trusts a contr
 - **Block.** One delegation level: `{"restriction": R, "expires_at": t, "lease": n}`. `R` is an RFC
   0009 restriction. `t` is a Unix time in whole seconds. `n`, optional, is the number of side effects
   the holder may admit before `t`.
-- **Body.** `{"v": 1, "kid": k, "root": h, "mode": m, "blocks": [B1, ..., Bn]}`, where `h` is the
-  SHA-256 of the root contract file's bytes and `m` is `full` or `draft`.
+- **Body.** `{"v": 1, "kid": k, "root": h, "mode": m, "nonce": r, "blocks": [B1, ..., Bn]}`, where
+  `h` is the SHA-256 of the root contract file's bytes, `m` is `full` or `draft`, and `r` is a value
+  the issuer never repeats. Without it, two tokens issued with the same contents in the same second
+  would be identical, and only one of them could be redeemed.
 - **Token.** `sct1.` + base64url(body bytes) + `.` + base64url(HMAC-SHA256(key, body bytes)), with no
   padding. The body bytes are the compact canonical JSON of the body. The signature covers the exact
   bytes received, so verification needs no re-serialisation. A token is at most 64 KiB.
@@ -64,7 +66,8 @@ carries restrictions, never a finished contract, so a child never trusts a contr
 2. **Lease.** If any gate on the issuer's path has a side-effect budget, or the issuer holds a lease,
    `lease` is required. It must fit in every such budget now, and it is then **reserved** in each of
    them for the token's lifetime (§4.4).
-3. **Expiry.** `expires_at = now + ttl`. It may not be later than the issuer's own expiry, if any.
+3. **Expiry.** `expires_at = now + ttl`, capped at the issuer's own expiry, if any. An issuer whose
+   own token has expired cannot issue.
 4. **Blocks.** The issuer's own chain from the root (blocks of the token it was built from, then one
    block per in-process delegation, which carry no lease) followed by the new block.
 5. Signs the body with `key` and returns the token.

@@ -252,14 +252,9 @@ fn a_token_gate_can_issue_a_smaller_token() {
         "{}",
         message.message()
     );
-    let message = first
-        .issue_token(&reader, &key(), Some(1), 900)
-        .unwrap_err();
-    assert!(
-        message.message().contains("outlive"),
-        "{}",
-        message.message()
-    );
+    let longer = first.issue_token(&reader, &key(), Some(1), 900).unwrap();
+    let capped = s.accept(&longer).unwrap();
+    assert_eq!(capped.token_expires_at(), first.token_expires_at());
 
     let second_token = first.issue_token(&reader, &key(), Some(1), 300).unwrap();
     let mut second = s.accept(&second_token).unwrap();
@@ -268,10 +263,10 @@ fn a_token_gate_can_issue_a_smaller_token() {
         decisions(&mut second, &[(LABEL, SE), (LABEL, SE)]),
         [Decision::Allowed, Decision::Denied]
     );
-    // The first gate reserved 1 of its 3 for the second.
+    // The first gate reserved 1 of its 3 for the capped token and 1 for the second.
     assert_eq!(
-        decisions(&mut first, &[(LABEL, SE), (LABEL, SE), (LABEL, SE)]),
-        [Decision::Allowed, Decision::Allowed, Decision::Denied]
+        decisions(&mut first, &[(LABEL, SE), (LABEL, SE)]),
+        [Decision::Allowed, Decision::Denied]
     );
 }
 
@@ -488,4 +483,32 @@ fn weak_or_exposed_keys_are_refused() {
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
     assert_eq!(TokenKey::from_file(&path).unwrap().kid(), key().kid());
+}
+
+#[test]
+fn two_tokens_with_the_same_contents_are_each_redeemable() {
+    // Found by the model comparison: without a nonce both tokens were the
+    // same bytes, so the second was refused as already redeemed.
+    let s = setup(TRIAGE);
+    let first = s
+        .root
+        .issue_token(&labeler(), &key(), Some(1), 600)
+        .unwrap();
+    let second = s
+        .root
+        .issue_token(&labeler(), &key(), Some(1), 600)
+        .unwrap();
+    assert_ne!(first, second);
+    let redeemed = TempDir::new("redeemed-twice");
+    let path = s.directory.join("contract.yaml");
+    for token in [&first, &second] {
+        ContractEnforcer::from_token_with_clock(
+            &path,
+            token,
+            &key(),
+            Some(&redeemed.path),
+            s.time.clock(),
+        )
+        .expect("each token is redeemed once");
+    }
 }
