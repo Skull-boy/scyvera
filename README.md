@@ -33,6 +33,12 @@ native packages remain for teams that want in-process enforcement or cannot run 
 
 ## See it run
 
+[![Watch: Scyvera in 90 seconds, from a tricked agent to a gated one](https://img.youtube.com/vi/aM1K0kK0WWs/maxresdefault.jpg)](https://youtu.be/aM1K0kK0WWs)
+
+**[Watch the 90-second walkthrough on YouTube](https://youtu.be/aM1K0kK0WWs)**: how a normal agent calls tools, what prompt
+injection does to it, and the same agent behind a contract, with real output from
+[`examples/triage-agent/`](./examples/triage-agent/) and the Rust delegation demos.
+
 `docker run --rm -v "$PWD:/work:ro" ghcr.io/skull-boy/scyvera:control audit /work` inside this
 repository:
 
@@ -67,7 +73,6 @@ npx scyvera-ts gate --contract contract.yaml --mode full \
 npx scyvera-ts vectors --root vectors     # 59/59 at suite-version 2 (from the next release; 0.1.2 pins version 1)
 ```
 
-![Scyvera in 23 seconds: scan, draft, and a blocked action](https://raw.githubusercontent.com/Skull-boy/scyvera/main/assets/scyvera-demo.gif)
 
 ## Quickstart
 
@@ -157,6 +162,7 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 | Run one governed process | `scyvera up` — read-only rootfs, dropped caps, no Docker socket | [Containers](./docs/container.md) |
 | Gate calls in-process | `ContractEnforcer` (Python), `scyvera-ts` (Node), `scyvera-rs` (Rust) | [Python API](./docs/python-api.md) |
 | Bound behavior, not just actions | v1.2 `guardrails` — rate limits, side-effect budgets, fail-closed | [Python API](./docs/python-api.md) |
+| Give a helper agent less than its parent | `delegate` and signed delegation tokens, one budget for the whole tree (Rust, experimental) | [Delegation](#delegation-between-agents-rust-experimental) |
 | Score what an agent actually did | `scyvera eval` — four axes over RFC 0003 traces | [Evals](./docs/evals.md) |
 | Prove which contract governed what | Hash-chained registry, time-travel queries, re-seal, human promotion | [Python API](./docs/python-api.md) |
 | Expose tools to an agent host | `scyvera serve-mcp` — five MCP tools over stdio | [MCP server](./docs/mcp.md) |
@@ -179,17 +185,42 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 One standard, one universal image, three native implementations. Every runtime passes the same
 shared corpus.
 
-| Artifact | Install | Status | Vectors |
+| Artifact | Install | Status | Vectors on `main` |
 |---|---|---|---|
-| **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | 33/33 |
-| **Python** (reference) | `pip install scyvera` | `1.5.1` on PyPI | 33/33 |
-| **TypeScript** | `npm install @scyvera/scyvera-ts` | `0.1.1` on npm, OIDC + SLSA provenance | 33/33 |
-| **Rust** | `cargo install scyvera-rs` | `0.1.1` on crates.io — OIDC trusted publishing, human-gated, attested `.crate` | 33/33 |
+| **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | packages the Python engine |
+| **Python** (reference) | `pip install scyvera` | `1.5.1` on PyPI | 59/59 |
+| **TypeScript** | `npm install @scyvera/scyvera-ts` | `0.1.2` on npm, OIDC + SLSA provenance | 59/59 |
+| **Rust** | `cargo install scyvera-rs` | `0.1.2` on crates.io — OIDC trusted publishing, human-gated, attested `.crate` | 59/59 |
 
 The images are not a fourth engine: `control` packages the reference control plane, and `base` adds
 the three toolchains. A single-runtime user still gets a complete product. `vectors/` is the
 acceptance corpus: `suite-version: 2`, 59 vectors across contract-model, gate-decision, and
-trace-roundtrip. A runtime that passes a subset is not conformant.
+trace-roundtrip. A runtime that passes a subset is not conformant. The published TypeScript and Rust
+`0.1.2` releases predate suite version 2 and pin version 1 (33/33); the code on `main` pins version 2.
+
+## Delegation between agents (Rust, experimental)
+
+When one agent hands work to another, the helper should get less than its parent, never more. The
+Rust runtime does this today ([RFC 0009](./rfcs/0009-contract-attenuation.md),
+[RFC 0010](./rfcs/0010-signed-delegation-tokens.md)):
+
+- **A child contract can only shrink.** `delegate` keeps only what the parent already declares; the
+  parent's approval duties always carry over, and a request for anything the parent lacks is refused.
+- **One budget for the whole tree.** Every side effect a child makes is charged to every ancestor, so
+  a parent with a budget of 4 bounds all its helpers together to 4.
+- **Across processes, a signed token.** The token (HMAC-SHA256) names the root contract's hash and the
+  restriction; the receiver reloads the root and re-derives the child itself, so the token can only
+  narrow. The parent reserves a budget lease for it, and each token is redeemed once.
+
+```bash
+cd runtimes/rs
+cargo run --example delegation   # triage -> labeler -> reader, one shared budget
+cargo run --example tokens       # issues a token and prints the worker commands to run
+```
+
+Both are checked against an independent model in [`research/authz_testing/`](./research/authz_testing/).
+Python and TypeScript do not have delegation yet, so it adds no shared vectors. Details:
+[runtimes/rs/README.md](./runtimes/rs/README.md#delegation-experimental-rfc-0009).
 
 ## Use it from your agent host
 
@@ -224,6 +255,10 @@ are there ([docs/mcp.md](./docs/mcp.md)).
 ## Proof, not promises
 
 - **59/59** vectors at suite-version 2 — Python, TypeScript, and Rust, in their own CI.
+- **An independent reference model** in [`research/authz_testing/`](./research/authz_testing/)
+  checks the gate, separately from the runtimes. It exposed wrong decisions that all three runtimes
+  shared, now fixed and covered by the 26 near-miss vectors. Rust delegation and tokens agree with it
+  in 20,000 generated cases each, 0 differences ([results](./research/authz_testing/results/)).
 - **92/100 `Shielded`** is this repository's own governed audit score, with **raw 82/100
   `Controlled`** always reported beside it. Both numbers and the exact scored/governed surface are
   pinned by a covenant test; they move only through an RFC amendment.
@@ -259,6 +294,10 @@ are there ([docs/mcp.md](./docs/mcp.md)).
    leaves the governed score but stays in the report with `governed_by`, and `raw_score` always shows
    what it would be. A provisional contract, an undeclared permission, `required: false`, or a
    nameless approver governs nothing.
+7. **Delegation is Rust-only and experimental** — budgets and leases live in memory, a token's
+   redemption record is a local directory (one machine), and the signing key is shared by issuer and
+   receiver. Prompt injection is not measured yet: Scyvera limits what a tricked agent can do; it does
+   not stop the model being tricked.
 
 Full threat models: [`lifecycle`](./docs/threat-model-lifecycle.md) ·
 [`enforcer`](./docs/threat-model-enforcer.md) · [`distribution`](./docs/threat-model-distribution.md).
@@ -271,7 +310,7 @@ Full threat models: [`lifecycle`](./docs/threat-model-lifecycle.md) ·
 | [Install & verify](./docs/install.md) — platforms, `self-check`, attestations | [Python API](./docs/python-api.md) — enforcer, gateways, registry, re-seal |
 | [Contract reference](./docs/contract-reference.md) — field-by-field | [Conformance](./docs/conformance.md) — tiers and `T101`–`T103` |
 | [MCP server](./docs/mcp.md) — host config, five tools | [Evals](./docs/evals.md) — case format and scoring axes |
-| [Docker Agent](./docs/docker-agent.md) — tool guard, exporter | [Containers](./docs/container.md) — images, `up`, publishing |
+| [Docker Agent](./docs/docker-agent.md) — tool guard, exporter | [Rust runtime](./runtimes/rs/README.md) — delegation and signed tokens |
 
 Background: [vision](./docs/vision.md) · [design principles](./docs/design-principles.md) ·
 [architecture](./docs/architecture.md) · [RFCs](./rfcs) · [SPEC](./WORKFLOW-CONTRACT-SPEC.md).
