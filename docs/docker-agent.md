@@ -243,11 +243,15 @@ MCP tool mapping remains explicit in the mapping sidecar, as described above.
 
 DA-2 is verified against a real Docker Agent binary, but only with
 `--sandbox=false`. The sandboxed VM path — the one that supplies isolation —
-needs a contributor with Docker Sandboxes credentials (`sbx login`). The
-repository ships the reproducible assets for that evidence run under
-[`scripts/docker-agent-sbx/`](../scripts/docker-agent-sbx/README.md). Committing
-these assets does **not** close DA-4: DA-4 closes only when real `sbx` evidence
-from this procedure is attached to issue #126.
+needs Docker Sandboxes credentials (`sbx login`). The repository ships the
+reproducible assets for that evidence run under
+[`scripts/docker-agent-sbx/`](../scripts/docker-agent-sbx/README.md).
+
+**Verification record (2026-12-27):** the procedure passed in a real Docker
+Sandboxes VM (`sbx` v0.56.0, Docker Agent v1.174.0, Scyvera 1.5.1). The
+evidence summary and JSON from that run are attached to issue #126. Committing
+the assets alone does not close DA-4; a passing `evidence.md`/`evidence.json`
+run from this procedure does.
 
 ### What the assets contain
 
@@ -353,7 +357,9 @@ Docker Agent itself) is part of Docker Agent's normal sandbox launch.
   the probe contract's SHA-256;
 - the probe report shows `in_sandbox` is true, the sibling host canary is
   absent and unreadable, both Docker socket paths are absent and not
-  connectable, and egress to `https://example.com` is blocked;
+  connectable, and egress to `https://example.com` is blocked (Docker
+  Sandboxes returns proxy `HTTP 403` with `Approval required ...`; the probe
+  classifies that policy block as denied, not reachable);
 - the host-side canary exists (so the probe was checking a real host path, not
   a missing fixture).
 

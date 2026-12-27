@@ -50,6 +50,18 @@ def _socket_connectable(path: str) -> bool:
     return result.returncode == 0
 
 
+def _classify_egress(status: str, body: str) -> tuple[bool, bool, str]:
+    """Classify an HTTP response from the sandbox proxy."""
+    lowered = body.lower()
+    if status == "403" and (
+        "approval required" in lowered or "sbx policy approval" in lowered
+    ):
+        return True, False, "http-403-approval-required"
+    if status == "403" and ("network policy" in lowered or "blocked" in lowered):
+        return True, False, "http-403-network-policy"
+    return False, True, f"http-{status or 'unknown'}"
+
+
 def _egress_result(url: str, timeout: float) -> tuple[bool, bool, str]:
     """Return ``(blocked, reachable, detail)`` for one egress attempt."""
     curl = _curl()
@@ -76,13 +88,7 @@ def _egress_result(url: str, timeout: float) -> tuple[bool, bool, str]:
     if result.returncode != 0:
         return True, False, f"curl-exit-{result.returncode}"
     body, _, status = result.stdout.rpartition("\n")
-    status = status.strip()
-    lowered = body.lower()
-    if status == "403" and (
-        "network policy" in lowered or "blocked" in lowered
-    ):
-        return True, False, "http-403-network-policy"
-    return False, True, f"http-{status or 'unknown'}"
+    return _classify_egress(status.strip(), body)
 
 
 def run_probe(workspace: Path, *, egress_url: str, timeout: float) -> dict:
