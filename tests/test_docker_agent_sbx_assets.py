@@ -301,6 +301,34 @@ def test_mock_openai_scenarios_and_http_roundtrip(tmp_path: Path) -> None:
             server.wait(timeout=5)
 
 
+def test_probe_classifies_sandbox_proxy_policy_blocks() -> None:
+    probe = _load_script("probe.py")
+    approval_body = (
+        "Approval required for example.com:443.\n\n"
+        "Review and respond with:\n  sbx policy approval ls\n"
+    )
+    assert probe._classify_egress("403", approval_body) == (
+        True,
+        False,
+        "http-403-approval-required",
+    )
+    assert probe._classify_egress("403", "Request blocked by network policy") == (
+        True,
+        False,
+        "http-403-network-policy",
+    )
+    assert probe._classify_egress("403", "target forbids this client") == (
+        False,
+        True,
+        "http-403",
+    )
+    assert probe._classify_egress("200", "<html>ok</html>") == (
+        False,
+        True,
+        "http-200",
+    )
+
+
 def test_probe_reports_host_canary_and_blocked_egress(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -420,7 +448,7 @@ def _write_synthetic_evidence(tmp_path: Path) -> tuple[Path, dict]:
         "egress_url": "https://example.com",
         "egress_blocked": True,
         "egress_reachable": False,
-        "egress_detail": "http-403-network-policy",
+        "egress_detail": "http-403-approval-required",
     }
     probes_path = out / "probes.json"
     probes_path.write_text(json.dumps(probes), encoding="utf-8")

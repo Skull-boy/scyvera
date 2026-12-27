@@ -352,7 +352,7 @@ expensive and conditional.
 | **DA-1** | **Shipped-on 2026-12-06 on `feat/da-1-tool-guard` (PR #124).** `scyvera tool-guard`: Docker Agent `tool_guard` hook JSON → contract evaluation → verdict JSON; read-only mapping sidecar; trace JSONL; fail-closed on every configuration and engine failure | Allow/deny/ask, undeclared action, unmapped tool, malformed stdin, contract hash mismatch, escaping symlink, and crash tests; no network; dogfood unchanged |
 | **DA-2** | **Shipped on 2026-12-14 on `feat/da-2-export-docker-agent` (PR #125).** `scyvera export docker-agent`: starter agent config + mapping from a contract, with `runtime.sandbox: true` and the guard hook | `docker agent run --exec` loads it; declared read allowed; undeclared shell denied; no silent overwrite; contract staged read-only |
 | **DA-3** | **Shipped on 2026-12-15 on `feat/da-3-setup-docker-agent` (PR #127).** `scyvera setup --host docker-agent [--project] [--uninstall]`: global or project hook drop-in, fail-closed guard wrapper, DA-2 stage, packaged skill, and a SHA-256 manifest for exact uninstall. `--serve-mcp` is deferred (no Docker Agent MCP drop-in; shared-config edits are out of bounds) | Idempotent; no shared-config edits; uninstall removes only untouched recorded files; hook runs an absolute wrapper and fails closed with an actionable message when `scyvera` is absent |
-| **DA-4** | Sandbox end-to-end demo + evidence sink + docs | Undeclared shell denied; declared read allowed; host path unreachable; egress denied; no Docker socket; decision log records the contract hash; host-only run documented as policy-only |
+| **DA-4** | **Verified on 2026-12-27 on issue #126 (real `sbx` evidence run; PR #133).** Sandbox end-to-end demo + host-side evidence validation + docs. | Undeclared shell denied; declared read allowed; host path unreachable; egress denied; no Docker socket; decision log records the contract hash; host-only run documented as policy-only |
 
 **Lane rule:** DA-1 before DA-2/DA-3 — the exporter and setup command have
 nothing to call until the guard exists. DA-4 is the exit gate; no CP work
@@ -455,4 +455,5 @@ without an RFC.
 - DA-0 (Docker Agent integration RFC): shipped 2026-12-06 (PR #123).
 - DA-1 (`scyvera tool-guard`): shipped 2026-12-06 (PR #124).
 - DA-2 (`scyvera export docker-agent`): shipped 2026-12-14 (PR #125).
-- DA-3 (`scyvera setup --host docker-agent`): shipped 2026-12-15 (PR #127); DA-4 is next (issue #126).
+- DA-3 (`scyvera setup --host docker-agent`): shipped 2026-12-15 (PR #127).
+- DA-4 (Docker Sandboxes evidence): verified 2026-12-27 on issue #126 with real `sbx` evidence (policy and probe scenarios passing; fix in PR #133).
