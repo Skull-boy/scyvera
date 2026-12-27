@@ -3,7 +3,7 @@
 > This is the **DA-0 decision record** for Docker Agent integration. It decides
 > the ownership boundary and the process interface; it changes no engine, no
 > schema file, and no test in this repository. DA-1 through DA-4 implement it.
-> Number `0007` is reserved for the GEP amendment (CP-0); this RFC is `0008`.
+> The GEP amendment is [RFC 0007](0007-consolidated-rust-core.md) (CP-0); this RFC is `0008`.
 >
 > Author: Scyvera Core Team / Agent Contracts Working Group
 > Created: 2026-12-06
@@ -25,8 +25,8 @@
   Sandboxes (`sbx`)
 - **Supersedes**: nothing. It amends the *integration story* of RFC 0006; it
   does not change RFC 0006's containment tiers.
-- **Numbering note**: RFC 0007 is reserved for the GEP amendment that CP-0
-  needs. This document is intentionally 0008.
+- **Numbering note**: RFC 0007 is the GEP amendment that CP-0 needed. This
+  document is intentionally 0008.
 
 ---
 
@@ -407,7 +407,9 @@ A compiled core can replace the Python implementation behind that interface.
 That is the point: Docker Agent integration is a **consumer** of the contract
 engine, not a reason to keep three engines. DA-1 should be written so the guard
 logic lives in the same decision module used by the CLI, not in a new
-copy.
+copy. [RFC 0007](0007-consolidated-rust-core.md) (CP-0) now designates the Rust
+core as the canonical shared engine; CP-2 replaces the Python decision path
+behind this same stdin/stdout contract, which stays unchanged.
 
 ## 8. References
 

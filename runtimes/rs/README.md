@@ -4,10 +4,12 @@ Native Rust runtime for **Agent Contracts**: the RFC 0005 provisional-contract
 model, a default-deny gate with approval boundaries, the RFC 0003 §C4 trace with
 the additive `provisional` field, and the shared conformance-vector runner.
 
-It is a native implementation, not a binding. Nothing here spawns Python,
-embeds an interpreter, or shells out to the `scyvera` CLI. The Python package
-remains the reference semantics; when the two disagree, Rust is wrong unless an
-accepted RFC change says otherwise.
+It is a native implementation, not a binding to Python. Nothing here spawns
+Python, embeds an interpreter, or shells out to the `scyvera` CLI. Under
+[RFC 0007](../../rfcs/0007-consolidated-rust-core.md) (CP-0), this crate is the
+designated canonical core for the shared runtime surface; Python and TypeScript
+become thin bindings in CP-1–CP-4. Until those tasks land, each package still
+ships its own engine and the released behavior is unchanged by CP-0.
 
 ```console
 $ cargo install scyvera-rs
@@ -21,7 +23,7 @@ PASS  59 vectors (suite-version 2): 59 passed, 0 failed
 ## Scope
 
 In scope — the cross-runtime surface pinned by
-[RFC 0005 §6](../rfcs/0005-provisional-contracts.md):
+[RFC 0005 §6](../../rfcs/0005-provisional-contracts.md):
 
 | Capability | Command / API |
 |---|---|
@@ -245,11 +247,11 @@ sorted keys, compact separators, UTF-8, one object per line, newline-terminated 
 and a full-mode entry omits `provisional`, so pre-RFC-0005 trace bytes are
 unchanged.
 
-## Documented differences from the reference implementation
+## Documented differences from the pre-CP Python engine
 
 These are deliberate, narrow, and fail closed:
 
-| Area | Python reference | scyvera-rs |
+| Area | Python (pre-CP) | scyvera-rs |
 |---|---|---|
 | YAML booleans | PyYAML is YAML 1.1, so `yes`/`on` are `true` | YAML 1.2 core schema; `yes`/`on` stay strings, which then fail schema validation |
 | Duplicate YAML keys | last value wins | last value wins (same) |

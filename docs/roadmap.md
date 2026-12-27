@@ -277,10 +277,14 @@ IDs below are new (GE-prefix) and never collide with `M`/`PD`/`R`/`G` tasks.
    vectors at the same pinned vector-suite version. That is what makes
    `scyvera-ts` and `scyvera-rs` implementations of one standard, not
    lookalike libraries.
-4. **Native-only distribution.** npm packages only ever package the native
-   TypeScript runtime; crates.io only the native Rust runtime. No JS/Rust
-   wrapper around the Python tool, ever. (A wrapper would duplicate the trust
-   base and add a supply-chain surface without removing a dependency.)
+4. **One canonical core, thin bindings.** The shared contract model,
+   validation, gate/approval/draft-mode rules, guardrails, trace, and
+   vector-runner semantics live in one Rust core. The Python and TypeScript
+   packages are thin bindings to it and MUST NOT re-implement or fall back to an
+   independent engine or wrap the Python tool; `scyvera-rs` exposes the core
+   natively. Core artifacts are pinned and attested in every package. This
+   amends the original native-only rule; see [RFC 0007](../rfcs/0007-consolidated-rust-core.md)
+   (CP-0). The narrower native-only rule still forbids wrapping Python.
 5. **Inference-derived authority is a trap.** Contractless adoption goes
    through a *provisional contract lifecycle* with human promotion — never
    through code that silently derives its own authority.
@@ -308,7 +312,7 @@ IDs below are new (GE-prefix) and never collide with `M`/`PD`/`R`/`G` tasks.
 | **GE-2** | **Shipped-on 2026-11-14 on `feat/ge2-draft-governance` (RFC 0005 §3-§5; PR #81), unblocked by RFC 0005 (2026-11-14).** Draft governance in the Python enforcer: `scyvera init --infer <target>` (or the audit hint upgraded) generates a provisional contract; enforcer DRAFT MODE — declared actions allowed, **irreversible actions default-deny + approval even in draft**, every call audited; PROMOTION RITUAL reuses the re-seal machinery (human review → re-seal → full contract) | Enforcer refuses full-mode load of a `provisional: true` contract (pinned test); draft mode denies irreversible actions without approval (pinned test); promotion via re-seal flips the flag and unlocks full mode; audit reports governance status `provisional` (additive to `governed`/`ungoverned`); suite grows; dogfood stays 92/100 *(this acceptance was met at the time; on 2026-11-18 [RFC 0004 Amendment 1](../rfcs/0004-amendment-1-dogfood-declared-capability.md) replaced the fixed band pin with a scored-findings covenant at 84/100 `Controlled`)* |
 | **GE-3** | **Shipped-on 2026-11-17 on `feat/ge3-vector-suite` (PR #83).** `vectors/` conformance suite: contract-model validation vectors, gate-decision vectors (allow/deny/approve/tamper/undeclared), trace round-trip vectors - JSON, byte-specified, versioned, with per-version changelog; Python runner ships first. `suite-version: 1` with 33 vectors (11 contract-model, 13 gate-decision, 9 trace-roundtrip). Runner: `scyvera vectors [--category] [--json]`; fail-closed loader; canonical `{suite_version,total,passed,failed,failures}` result. Also closes RFC 0005 §8 Q8: `scyvera check` now WARNs on a provisional contract (tier 0/1) with a promotion hint, warn-only (exit 0), and non-provisional output is byte-identical. `write_provisional_contract` is now atomic (same-directory temp + validate + `os.replace`). | Runner passes all vectors in in-repo CI; determinism pinned (two runs byte-identical); suite version recorded; TS/RS lanes pin the same version in their CI configs |
 | **GE-4** | **Shipped-on 2026-11-17 on `feat/ge4-scyvera-ts` (PR #84). Repo location: monorepo subdirectory `runtimes/ts/` — one RFC source, `vectors/` reachable by relative path, and differential Python/TS vector runs in one CI; a separate repository would need a corpus-sync mechanism for no isolation gain.** `@scyvera/scyvera-ts` v0.1.0 (npm package; the installed command stays `scyvera-ts`) — native TypeScript runtime: contract model + validation, default-deny enforcer with approval boundaries, trace JSONL emitting the same C4 schema, vector-suite runner; published to npm as `@scyvera/scyvera-ts@0.1.0` on 2026-11-18 with a verifiable SLSA provenance attestation (<https://www.npmjs.com/package/@scyvera/scyvera-ts>); repo location (monorepo subdir vs separate repo) decided and recorded with rationale | Passes ALL vectors at the pinned suite version in its own CI; npm package published with provenance (met 2026-11-18: `@scyvera/scyvera-ts@0.1.0`, tag `scyvera-ts-v0.1.0`, SLSA source/ref/workflow verified); package README cross-links the RFC; no wrapper around Python. *(2026-11-18: the publish workflow is now committed and `registry:publish` is declared and approved in the root `contract.yaml`; the dogfood covenant is 84/100 `Controlled` per [RFC 0004 Amendment 1](../rfcs/0004-amendment-1-dogfood-declared-capability.md). Publishing remains a human action.)* |
-| **GE-5** | **Built-on 2026-11-21 on `feat/ge5-scyvera-rs` (PR #97). Repo location: `runtimes/rs/` — same rationale as GE-4: one RFC source, `vectors/` reachable relatively, differential Python/TS/RS vector runs in one CI, and no corpus-sync mechanism.** `scyvera-rs` — native Rust runtime: contract model v1/v1.1/v1.2 with the RFC 0005 provisional rules, default-deny gate with approval boundaries and draft-mode irreversibility, RFC 0003 §C4 trace with the additive `provisional` field, and the shared vector runner. One direct dependency (`yaml-rust2`, default features off); JSON, canonical JSON/JSONL, SHA-256, ISO-8601, and the closed JSON Schema subset are implemented in-crate. MSRV 1.85 (edition 2021), tested against stable. The publishing reality check is recorded in `docs/ge5-plan.md`: crates.io trusted publishing is GA for GitHub Actions, but the **first** publish requires an API token, and crates.io has no registry-native build provenance — the `.crate` is attested with GitHub's `actions/attest-build-provenance`, which proves the build, not the registry copy. | Passes ALL vectors at the pinned suite version in its own CI (local evidence: 33/33 at suite-version 1, 78 `cargo test` cases, `clippy -D warnings` and `fmt --check` clean on stable and 1.85.0); crate published — `0.1.0` bootstrap on 2026-11-23 (sha256 `412892b7…`) and `0.1.1` through the OIDC workflow (run `45251923718`, tag `scyvera-rs-v0.1.1`, sha256 `818cf035…` matching the registry checksum, Sigstore attestation present, `trustpub_only` enabled) — **proven**, `runtimes/rs/PUBLISHING.md` §2–3; Python implementation remains the reference semantics. `lint`/`check`/`audit` refuse with exit `2` because they are Python-owned (RFC 0005 §6.10) and the Rust audit binary is the deferred GE-6 lane — recorded as a deviation in `docs/ge5-plan.md` §7.1. |
+| **GE-5** | **Built-on 2026-11-21 on `feat/ge5-scyvera-rs` (PR #97). Repo location: `runtimes/rs/` — same rationale as GE-4: one RFC source, `vectors/` reachable relatively, differential Python/TS/RS vector runs in one CI, and no corpus-sync mechanism.** `scyvera-rs` — native Rust runtime: contract model v1/v1.1/v1.2 with the RFC 0005 provisional rules, default-deny gate with approval boundaries and draft-mode irreversibility, RFC 0003 §C4 trace with the additive `provisional` field, and the shared vector runner. One direct dependency (`yaml-rust2`, default features off); JSON, canonical JSON/JSONL, SHA-256, ISO-8601, and the closed JSON Schema subset are implemented in-crate. MSRV 1.85 (edition 2021), tested against stable. The publishing reality check is recorded in `docs/ge5-plan.md`: crates.io trusted publishing is GA for GitHub Actions, but the **first** publish requires an API token, and crates.io has no registry-native build provenance — the `.crate` is attested with GitHub's `actions/attest-build-provenance`, which proves the build, not the registry copy. | Passes ALL vectors at the pinned suite version in its own CI (local evidence: 33/33 at suite-version 1, 78 `cargo test` cases, `clippy -D warnings` and `fmt --check` clean on stable and 1.85.0); crate published — `0.1.0` bootstrap on 2026-11-23 (sha256 `412892b7…`) and `0.1.1` through the OIDC workflow (run `45251923718`, tag `scyvera-rs-v0.1.1`, sha256 `818cf035…` matching the registry checksum, Sigstore attestation present, `trustpub_only` enabled) — **proven**, `runtimes/rs/PUBLISHING.md` §2–3; Python was the reference semantics until [RFC 0007](../rfcs/0007-consolidated-rust-core.md) (CP-0) designated the Rust library as the canonical core for the shared surface. `lint`/`check`/`audit` refuse with exit `2` because they are Python-owned (RFC 0005 §6.10) and the Rust audit binary is the deferred GE-6 lane — recorded as a deviation in `docs/ge5-plan.md` §7.1. |
 | **GE-6** | *(Conditional, deferred)* Rust audit binary — single static binary CI gate (Trivy/gitleaks pattern); the GitHub Action may adopt it only after this row's acceptance passes | Byte-identical audit output vs the Python engine across a pinned corpus; if unachievable, the sub-lane is REJECTED and this row records it honestly |
 
 ### Explicit non-goals (locked for the whole GEP)
@@ -339,10 +343,10 @@ building a second agent loop or a second sandbox. Docker owns isolation; Scyvera
 owns the contract, the allow/deny/ask decision, and the decision record. The
 decision record is [RFC 0008](../rfcs/0008-docker-agent-integration.md) (DA-0).
 
-**Why this lane is next:** it is cheap, it tests the product thesis on a real
+**Why this lane was next:** it is cheap, it tests the product thesis on a real
 agent runtime, and it fixes the process interface that the consolidated core
-(CP lane) must satisfy. It is deliberately ordered before GE-6/CP-2, which are
-expensive and conditional.
+(CP lane) must satisfy. It was deliberately ordered before GE-6 and the CP
+lane, which are expensive and conditional.
 
 ### DA task rows
 
@@ -355,8 +359,8 @@ expensive and conditional.
 | **DA-4** | **Verified on 2026-12-27 on issue #126 (real `sbx` evidence run; PR #133).** Sandbox end-to-end demo + host-side evidence validation + docs. | Undeclared shell denied; declared read allowed; host path unreachable; egress denied; no Docker socket; decision log records the contract hash; host-only run documented as policy-only |
 
 **Lane rule:** DA-1 before DA-2/DA-3 — the exporter and setup command have
-nothing to call until the guard exists. DA-4 is the exit gate; no CP work
-starts until it passes.
+nothing to call until the guard exists. DA-4 was the exit gate; it passed on
+2026-12-27 (issue #126, PR #133), so the CP lane is open.
 
 ### Adoption-kit follow-up (not a GEP lane)
 
@@ -395,6 +399,40 @@ amendment and two separate test suites, never two drifting copies.
 
 ---
 
+## Consolidated Core (CP lane, post-DA-4)
+
+**Goal:** replace the three independent engines for the shared runtime surface
+with one canonical Rust core, while keeping Python and TypeScript as thin
+bindings with unchanged package names, APIs, CLI names, and fail-closed
+behavior. The decision record is [RFC 0007](../rfcs/0007-consolidated-rust-core.md)
+(CP-0).
+
+**Why:** R1 showed all three engines shared the same wrong near-miss decisions;
+three copies of the same pipeline are a drift risk, not independent assurance.
+The 59-vector suite and the independent model stay the acceptance checks, and
+Python keeps its control plane (`audit`, `init`/`generate`, `lint`, `check`,
+policy packs, registry/re-seal, evals, setup, MCP, and the Docker Agent CLI).
+The contract specification remains implementation-independent; this lane
+chooses the implementation of Scyvera's own runtimes.
+
+### CP task rows
+
+| Task | Deliverable | Acceptance |
+|---|---|---|
+| **CP-0** | **In review (2026-12-27) on `docs/cp-0-rfc-0007`.** RFC 0007: one canonical Rust core for the shared surface, thin Python and TypeScript bindings, amended GEP non-negotiable 4, and the CP migration sequence. No runtime code. | RFC merged; roadmap and trust-surface docs aligned; existing tests and dogfood unchanged. |
+| **CP-1** | Versioned core boundary in the Rust crate: C ABI, packaged core artifacts for supported targets, ABI/version/digest reporting, safe panic/error boundary, and a minimal cross-language conformance harness. | All 59 shared vectors pass through the core library and the C ABI; an ABI smoke and vector run from at least one non-Rust caller; error/panic/ownership tests fail closed; `cargo test`, clippy, fmt, and the Rust CLI remain green; Python/TS behavior unchanged. |
+| **CP-2** | Python binding: `scyvera` loads the bundled core, delegates contract validation/security checks, `ContractEnforcer`, guardrails, traces, vectors, and the Docker Agent `tool-guard` decision, then removes the duplicate Python decision path after parity. Control plane stays Python. | Full Python suite passes unchanged; dogfood stays **92/100 `Shielded`**, raw **82/100 `Controlled`**, **2 governed**; 59/59 vectors through the binding; differential decisions match the frozen pre-CP corpus and independent model; missing/bad/mismatched core fails closed; public API, exceptions, and exit codes preserved; `self-check` covers core files; release artifacts build on supported platforms with provenance/SBOM and publish only through a governed surface. |
+| **CP-3** | TypeScript binding: `@scyvera/scyvera-ts` loads the bundled core via Node-API (or an equivalent pinned binding) for contract model, gate, guardrails, trace, and vectors, then removes the duplicate TS engine. Public `scyvera-ts` CLI and exports remain. | Full TS suite and 59/59 vectors through the binding; differential decisions match the frozen pre-CP corpus and independent model; missing/bad/mismatched/unsupported core fails closed; install/use requires no Rust toolchain and no network fetch; provenance/SBOM cover core bytes; CI covers the documented supported Node/OS matrix. |
+| **CP-4** | Retire duplicate engines and publish the consolidated architecture: remove dead Python/TS decision implementations, unify core version reporting/release checks, update README/roadmap/contract descriptions and `trust-surfaces.yaml` to match reality. | Repository search shows one shipped implementation of the shared semantics; every package runs the shared vectors through its binding; Python dogfood and all test suites remain green; all packages report the same core version/ABI for a release; docs no longer claim three independent native engines; no fallback engine remains in any published package. |
+
+**Lane rules:** CP-0 before CP-1; CP-1 before CP-2/CP-3; CP-4 after both
+bindings are green. Semantic changes to the contract model, trace, or vectors
+are out of scope (RFC 0007 C8); fail-closed tests and the dogfood covenant are
+never loosened. No wrapper may fall back to a duplicate engine, and no package
+may download a core at install time or runtime.
+
+---
+
 ## Research lane (R steps)
 
 The research lane builds the project's research objectives beside the product lanes. The rule "one
@@ -409,7 +447,7 @@ without an RFC.
 
 ---
 
-## Current status (2026-12-06)
+## Current status (2026-12-27)
 
 **Shipped**
 
@@ -433,10 +471,11 @@ without an RFC.
 - **Distribution integrity**: `scyvera self-check`, signed manifest, CycloneDX 1.5 SBOM,
   Sigstore-attested release bundles, PyPI Trusted Publishing (OIDC).
 - **MCP server** (`scyvera serve-mcp`): five tools over stdio, the same engines as the CLI.
-- **Native runtimes**: TypeScript (`@scyvera/scyvera-ts`, npm, OIDC + SLSA provenance) and Rust
-  (`scyvera-rs`, `0.1.0` on crates.io by maintainer bootstrap; the OIDC path is unproven until
-  `0.1.1`), both passing the shared
-  33-vector suite at suite-version 1.
+- **Runtime packages**: TypeScript (`@scyvera/scyvera-ts`, `0.1.2` on npm, OIDC + SLSA provenance)
+  and Rust (`scyvera-rs`, `0.1.2` on crates.io, OIDC trusted publishing + attested `.crate`), both
+  passing the shared 59-vector suite at suite-version 2 on `main`. [RFC 0007](../rfcs/0007-consolidated-rust-core.md)
+  (CP-0) designates the Rust library as the canonical shared core; migration to thin Python and
+  TypeScript bindings is the CP lane.
 - **Dogfood covenant**: the test suite pins the exact scored and governed surfaces of
   `scyvera audit .` at **92/100 `Shielded`** with **raw 82/100 `Controlled`**: the two `AU-CI-002`
   publish workflows are governed by the declared and approved `registry:publish` capability, and
@@ -450,10 +489,11 @@ without an RFC.
 **Lane status** (see the GE table above for evidence)
 
 - GE-4/GE-4b: shipped and proven (npm `0.1.1` staged over OIDC, provenance verified).
-- GE-5: built 2026-11-21 (PR #97) and published 2026-11-23 — `0.1.0` as a maintainer bootstrap, `0.1.1` through the OIDC workflow (`runtimes/rs/PUBLISHING.md`).
+- GE-5: built 2026-11-21 (PR #97) and published 2026-11-23 — `0.1.0` as a maintainer bootstrap, `0.1.1` through the OIDC workflow (`runtimes/rs/PUBLISHING.md`). Its "Python is the reference" assumption is superseded for the shared surface by RFC 0007 (CP-0); the build record stands.
 - GE-6 (Rust audit binary): conditional, deferred.
 - DA-0 (Docker Agent integration RFC): shipped 2026-12-06 (PR #123).
 - DA-1 (`scyvera tool-guard`): shipped 2026-12-06 (PR #124).
 - DA-2 (`scyvera export docker-agent`): shipped 2026-12-14 (PR #125).
 - DA-3 (`scyvera setup --host docker-agent`): shipped 2026-12-15 (PR #127).
 - DA-4 (Docker Sandboxes evidence): verified 2026-12-27 on issue #126 with real `sbx` evidence (policy and probe scenarios passing; fix in PR #133).
+- CP-0 (RFC 0007, GEP amendment): proposed 2026-12-27 on `docs/cp-0-rfc-0007`; awaiting review and merge.

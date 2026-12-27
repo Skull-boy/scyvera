@@ -2,12 +2,17 @@
 
 > Status: **Phase 0 decisions recorded 2026-11-21.** Implementation status is tracked in the
 > build-order table at the end; this document is the decision record, not a progress report.
+>
+> **Superseded in part by [RFC 0007](../rfcs/0007-consolidated-rust-core.md) (CP-0, 2026-12-27):**
+> the shared runtime surface moves to this Rust core and the Python/TypeScript packages become
+> thin bindings. The "Python is the reference" assumption in §1 item 3 no longer applies to the
+> shared surface; the rest of this document remains the GE-5 build record.
 
 The roadmap row is [GE-5](./roadmap.md): *"`scyvera-rs` — native Rust runtime, cargo-first, same
 scope as GE-4 via the vectors; published to crates.io under the same attestation discipline."*
 
 Exit acceptance: passes ALL vectors at the pinned suite version in its own CI; crate published;
-the Python implementation remains the reference semantics.
+the Python implementation remained the reference semantics at the time of this lane.
 
 ---
 
@@ -17,8 +22,9 @@ the Python implementation remains the reference semantics.
    `scyvera`. A wrapper would duplicate the trust base the runtime exists to replace.
 2. **One shared corpus, one pinned suite version.** All 33 vectors at `suite-version: 1`, all
    three categories. No subset, no edits to `vectors/`, no edits to `suite-version`.
-3. **Python is the reference.** When Rust and Python disagree, Rust is wrong unless an accepted
-   RFC change says otherwise. Spec conflicts are raised, never silently reworded.
+3. **Python is the reference at the time of this lane.** When Rust and Python disagree, Rust is
+   wrong unless an accepted RFC change says otherwise (superseded for the shared surface by
+   RFC 0007). Spec conflicts are raised, never silently reworded.
 4. **Additive only.** No changes to `runtimes/ts/`, `schemas/`, or the vector bytes.
 5. **Shared exit codes**: `0` clean, `1` findings/drift, `2` usage or configuration error.
 6. **No direct commits to `main`.** Branch + PR; the maintainer merges.

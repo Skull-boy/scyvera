@@ -14,7 +14,7 @@ Operational contracts for AI agents: what a system can do, what it can access, a
 
 MCP and A2A standardize how agents talk to tools and to each other. Scyvera defines the layer above
 them: the boundary those agents run inside. The contract is a file — not a prompt — and the same
-bytes are enforced by the universal image or by the native Python, TypeScript, and Rust runtimes.
+bytes are enforced by the universal image or by the Python, TypeScript, and Rust packages.
 
 ```bash
 # any machine with Docker — no Python install, no runtime choice
@@ -182,21 +182,27 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 
 ## Runtimes
 
-One standard, one universal image, three native implementations. Every runtime passes the same
-shared corpus.
+One standard, one universal image, three packages. Every package passes the same shared corpus.
+
+> **Consolidation decision (RFC 0007, CP-0):** the Rust engine is the designated canonical core for
+> the shared contract/gate/trace/vector semantics; Python and TypeScript become thin bindings to it
+> in CP-1–CP-4. The published packages still ship independent engines until those tasks land, and
+> no runtime behavior changes in CP-0.
 
 | Artifact | Install | Status | Vectors on `main` |
 |---|---|---|---|
-| **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | packages the Python engine |
-| **Python** (reference) | `pip install scyvera` | `1.5.1` on PyPI | 59/59 |
+| **Universal image** | `docker run ghcr.io/skull-boy/scyvera:control` | multi-arch, SBOM + provenance | packages the Python control plane |
+| **Python** | `pip install scyvera` | `1.5.1` on PyPI | 59/59 |
 | **TypeScript** | `npm install @scyvera/scyvera-ts` | `0.1.2` on npm, OIDC + SLSA provenance | 59/59 |
 | **Rust** | `cargo install scyvera-rs` | `0.1.2` on crates.io — OIDC trusted publishing, human-gated, attested `.crate` | 59/59 |
 
-The images are not a fourth engine: `control` packages the reference control plane, and `base` adds
+The images are not a fourth engine: `control` packages the Python control plane, and `base` adds
 the three toolchains. A single-runtime user still gets a complete product. `vectors/` is the
 acceptance corpus: `suite-version: 2`, 59 vectors across contract-model, gate-decision, and
 trace-roundtrip. A runtime that passes a subset is not conformant. The published TypeScript and Rust
 `0.1.2` releases predate suite version 2 and pin version 1 (33/33); the code on `main` pins version 2.
+The migration is specified in [RFC 0007](./rfcs/0007-consolidated-rust-core.md) and tracked as the
+CP lane in [the roadmap](./docs/roadmap.md#consolidated-core-cp-lane-post-da-4).
 
 ## Delegation between agents (Rust, experimental)
 

@@ -131,8 +131,9 @@ the ancestor check closes it; see open question 4.
 
 - **Rust first.** The roadmap's principle 3 requires every runtime to pass the same vectors. This
   feature is outside the shared surface: no vectors are added, Python and TypeScript are unchanged,
-  and the Rust API is documented as experimental. It is the first piece of the planned move to one
-  Rust core and needs no consolidation (CP) work. The DA-4 gate on CP work is therefore untouched.
+  and the Rust API is documented as experimental. It is the first piece of the move to one Rust
+  core; [RFC 0007](0007-consolidated-rust-core.md) (CP-0) later records the consolidation decision,
+  and this feature remains outside the shared vector surface and its wrappers.
 - **One process.** Ancestors and descendants share counters in memory. Delegation across processes
   needs a signed, verifiable restriction (research step R3) and is out of scope.
 - **No trace change.** The RFC 0003 trace format is cross-runtime and strict, so no field is added.
