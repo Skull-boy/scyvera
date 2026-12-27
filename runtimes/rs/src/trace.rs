@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use crate::enforcer::{AuditEntry, Decision};
 use crate::errors::Error;
-use crate::json::{compact_utf8, parse as parse_json, Json};
+use crate::json::{compact_utf8, parse as parse_json, python_type_name, Json};
 
 pub const TRACE_RESULT_ALLOWED: &str = "allowed";
 pub const TRACE_RESULT_PENDING_APPROVAL: &str = "pending_approval";
@@ -54,7 +54,7 @@ impl TraceEntry {
             None => {
                 return Err(Error::trace(format!(
                     "trace entry must be a JSON object, got {}",
-                    data.kind()
+                    python_type_name(data)
                 )))
             }
         };

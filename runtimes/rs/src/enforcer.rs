@@ -9,13 +9,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::contract::{field_array, load_contract_file, LoadedContract, Mode};
+use crate::contract::{field_array, load_contract_file, ContractSource, LoadedContract, Mode};
+use crate::declaration::load_declaration;
 use crate::errors::Error;
 use crate::guardrails::{
-    parse_guardrails, Guardrails, BUDGETS_FIELD_REFERENCE, RATE_LIMIT_FIELD_REFERENCE,
-    RATE_LIMIT_WINDOW_SECONDS,
+    parse_guardrails, Guardrails, BUDGETS_FIELD_REFERENCE, FAIL_CLOSED_FIELD_REFERENCE,
+    RATE_LIMIT_FIELD_REFERENCE, RATE_LIMIT_WINDOW_SECONDS,
 };
-use crate::json::{compact, Json};
+use crate::json::{compact, python_default, Json};
 use crate::schema::validate_contract_object;
 use crate::sha256;
 use crate::time;
@@ -97,6 +98,15 @@ pub struct Outcome {
 
 /// Microseconds since the Unix epoch.
 pub type Clock = Box<dyn Fn() -> i64 + Send + Sync>;
+
+/// One per-call guardrail clock reading. `Failed` lets a host binding report a
+/// clock exception so `fail_closed` semantics are evaluated by the core, not
+/// reconstructed in the binding.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ClockReading {
+    Now(i64),
+    Failed(String),
+}
 
 pub(crate) fn default_clock() -> Clock {
     Box::new(|| {
@@ -243,20 +253,33 @@ fn verify_file(loaded: &LoadedContract) -> Result<(), Error> {
 }
 
 fn verify_loaded(loaded: &LoadedContract, derived: bool) -> Result<(), Error> {
-    if !derived {
-        return verify_file(loaded);
+    if derived {
+        let current = sha256::hex_digest(compact(&loaded.contract).as_bytes());
+        if current != loaded.integrity_hash {
+            return Err(Error::tamper(format!(
+                "Delegated contract derived from '{}' has been modified in memory after \
+                 delegation. Derived hash: {}, Current hash: {}. Delegate again to recover.",
+                loaded.contract_path.display(),
+                loaded.integrity_hash,
+                current
+            )));
+        }
+        return Ok(());
     }
-    let current = sha256::hex_digest(compact(&loaded.contract).as_bytes());
-    if current != loaded.integrity_hash {
-        return Err(Error::tamper(format!(
-            "Delegated contract derived from '{}' has been modified in memory after \
-             delegation. Derived hash: {}, Current hash: {}. Delegate again to recover.",
-            loaded.contract_path.display(),
-            loaded.integrity_hash,
-            current
-        )));
+    if loaded.source == ContractSource::Declaration {
+        let current = loaded
+            .sealed_declaration
+            .as_ref()
+            .map(|sealed| sha256::hex_digest(python_default(sealed).as_bytes()));
+        if current.as_deref() != Some(loaded.integrity_hash.as_str()) {
+            return Err(Error::tamper(
+                "Declaration contract has been tampered with after sealing. Reload the \
+                 contract or restart the agent to recover.",
+            ));
+        }
+        return Ok(());
     }
-    Ok(())
+    verify_file(loaded)
 }
 
 /// One declared identifier: canonical id, accepted spellings, declaration.
@@ -679,6 +702,8 @@ pub(crate) struct Limit {
     /// False for a node re-derived from a token: its budget is enforced in the
     /// process that holds it (RFC 0010 §4.3).
     pub(crate) counts_budget: bool,
+    /// Deterministic contract label for violation metadata.
+    pub(crate) contract_path: String,
 }
 
 pub(crate) type SharedLedger = Arc<Mutex<Ledger>>;
@@ -739,9 +764,16 @@ impl ContractEnforcer {
         clock: Clock,
     ) -> Result<ContractEnforcer, Error> {
         let loaded = load_contract_file(path, mode)?;
-        Ok(ContractEnforcer {
+        Ok(ContractEnforcer::from_loaded(loaded, Arc::from(clock)))
+    }
+
+    fn from_loaded(
+        loaded: LoadedContract,
+        clock: Arc<dyn Fn() -> i64 + Send + Sync>,
+    ) -> ContractEnforcer {
+        ContractEnforcer {
             loaded,
-            clock: Arc::from(clock),
+            clock,
             audit_log: Vec::new(),
             granted_approvals: BTreeSet::new(),
             ledger: SharedLedger::default(),
@@ -750,7 +782,29 @@ impl ContractEnforcer {
             remote: false,
             expires_at: None,
             chain: Vec::new(),
-        })
+        }
+    }
+
+    /// Build a sealed enforcer from a runtime declaration (Python
+    /// `ContractEnforcer.from_declaration` parity).
+    pub fn from_declaration(
+        declaration: &Json,
+        allow_unsealed_reseal: bool,
+    ) -> Result<ContractEnforcer, Error> {
+        ContractEnforcer::from_declaration_with_clock(
+            declaration,
+            allow_unsealed_reseal,
+            default_clock(),
+        )
+    }
+
+    pub fn from_declaration_with_clock(
+        declaration: &Json,
+        allow_unsealed_reseal: bool,
+        clock: Clock,
+    ) -> Result<ContractEnforcer, Error> {
+        let loaded = load_declaration(declaration, allow_unsealed_reseal)?;
+        Ok(ContractEnforcer::from_loaded(loaded, Arc::from(clock)))
     }
 
     /// Derive a gate for a child agent (RFC 0009). **Experimental.**
@@ -799,6 +853,9 @@ impl ContractEnforcer {
                 mode: self.loaded.mode,
                 resolved_symlink: self.loaded.resolved_symlink,
                 guardrails,
+                source: self.loaded.source,
+                sealed_declaration: None,
+                allow_unsealed_reseal: self.loaded.allow_unsealed_reseal,
             },
             clock: Arc::clone(&self.clock),
             audit_log: Vec::new(),
@@ -900,6 +957,7 @@ impl ContractEnforcer {
                 ledger: Arc::clone(ledger),
                 levels,
                 counts_budget: !remote,
+                contract_path: loaded.guardrail_contract_path(),
             })
             .collect()
     }
@@ -935,9 +993,21 @@ impl ContractEnforcer {
 
     /// Gate one action. Denial and pending are returned as native errors.
     pub fn enforce(&mut self, action_name: &str, action_type: ActionType) -> Result<(), Error> {
+        self.enforce_with_clock(action_name, action_type, None)
+    }
+
+    /// Gate one action with an optional per-call guardrail clock reading.
+    pub fn enforce_with_clock(
+        &mut self,
+        action_name: &str,
+        action_type: ActionType,
+        clock: Option<ClockReading>,
+    ) -> Result<(), Error> {
         let effective = action_type.effective();
-        let moment = self.record_guardrail_attempt();
-        let now = moment.map(timestamp_for).unwrap_or_else(time::now_iso8601);
+        // Audit timestamps always use the real wall clock (Python parity); the
+        // injected clock governs guardrail windows only.
+        let now = time::now_iso8601();
+        let moment = self.record_guardrail_attempt(action_name, effective, &now, clock)?;
 
         if let Err(error) = self.verify_integrity() {
             self.record(
@@ -1055,7 +1125,17 @@ impl ContractEnforcer {
     /// failures map to `DENIED`, which is the same shape as the reference
     /// (`GuardrailViolationError` is a `ContractViolationError` there).
     pub fn decide(&mut self, action_name: &str, action_type: ActionType) -> Outcome {
-        match self.enforce(action_name, action_type) {
+        self.decide_with_clock(action_name, action_type, None)
+    }
+
+    /// Gate one action with an optional per-call guardrail clock reading.
+    pub fn decide_with_clock(
+        &mut self,
+        action_name: &str,
+        action_type: ActionType,
+        clock: Option<ClockReading>,
+    ) -> Outcome {
+        match self.enforce_with_clock(action_name, action_type, clock) {
             Ok(()) => Outcome {
                 decision: Decision::Allowed,
                 error: None,
@@ -1102,27 +1182,82 @@ impl ContractEnforcer {
     }
 
     /// Record a gated attempt with every node on the path that has guardrails.
-    fn record_guardrail_attempt(&mut self) -> Option<i64> {
+    ///
+    /// Returns `None` when guardrails are omitted, or when a failing clock is
+    /// explicitly permitted by `fail_closed: false`. With `fail_closed: true`
+    /// the failure is audited as DENIED and returned as a typed guardrail
+    /// violation, matching the Python reference.
+    fn record_guardrail_attempt(
+        &mut self,
+        action_name: &str,
+        action_type: EffectiveActionType,
+        audit_timestamp: &str,
+        clock: Option<ClockReading>,
+    ) -> Result<Option<i64>, Error> {
         let limits = self.path_limits();
         if limits.is_empty() {
-            return None;
+            return Ok(None);
         }
-        let moment = (self.clock)();
-        let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
+        let reading = match clock {
+            Some(ClockReading::Now(moment)) => Ok(moment),
+            Some(ClockReading::Failed(message)) => Err(message),
+            None => Ok((self.clock)()),
+        };
+        let moment = match reading {
+            Ok(moment) => moment,
+            Err(message) => {
+                let fail_closed = self
+                    .loaded
+                    .guardrails
+                    .as_ref()
+                    .map(|guardrails| guardrails.fail_closed)
+                    .unwrap_or(false);
+                if !fail_closed {
+                    return Ok(None);
+                }
+                let reason = format!(
+                    "Guardrail evaluation failed for action '{action_name}' and fail_closed is \
+                     true: {message}. Denying by policy."
+                );
+                let contract_path = self.loaded.guardrail_contract_path();
+                self.record(
+                    audit_timestamp.to_string(),
+                    action_name,
+                    action_type.as_str(),
+                    Decision::Denied,
+                    reason.clone(),
+                    FAIL_CLOSED_FIELD_REFERENCE,
+                );
+                return Err(Error::guardrail_violation(
+                    "fail_closed",
+                    action_name,
+                    &contract_path,
+                    None,
+                    None,
+                    reason,
+                ));
+            }
+        };
+        let cutoff = moment.saturating_sub(RATE_LIMIT_WINDOW_SECONDS * 1_000_000);
         for limit in &limits {
             let mut ledger = lock(&limit.ledger);
             ledger.attempts.retain(|attempt| *attempt >= cutoff);
             ledger.attempts.push(moment);
         }
-        Some(moment)
+        Ok(Some(moment))
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn guardrail_denial(
         &mut self,
         action_name: &str,
         action_type: EffectiveActionType,
         timestamp: &str,
         field_reference: &str,
+        guardrail: &str,
+        contract_path: &str,
+        limit: Option<i64>,
+        window: Option<&str>,
         reason: String,
     ) -> Error {
         self.record(
@@ -1133,7 +1268,7 @@ impl ContractEnforcer {
             reason.clone(),
             field_reference,
         );
-        Error::guardrail(reason)
+        Error::guardrail_violation(guardrail, action_name, contract_path, limit, window, reason)
     }
 
     fn enforce_guardrails(
@@ -1163,7 +1298,7 @@ impl ContractEnforcer {
                 continue;
             };
             let levels = &limit.levels;
-            let cutoff = moment - RATE_LIMIT_WINDOW_SECONDS * 1_000_000;
+            let cutoff = moment.saturating_sub(RATE_LIMIT_WINDOW_SECONDS * 1_000_000);
             let attempts = {
                 let mut ledger = lock(&limit.ledger);
                 ledger.attempts.retain(|attempt| *attempt >= cutoff);
@@ -1179,11 +1314,16 @@ impl ContractEnforcer {
                     RATE_LIMIT_WINDOW_SECONDS,
                     origin(*levels)
                 );
+                let contract_path = limit.contract_path.clone();
                 return Err(self.guardrail_denial(
                     action_name,
                     action_type,
                     timestamp,
                     RATE_LIMIT_FIELD_REFERENCE,
+                    "rate_limit",
+                    &contract_path,
+                    Some(rate_limit.max_calls_per_minute),
+                    Some("60s"),
                     reason,
                 ));
             }
@@ -1205,11 +1345,16 @@ impl ContractEnforcer {
                              token's lease of {lease} side effect(s) is used up{}.",
                             origin(*levels)
                         );
+                        let contract_path = limit.contract_path.clone();
                         return Err(self.guardrail_denial(
                             action_name,
                             action_type,
                             timestamp,
                             BUDGETS_FIELD_REFERENCE,
+                            "budgets",
+                            &contract_path,
+                            Some(lease),
+                            None,
                             reason,
                         ));
                     }
@@ -1222,7 +1367,8 @@ impl ContractEnforcer {
                 else {
                     continue;
                 };
-                let cutoff = moment - budgets.window_seconds * 1_000_000;
+                let cutoff =
+                    moment.saturating_sub(budgets.window_seconds.saturating_mul(1_000_000));
                 let admitted = lock(&limit.ledger).counted_since(cutoff);
                 if admitted >= budgets.side_effects_per_window {
                     let reason = format!(
@@ -1232,11 +1378,16 @@ impl ContractEnforcer {
                         budgets.window,
                         origin(*levels)
                     );
+                    let contract_path = limit.contract_path.clone();
                     return Err(self.guardrail_denial(
                         action_name,
                         action_type,
                         timestamp,
                         BUDGETS_FIELD_REFERENCE,
+                        "budgets",
+                        &contract_path,
+                        Some(budgets.side_effects_per_window),
+                        Some(budgets.window.as_str()),
                         reason,
                     ));
                 }
@@ -1257,10 +1408,6 @@ impl ContractEnforcer {
             }
         }
 
-        // Guardrail evaluation above cannot fail. `fail_closed` stays part of
-        // the parsed model (and of the audit field references) because the
-        // Python reference exposes it; there is no fallible clock or arithmetic
-        // path here that could bypass it.
         Ok(())
     }
 }

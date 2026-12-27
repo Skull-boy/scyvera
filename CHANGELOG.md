@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — CP-1: versioned Rust core C ABI and conformance harness (RFC 0007)
+- `scyvera-rs` now builds a shared library (`cdylib`) exposing the frozen C ABI
+  v1 in `runtimes/rs/include/scyvera.h` (`src/abi.rs`): opaque caller-owned
+  enforcer handles, caller-owned `ScyveraBuffer` outputs, explicit-length UTF-8
+  inputs, status codes for ok/core error/invalid argument/contained panic, and
+  structured thread-local error JSON via `scyvera_last_error_json`.
+- ABI v1 reports `scyvera_abi_version` (1), core version, and a build-time
+  `scyvera_source_digest` (SHA-256 over the sorted `src/**/*.rs` and
+  `schemas/**/*.json` inputs); `scyvera_core_info_json` bundles version, digest,
+  target, and profile. Core version/digest metadata is also exposed as
+  `scyvera_rs::{ABI_VERSION, SOURCE_DIGEST, BUILD_TARGET, BUILD_PROFILE}`.
+- File validation, enforcer loading (full/draft), declaration-based creation
+  (same validation and sealing pipeline as Python, including
+  `allow_unsealed_reseal`), inspection, integrity checks, gate/decide/approve,
+  guardrails, audit logs, trace conversions/JSONL normalization, and the shared
+  vector runner are callable through the ABI. Gate/decide accept an explicit
+  clock selector (system, reading in microseconds, failed clock) for deterministic
+  guardrail boundaries while audit timestamps stay wall-clock ISO-8601.
+- Added Python-parity declaration validation/sealing (`src/declaration.rs`),
+  fail-closed/fail-open guardrail clock handling, and stricter trace/declaration
+  type-error parity in the Rust core.
+- Experimental RFC 0009 delegation and RFC 0010 signed-token APIs are
+  deliberately excluded from ABI v1; new symbols extend the surface and
+  existing signatures are frozen for v1.
+- Added `runtimes/rs/tests/abi.rs` (ABI lifecycle, ownership, error, guardrail,
+  trace, and 59-vector coverage) and the stdlib-only Python `ctypes` harness
+  `runtimes/rs/tests/abi_conformance.py`. `scyvera-rs` CI now builds the shared
+  library and runs the harness on stable; the publish workflow runs the same
+  harness before packaging. No new publish surface or package name was added.
+- CP-1 changes no Python or TypeScript shipped behavior, contract schema,
+  vector, or dogfood score.
+
 ### Added — CP-0: one canonical Rust core (RFC 0007)
 - [RFC 0007](rfcs/0007-consolidated-rust-core.md) designates the `scyvera-rs`
   library as the single canonical core for the shared contract model, gate,

@@ -6,10 +6,11 @@ the additive `provisional` field, and the shared conformance-vector runner.
 
 It is a native implementation, not a binding to Python. Nothing here spawns
 Python, embeds an interpreter, or shells out to the `scyvera` CLI. Under
-[RFC 0007](../../rfcs/0007-consolidated-rust-core.md) (CP-0), this crate is the
-designated canonical core for the shared runtime surface; Python and TypeScript
-become thin bindings in CP-1–CP-4. Until those tasks land, each package still
-ships its own engine and the released behavior is unchanged by CP-0.
+[RFC 0007](../../rfcs/0007-consolidated-rust-core.md), this crate is the
+designated canonical core for the shared runtime surface (CP-0). CP-1 adds its
+versioned C ABI v1 and shared-library artifact so Python and TypeScript can
+become thin bindings in CP-2/CP-3. Until those binding tasks land, each package
+still ships its own engine and Python/TypeScript behavior is unchanged.
 
 ```console
 $ cargo install scyvera-rs
@@ -29,9 +30,11 @@ In scope — the cross-runtime surface pinned by
 |---|---|
 | Contract model for specification versions 1, 1.1, 1.2 | `validate`, `scyvera_rs::contract` |
 | Load modes: full vs draft, typed refusal of a provisional contract in full mode | `scyvera_rs::contract::load_contract_file` |
+| Declaration validation and sealing, same pipeline as Python | `scyvera_rs::declaration`, `scyvera_enforcer_from_declaration` |
 | Default-deny gate: declaration → approval → guardrails, draft-mode irreversibility | `gate`, `scyvera_rs::enforcer` |
 | Trace JSONL: fail-closed parse, canonical bytes | `scyvera_rs::trace` |
 | Conformance vectors: all three categories, pinned suite version | `vectors` |
+| Versioned C ABI v1 for bindings: handles, buffers, clock injection | `include/scyvera.h`, `scyvera_rs::abi` |
 
 Out of scope by design, and stated rather than faked:
 
@@ -57,6 +60,58 @@ The crate has **one direct dependency**: [`yaml-rust2`](https://crates.io/crates
 with `default-features = false`. JSON parsing, canonical JSON/JSONL output,
 SHA-256, ISO-8601 formatting, and the JSON Schema subset the contract schemas
 use are implemented in this crate. `cargo tree --depth 1` is asserted in CI.
+It has no Python, Node, or interpreter runtime dependency.
+
+## C ABI v1
+
+`cargo build --locked` builds the shared library (`target/debug/libscyvera_rs.so`
+on Linux, `libscyvera_rs.dylib` on macOS, `scyvera_rs.dll` on Windows). The frozen
+header is [`include/scyvera.h`](./include/scyvera.h); it ships in the crate
+tarball so a binding and the core it loads stay in lockstep.
+
+- **Ownership:** enforcer handles are opaque `uint64_t` values (`0` is never
+  valid) owned by the caller and released with `scyvera_enforcer_free`. Output
+  strings and JSON are caller-owned `ScyveraBuffer` values released with
+  `scyvera_buffer_free` (idempotent; frees and zeroes the struct). Input
+  pointers are borrowed for the call only; no host pointer is retained.
+- **Statuses and errors:** every export returns `SCYVERA_STATUS_OK` (`0`),
+  `ERROR` (`1`), `INVALID_ARGUMENT` (`2`), or `PANIC` (`3`). No Rust panic
+  unwinds across the boundary. `scyvera_last_error_json` returns structured JSON
+  for the calling thread's latest error (`code`, `message`, status, plus typed
+  fields such as `guardrail`, `field`, `reason`, or `issues`); a successful call
+  clears it.
+- **Versioning and identity:** `scyvera_abi_version` returns `1`,
+  `scyvera_core_version` returns the crate version, `scyvera_source_digest`
+  returns the build-time SHA-256 of `src/**/*.rs` and `schemas/**/*.json`, and
+  `scyvera_core_info_json` reports all three plus target/profile. Bindings can
+  check these before use.
+- **File and declaration operations:** file validation, loading, and vector runs
+  are anchored by the core (path resolution, validation, integrity pin). The
+  declaration path takes raw UTF-8 JSON and runs the same validation and sealing
+  pipeline as Python, including `allow_unsealed_reseal`.
+- **Gate clock mode:** `scyvera_enforcer_gate` and `scyvera_enforcer_decide`
+  accept a clock selector: `0` system, `1` explicit microseconds since Unix
+  epoch, `2` a failed clock with an error message for fail-closed/fail-open
+  guardrail behavior. Audit timestamps remain wall-clock ISO-8601.
+- **Excluded from ABI v1:** experimental RFC 0009 delegation and RFC 0010 token
+  APIs stay Rust-only. New ABI symbols extend the surface; existing signatures
+  are frozen for v1.
+
+Cross-language conformance harness (Python standard library `ctypes`, no
+`scyvera` package dependency):
+
+```console
+$ cargo build --locked
+$ python3 tests/abi_conformance.py --vectors-root ../../vectors
+PASS  ABI v1 conformance (core 0.1.2, 195 checks)
+PASS  shared vectors through the C ABI: 59 passed, 0 failed
+```
+
+Set `SCYVERA_CORE_LIB=/path/to/libscyvera_rs.so` to test an explicit artifact.
+The harness verifies the header's symbol set against the shared library, checks
+ABI/version/digest, exercises file and declaration lifecycles, guardrails,
+traces, ownership/error paths, and runs all 59 shared vectors through
+`scyvera_vectors_run`.
 
 ## Usage
 
@@ -264,7 +319,10 @@ These are deliberate, narrow, and fail closed:
 - Suite version: **2** (59 vectors: 11 contract-model, 39 gate-decision,
   9 trace-roundtrip).
 - The CI job `scyvera-rs` reads `vectors/suite-version`, compares it to the
-  pinned `1`, and exits `2` on drift before running anything.
+  pinned `2`, and exits `2` on drift before running anything.
+- The same CI job builds the `cdylib` and runs `tests/abi_conformance.py` on
+  stable: ABI v1 smoke, ownership/error checks, and all 59 vectors through the
+  C ABI.
 - RFC 0005 §6.7 canonical codes are produced by `Error::code()`:
   `ContractViolationError`, `ApprovalPendingError`, `ProvisionalContractError`,
   `ContractValidationError`, `TraceError`, `GuardrailViolationError`. Integrity
@@ -276,12 +334,15 @@ These are deliberate, narrow, and fail closed:
 ```console
 $ cargo fmt --check
 $ cargo clippy --all-targets -- -D warnings
-$ cargo test
-$ cargo run -- vectors --root ../../vectors
+$ cargo test --locked
+$ cargo build --locked
+$ python3 tests/abi_conformance.py --vectors-root ../../vectors
+$ cargo run --locked -- vectors --root ../../vectors
 ```
 
-`cargo test` includes the full 59-vector suite plus unit and integration tests
-for the contract model, gate, trace, and CLI exit codes.
+`cargo test --locked` includes the full 59-vector suite plus unit and integration
+tests for the contract model, declaration path, gate, guardrails, trace, C ABI
+ownership/error/panic boundary, and CLI exit codes.
 
 ## License
 

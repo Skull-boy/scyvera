@@ -5,7 +5,7 @@
 //! reference's documented limitation.
 
 use crate::errors::Error;
-use crate::json::Json;
+use crate::json::{python_type_name, Json};
 
 pub const RATE_LIMIT_WINDOW_SECONDS: i64 = 60;
 pub const FAIL_CLOSED_FIELD_REFERENCE: &str = "guardrails.fail_closed";
@@ -38,7 +38,7 @@ pub fn parse_window(value: &Json) -> Result<i64, Error> {
         other => {
             return Err(Error::validation(format!(
                 "guardrails window must be a string like '1h', got {}",
-                other.kind()
+                python_type_name(other)
             )))
         }
     };
@@ -72,7 +72,9 @@ pub fn parse_window(value: &Json) -> Result<i64, Error> {
             "guardrails window '{text}' must be greater than zero"
         )));
     }
-    Ok(amount * multiplier)
+    amount
+        .checked_mul(multiplier)
+        .ok_or_else(|| Error::validation(format!("guardrails window '{text}' is too large")))
 }
 
 fn require_mapping<'a>(
@@ -82,23 +84,35 @@ fn require_mapping<'a>(
     value.as_object().ok_or_else(|| {
         Error::validation(format!(
             "guardrails.{field} must be an object, got {}",
-            value.kind()
+            python_type_name(value)
         ))
     })
 }
 
 fn require_positive_int(value: &Json, field: &str) -> Result<i64, Error> {
-    let parsed = match value {
-        Json::Number(number) => number.as_f64(),
-        _ => None,
-    };
-    match parsed {
-        Some(number) if number.fract() == 0.0 && number >= 1.0 => Ok(number as i64),
-        _ => Err(Error::validation(format!(
+    let Json::Number(number) = value else {
+        return Err(Error::validation(format!(
             "guardrails.{field} must be an integer >= 1, got {}",
-            value.kind()
-        ))),
+            python_type_name(value)
+        )));
+    };
+    let raw = number.as_text();
+    if raw.contains(['.', 'e', 'E']) {
+        return Err(Error::validation(format!(
+            "guardrails.{field} must be an integer >= 1, got float"
+        )));
     }
+    let Some(integer) = number.as_i64() else {
+        return Err(Error::validation(format!(
+            "guardrails.{field} must be >= 1, got {raw}"
+        )));
+    };
+    if integer < 1 {
+        return Err(Error::validation(format!(
+            "guardrails.{field} must be >= 1, got {integer}"
+        )));
+    }
+    Ok(integer)
 }
 
 fn reject_unknown(
@@ -140,7 +154,7 @@ pub fn parse_guardrails(raw: Option<&Json>) -> Result<Option<Guardrails>, Error>
         Some(other) => {
             return Err(Error::validation(format!(
                 "guardrails.fail_closed must be a boolean, got {}",
-                other.kind()
+                python_type_name(other)
             )))
         }
     };

@@ -185,9 +185,11 @@ scyvera serve-mcp   # five tools over stdio — see docs/mcp.md
 One standard, one universal image, three packages. Every package passes the same shared corpus.
 
 > **Consolidation decision (RFC 0007, CP-0):** the Rust engine is the designated canonical core for
-> the shared contract/gate/trace/vector semantics; Python and TypeScript become thin bindings to it
-> in CP-1–CP-4. The published packages still ship independent engines until those tasks land, and
-> no runtime behavior changes in CP-0.
+> the shared contract/gate/trace/vector semantics; Python and TypeScript become thin bindings in
+> CP-2/CP-3, with duplicate engines retired in CP-4. CP-1 adds the versioned C ABI v1
+> (`runtimes/rs/include/scyvera.h`) those bindings will load. The published Python and TypeScript
+> packages still ship independent engines until the binding tasks land, and no runtime behavior
+> changes in CP-0/CP-1.
 
 | Artifact | Install | Status | Vectors on `main` |
 |---|---|---|---|

@@ -9,9 +9,11 @@ Read that section before adding, changing, or running a vector.
 **Suite version 2 ships 59 vectors across the three RFC 0005 §6.1
 categories.** The Python runner lives in `src/scyvera/vectors.py` and is
 exposed as `scyvera vectors`. Under [RFC 0007](../rfcs/0007-consolidated-rust-core.md)
-(CP-0), the Rust core becomes the canonical runner and the Python/TypeScript
-packages delegate to it in CP-2/CP-3; until then each package still has its own
-runner against these same bytes.
+(CP-0), the Rust core is the canonical runner; CP-1 exposes its versioned C ABI
+v1 and the `ctypes` harness in `runtimes/rs/tests/abi_conformance.py` runs all
+59 vectors through the shared library from Python. The Python and TypeScript
+packages delegate to the core in CP-2/CP-3; until then each package still has
+its own runner against these same bytes.
 
 `suite-version: 0` meant "empty skeleton" in GE-1. The first non-empty suite is
 version `1`, added by GE-3. Version `2` adds 26 near-miss gate vectors (R1); `v1/`
@@ -76,5 +78,7 @@ the unified envelope's `data` key.
 
 The vectors are the acceptance authority, not any runner. Until CP-2/CP-3 land,
 the Python runner in `src/scyvera/vectors.py`, the TypeScript runner, and the
-Rust runner each execute these same bytes; CP-0 designates the Rust runner as
-the canonical implementation for the shared surface.
+Rust runner each execute these same bytes; CP-1 also runs them through the Rust
+core's C ABI (`scyvera_rs::abi` / `runtimes/rs/include/scyvera.h`). CP-0
+designates the Rust runner as the canonical implementation for the shared
+surface.

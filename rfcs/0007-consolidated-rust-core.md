@@ -4,7 +4,8 @@
 > amends GEP non-negotiable 4 (`Native-only distribution`) and supersedes the
 > statement that Python is the reference semantics for the shared runtime
 > surface. It changes no schema file, no conformance vector, no engine, and no
-> test in this repository. CP-1 through CP-4 implement it.
+> test in this repository. CP-0 merged as PR #134 (`409ea78`); CP-1 is in review
+> on `feat/cp-1-rust-core-abi`; CP-2 through CP-4 remain.
 >
 > Author: Scyvera Core Team / Agent Contracts Working Group
 > Created: 2026-12-27
@@ -20,7 +21,7 @@
 
 # RFC 0007: One Canonical Rust Core, Thin Python and TypeScript Bindings
 
-- **Status**: Draft (CP-0 decision; CP-1 through CP-4 implement it)
+- **Status**: Draft (CP-0 merged; CP-1 in review; CP-2 through CP-4 pending)
 - **Author**: Scyvera Core Team / Agent Contracts Working Group
 - **Created**: 2026-12-27
 - **Target**: Scyvera 1.6.0; PyPI `scyvera`, npm `@scyvera/scyvera-ts`, crates.io

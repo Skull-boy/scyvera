@@ -94,6 +94,11 @@ jobs:
       - name: Run the shared conformance vectors
         run: cargo run --locked -- vectors --root ../../vectors
 
+      - name: Build the C ABI shared library and run the conformance harness
+        run: |
+          cargo build --locked
+          python3 tests/abi_conformance.py --vectors-root ../../vectors
+
       - name: Package the crate
         run: cargo package --locked
 

@@ -1,4 +1,4 @@
-﻿[package]
+[package]
 name = "scyvera-rs"
 version = "0.1.2"
 edition = "2021"
@@ -10,7 +10,7 @@ documentation = "https://docs.rs/scyvera-rs"
 readme = "README.md"
 keywords = ["agent-contracts", "agent-governance", "scyvera", "policy-enforcement", "conformance"]
 categories = ["development-tools"]
-include = ["/src", "/schemas", "/README.md", "/PUBLISHING.md", "/LICENSE", "/Cargo.toml"]
+include = ["/src", "/schemas", "/include", "/build.rs", "/README.md", "/PUBLISHING.md", "/LICENSE", "/Cargo.toml"]
 
 [[bin]]
 name = "scyvera-rs"
@@ -19,6 +19,7 @@ path = "src/main.rs"
 [lib]
 name = "scyvera_rs"
 path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
 
 [dependencies]
 yaml-rust2 = { version = "0.13.2", default-features = false }
