@@ -75,6 +75,13 @@ jobs:
       - name: Build and run the test suite
         run: cargo test --locked
 
+      - name: Build the C ABI shared library
+        run: cargo build --locked
+
+      - name: Run the cross-language ABI conformance harness (stable)
+        if: matrix.toolchain == 'stable'
+        run: python3 tests/abi_conformance.py --vectors-root ../../vectors
+
       - name: Run the shared conformance vectors
         run: cargo run --locked -- vectors --root ../../vectors
 

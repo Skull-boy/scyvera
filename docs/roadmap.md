@@ -419,8 +419,8 @@ chooses the implementation of Scyvera's own runtimes.
 
 | Task | Deliverable | Acceptance |
 |---|---|---|
-| **CP-0** | **In review (2026-12-27) on `docs/cp-0-rfc-0007`.** RFC 0007: one canonical Rust core for the shared surface, thin Python and TypeScript bindings, amended GEP non-negotiable 4, and the CP migration sequence. No runtime code. | RFC merged; roadmap and trust-surface docs aligned; existing tests and dogfood unchanged. |
-| **CP-1** | Versioned core boundary in the Rust crate: C ABI, packaged core artifacts for supported targets, ABI/version/digest reporting, safe panic/error boundary, and a minimal cross-language conformance harness. | All 59 shared vectors pass through the core library and the C ABI; an ABI smoke and vector run from at least one non-Rust caller; error/panic/ownership tests fail closed; `cargo test`, clippy, fmt, and the Rust CLI remain green; Python/TS behavior unchanged. |
+| **CP-0** | **Merged 2026-12-27 (PR #134, merge commit `409ea78`).** RFC 0007: one canonical Rust core for the shared surface, thin Python and TypeScript bindings, amended GEP non-negotiable 4, and the CP migration sequence. No runtime code. | RFC merged; roadmap and trust-surface docs aligned; existing tests and dogfood unchanged. |
+| **CP-1** | **In review (2026-12-27) on `feat/cp-1-rust-core-abi`.** Versioned core boundary in the Rust crate: C ABI v1 (`include/scyvera.h`, `src/abi.rs`), `cdylib` build artifact, build-time source digest, declaration validation/sealing parity, fail-closed error/panic/ownership boundary, and Python `ctypes` conformance harness (`tests/abi_conformance.py`). | All 59 shared vectors pass through the core library and the C ABI; an ABI smoke and vector run from at least one non-Rust caller; error/panic/ownership tests fail closed; `cargo test`, clippy, fmt, and the Rust CLI remain green; Python/TS behavior unchanged. |
 | **CP-2** | Python binding: `scyvera` loads the bundled core, delegates contract validation/security checks, `ContractEnforcer`, guardrails, traces, vectors, and the Docker Agent `tool-guard` decision, then removes the duplicate Python decision path after parity. Control plane stays Python. | Full Python suite passes unchanged; dogfood stays **92/100 `Shielded`**, raw **82/100 `Controlled`**, **2 governed**; 59/59 vectors through the binding; differential decisions match the frozen pre-CP corpus and independent model; missing/bad/mismatched core fails closed; public API, exceptions, and exit codes preserved; `self-check` covers core files; release artifacts build on supported platforms with provenance/SBOM and publish only through a governed surface. |
 | **CP-3** | TypeScript binding: `@scyvera/scyvera-ts` loads the bundled core via Node-API (or an equivalent pinned binding) for contract model, gate, guardrails, trace, and vectors, then removes the duplicate TS engine. Public `scyvera-ts` CLI and exports remain. | Full TS suite and 59/59 vectors through the binding; differential decisions match the frozen pre-CP corpus and independent model; missing/bad/mismatched/unsupported core fails closed; install/use requires no Rust toolchain and no network fetch; provenance/SBOM cover core bytes; CI covers the documented supported Node/OS matrix. |
 | **CP-4** | Retire duplicate engines and publish the consolidated architecture: remove dead Python/TS decision implementations, unify core version reporting/release checks, update README/roadmap/contract descriptions and `trust-surfaces.yaml` to match reality. | Repository search shows one shipped implementation of the shared semantics; every package runs the shared vectors through its binding; Python dogfood and all test suites remain green; all packages report the same core version/ABI for a release; docs no longer claim three independent native engines; no fallback engine remains in any published package. |
@@ -474,8 +474,9 @@ without an RFC.
 - **Runtime packages**: TypeScript (`@scyvera/scyvera-ts`, `0.1.2` on npm, OIDC + SLSA provenance)
   and Rust (`scyvera-rs`, `0.1.2` on crates.io, OIDC trusted publishing + attested `.crate`), both
   passing the shared 59-vector suite at suite-version 2 on `main`. [RFC 0007](../rfcs/0007-consolidated-rust-core.md)
-  (CP-0) designates the Rust library as the canonical shared core; migration to thin Python and
-  TypeScript bindings is the CP lane.
+  (CP-0) designates the Rust library as the canonical shared core; CP-1 adds its versioned C ABI v1
+  (`runtimes/rs/include/scyvera.h`) and cross-language harness, with Python/TypeScript bindings
+  landing in CP-2/CP-3.
 - **Dogfood covenant**: the test suite pins the exact scored and governed surfaces of
   `scyvera audit .` at **92/100 `Shielded`** with **raw 82/100 `Controlled`**: the two `AU-CI-002`
   publish workflows are governed by the declared and approved `registry:publish` capability, and
@@ -496,4 +497,5 @@ without an RFC.
 - DA-2 (`scyvera export docker-agent`): shipped 2026-12-14 (PR #125).
 - DA-3 (`scyvera setup --host docker-agent`): shipped 2026-12-15 (PR #127).
 - DA-4 (Docker Sandboxes evidence): verified 2026-12-27 on issue #126 with real `sbx` evidence (policy and probe scenarios passing; fix in PR #133).
-- CP-0 (RFC 0007, GEP amendment): proposed 2026-12-27 on `docs/cp-0-rfc-0007`; awaiting review and merge.
+- CP-0 (RFC 0007, GEP amendment): merged 2026-12-27 (PR #134, merge commit `409ea78`).
+- CP-1 (versioned C ABI v1 + cross-language conformance harness): in review 2026-12-27 on `feat/cp-1-rust-core-abi`.

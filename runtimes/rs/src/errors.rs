@@ -13,6 +13,7 @@
 //! | [`Error::ApprovalPending`] | `ApprovalPendingError` |
 //! | [`Error::GuardrailViolation`] | `GuardrailViolationError` |
 //! | [`Error::Trace`] | `TraceError` |
+//! | [`Error::DeclarationValidation`] | `DeclarationValidationError` |
 //!
 //! Integrity denials have no dedicated §6.7 code. `vectors/CHANGELOG.md` pins
 //! the agreed mapping: `ContractViolationError` plus `message_contains:
@@ -38,6 +39,19 @@ impl ValidationIssue {
     }
 }
 
+/// Typed RFC 0003 §C5 metadata carried by [`Error::GuardrailViolation`].
+///
+/// The payload is boxed inside the error so the crate's `Result` values stay
+/// small enough for the `result_large_err` lint.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GuardrailDetails {
+    pub guardrail: String,
+    pub action_name: String,
+    pub contract_path: String,
+    pub limit: Option<i64>,
+    pub window: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
     ContractValidation {
@@ -57,6 +71,12 @@ pub enum Error {
     },
     GuardrailViolation {
         message: String,
+        details: Box<GuardrailDetails>,
+    },
+    DeclarationValidation {
+        message: String,
+        field: String,
+        reason: String,
     },
     Trace {
         message: String,
@@ -126,6 +146,45 @@ impl Error {
     pub fn guardrail(message: impl Into<String>) -> Self {
         Error::GuardrailViolation {
             message: message.into(),
+            details: Box::new(GuardrailDetails {
+                guardrail: String::new(),
+                action_name: String::new(),
+                contract_path: String::new(),
+                limit: None,
+                window: None,
+            }),
+        }
+    }
+
+    /// A typed RFC 0003 §C5 guardrail denial carrying the reference metadata.
+    pub fn guardrail_violation(
+        guardrail: &str,
+        action_name: &str,
+        contract_path: &str,
+        limit: Option<i64>,
+        window: Option<&str>,
+        message: impl Into<String>,
+    ) -> Self {
+        Error::GuardrailViolation {
+            message: message.into(),
+            details: Box::new(GuardrailDetails {
+                guardrail: guardrail.to_string(),
+                action_name: action_name.to_string(),
+                contract_path: contract_path.to_string(),
+                limit,
+                window: window.map(ToString::to_string),
+            }),
+        }
+    }
+
+    /// Creation-time declaration validation failure (`from_declaration`).
+    pub fn declaration(field: impl Into<String>, reason: impl Into<String>) -> Self {
+        let field = field.into();
+        let reason = reason.into();
+        Error::DeclarationValidation {
+            message: format!("Invalid contract declaration — field '{field}': {reason}"),
+            field,
+            reason,
         }
     }
 
@@ -175,6 +234,7 @@ impl Error {
             Error::Provisional { .. } => "ProvisionalContractError",
             Error::ApprovalPending { .. } => "ApprovalPendingError",
             Error::GuardrailViolation { .. } => "GuardrailViolationError",
+            Error::DeclarationValidation { .. } => "DeclarationValidationError",
             Error::Trace { .. } => "TraceError",
             Error::VectorSuite { .. } => "VectorSuiteError",
             Error::Usage { .. } => "UsageError",
@@ -188,12 +248,13 @@ impl Error {
             | Error::ContractViolation { message }
             | Error::Provisional { message }
             | Error::ApprovalPending { message, .. }
-            | Error::GuardrailViolation { message }
+            | Error::GuardrailViolation { message, .. }
             | Error::Trace { message }
             | Error::VectorSuite { message }
             | Error::Usage { message }
             | Error::Io { message }
             | Error::Tamper { message } => message,
+            Error::DeclarationValidation { message, .. } => message,
         }
     }
 

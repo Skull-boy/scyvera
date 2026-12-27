@@ -43,19 +43,42 @@ impl Mode {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContractSource {
+    File,
+    Declaration,
+}
+
+impl ContractSource {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ContractSource::File => "file",
+            ContractSource::Declaration => "declaration",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct LoadedContract {
-    /// Canonical filesystem path pinned at load time.
+    /// Canonical filesystem path pinned at load time. Empty for declaration
+    /// contracts, which have no file identity.
     pub contract_path: PathBuf,
     /// Path the caller asked for (used to detect a post-load symlink swap).
     pub requested_path: PathBuf,
     /// Parsed contract with lifecycle defaults applied.
     pub contract: Json,
-    /// SHA-256 of the exact bytes read at load time.
+    /// SHA-256 of the exact bytes read at load time, or of the sealed
+    /// declaration in Python's `json.dumps(sort_keys=True)` form.
     pub integrity_hash: String,
     pub mode: Mode,
     pub resolved_symlink: bool,
     pub guardrails: Option<Guardrails>,
+    pub source: ContractSource,
+    /// Deep copy of the declaration used for sealing; `Some` only for
+    /// declaration contracts.
+    pub sealed_declaration: Option<Json>,
+    /// Additive dev marker from `from_declaration(allow_unsealed_reseal=...)`.
+    pub allow_unsealed_reseal: bool,
 }
 
 impl LoadedContract {
@@ -63,12 +86,42 @@ impl LoadedContract {
         self.contract.get("provisional") == Some(&Json::Bool(true))
     }
 
-    /// File name used in user-facing gate messages (`contract.yaml`).
+    pub fn node_id(&self) -> Option<&str> {
+        if self.source != ContractSource::Declaration {
+            return None;
+        }
+        self.sealed_declaration
+            .as_ref()
+            .and_then(|declaration| declaration.get("node_id"))
+            .and_then(Json::as_str)
+    }
+
+    /// File name or declaration node id used in user-facing gate messages.
     pub fn display_name(&self) -> String {
+        if self.source == ContractSource::Declaration {
+            return self
+                .node_id()
+                .map(ToString::to_string)
+                .unwrap_or_else(|| "<declaration>".to_string());
+        }
         self.contract_path
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| self.contract_path.display().to_string())
+    }
+
+    /// Deterministic contract label carried by guardrail violation metadata.
+    pub fn guardrail_contract_path(&self) -> String {
+        if self.source == ContractSource::Declaration {
+            return self
+                .node_id()
+                .map(ToString::to_string)
+                .unwrap_or_else(|| "<declaration>".to_string());
+        }
+        self.contract_path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "<unknown>".to_string())
     }
 }
 
@@ -303,6 +356,9 @@ pub fn load_contract_file(raw_path: &Path, mode: Mode) -> Result<LoadedContract,
         mode,
         resolved_symlink,
         guardrails,
+        source: ContractSource::File,
+        sealed_declaration: None,
+        allow_unsealed_reseal: false,
     })
 }
 

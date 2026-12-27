@@ -21,10 +21,12 @@
 //!   duplicate JSON keys, and symlinked suite paths are refused rather than
 //!   ignored.
 
+pub mod abi;
 pub mod attenuate;
 pub mod base64url;
 pub mod cli;
 pub mod contract;
+pub mod declaration;
 pub mod enforcer;
 pub mod errors;
 pub mod guardrails;
@@ -38,7 +40,9 @@ pub mod vectors;
 pub mod yaml;
 
 pub use contract::{load_contract_file, LoadedContract, Mode};
-pub use enforcer::{ActionType, AuditEntry, ContractEnforcer, Decision, Delegation, Outcome};
+pub use enforcer::{
+    ActionType, AuditEntry, ClockReading, ContractEnforcer, Decision, Delegation, Outcome,
+};
 pub use errors::{Error, ValidationIssue};
 pub use json::Json;
 pub use token::{TokenBody, TokenKey};
@@ -46,3 +50,15 @@ pub use trace::{TraceEntry, TraceLog};
 
 /// Package version, printed by `scyvera-rs --version`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Version of the C ABI exposed by this library (RFC 0007).
+pub const ABI_VERSION: u32 = abi::ABI_VERSION;
+
+/// SHA-256 digest of the core source inputs computed at build time.
+pub const SOURCE_DIGEST: &str = env!("SCYVERA_SOURCE_DIGEST");
+
+/// Cargo target triple this artifact was built for.
+pub const BUILD_TARGET: &str = env!("SCYVERA_BUILD_TARGET");
+
+/// Cargo profile this artifact was built with.
+pub const BUILD_PROFILE: &str = env!("SCYVERA_BUILD_PROFILE");

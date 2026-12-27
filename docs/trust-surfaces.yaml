@@ -45,8 +45,9 @@ surfaces:
     status: governed
     notes: >-
       RFC 0007 (CP-0) designates this crate's library as the canonical core.
-      CP-1 exposes the versioned binding boundary; the publish surface stays
-      governed by this workflow and its OIDC approval.
+      CP-1 adds the versioned C ABI v1 and its header (include/scyvera.h)
+      inside the same crate; it adds no package name or publish workflow. The
+      publish surface stays governed by this workflow and its OIDC approval.
 
   - id: pypi-publish
     capability: registry:publish

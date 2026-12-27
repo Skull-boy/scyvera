@@ -566,6 +566,67 @@ pub fn compact_utf8(value: &Json) -> String {
     out
 }
 
+/// Python type name as used by the reference exception messages.
+pub fn python_type_name(value: &Json) -> &'static str {
+    match value {
+        Json::Null => "NoneType",
+        Json::Bool(_) => "bool",
+        Json::Number(number) => {
+            let raw = number.as_text();
+            if raw.contains(['.', 'e', 'E']) {
+                "float"
+            } else {
+                "int"
+            }
+        }
+        Json::String(_) => "str",
+        Json::Array(_) => "list",
+        Json::Object(_) => "dict",
+    }
+}
+
+/// Sorted keys, Python's default separators (`", "` and `": "`),
+/// `ensure_ascii=True`, no trailing whitespace. This is the byte form
+/// `json.dumps(value, sort_keys=True)` produces for declaration sealing and
+/// identity hashes.
+pub fn python_default(value: &Json) -> String {
+    fn write_spaced(out: &mut String, value: &Json, ensure_ascii: bool) {
+        match value {
+            Json::Null => out.push_str("null"),
+            Json::Bool(true) => out.push_str("true"),
+            Json::Bool(false) => out.push_str("false"),
+            Json::Number(number) => out.push_str(number.as_text()),
+            Json::String(text) => write_escaped(out, text, ensure_ascii),
+            Json::Array(items) => {
+                out.push('[');
+                for (index, item) in items.iter().enumerate() {
+                    if index > 0 {
+                        out.push_str(", ");
+                    }
+                    write_spaced(out, item, ensure_ascii);
+                }
+                out.push(']');
+            }
+            Json::Object(entries) => {
+                out.push('{');
+                for (index, (key, item)) in entries.iter().enumerate() {
+                    if index > 0 {
+                        out.push_str(", ");
+                    }
+                    write_escaped(out, key, ensure_ascii);
+                    out.push_str(": ");
+                    write_spaced(out, item, ensure_ascii);
+                }
+                out.push('}');
+            }
+        }
+    }
+
+    let mut out = String::new();
+    write_spaced(&mut out, value, true);
+    out
+}
+
 /// Sorted keys, two-space indent, `ensure_ascii=True`, one trailing newline
 /// (canonical vector files).
 pub fn pretty(value: &Json) -> String {
@@ -644,6 +705,28 @@ mod tests {
         ]);
         assert_eq!(compact(&value), "{\"a\":[1],\"b\":\"\\u00e9\"}");
         assert_eq!(compact_utf8(&value), "{\"a\":[1],\"b\":\"é\"}");
+    }
+
+    #[test]
+    fn python_default_matches_json_dumps() {
+        let value = object(&[
+            (
+                "a",
+                Json::Array(vec![
+                    Json::String("é".to_string()),
+                    Json::Bool(true),
+                    Json::Null,
+                ]),
+            ),
+            ("b", object(&[])),
+        ]);
+        assert_eq!(
+            python_default(&value),
+            "{\"a\": [\"\\u00e9\", true, null], \"b\": {}}"
+        );
+        assert_eq!(python_type_name(&Json::Number(Number::new("1"))), "int");
+        assert_eq!(python_type_name(&Json::Number(Number::new("1.0"))), "float");
+        assert_eq!(python_type_name(&Json::Null), "NoneType");
     }
 
     #[test]

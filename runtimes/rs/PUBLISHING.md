@@ -94,9 +94,9 @@ Release procedure:
 5. The run pauses at the `crates-io-production` environment. Open the run,
    review, and approve.
 6. The run verifies the tag and the suite pin (`PINNED_SUITE_VERSION: "2"`),
-   runs `cargo test --locked`, `cargo clippy`, the full vector suite,
-   `cargo package --locked`, attests the `.crate`, then publishes with the
-   short-lived OIDC token.
+   runs `cargo test --locked`, `cargo clippy`, the full vector suite, the
+   cross-language C ABI conformance harness, `cargo package --locked`, attests
+   the `.crate`, then publishes with the short-lived OIDC token.
 
 **Exercised 2026-11-23.** Run `45251923718` released on tag
 `scyvera-rs-v0.1.1` (commit `8979584`) and every step passed: tag/version/suite
@@ -153,7 +153,9 @@ cd runtimes/rs
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test --locked
-cargo run -- vectors --root ../../vectors     # 59/59 at suite-version 2
+cargo build --locked
+python3 tests/abi_conformance.py --vectors-root ../../vectors
+cargo run --locked -- vectors --root ../../vectors     # 59/59 at suite-version 2
 cargo publish --dry-run --locked
 ```
 
@@ -162,10 +164,13 @@ Do not continue if any step is red, if `vectors/suite-version` is not exactly
 
 ## 6. Known packaging notes
 
-- The crate includes `src/`, `schemas/`, `README.md`, `PUBLISHING.md`, `LICENSE`,
-  and `Cargo.toml` (see `include` in `Cargo.toml`). `schemas/` is a byte-identical
-  copy of the monorepo's `schemas/`; a test asserts equality while the monorepo
-  layout is present, and the copy is what ships.
+- The crate includes `src/`, `schemas/`, `include/` (the frozen C ABI v1
+  header), `build.rs` (build-time source digest metadata), `README.md`,
+  `PUBLISHING.md`, `LICENSE`, and `Cargo.toml` (see `include` in `Cargo.toml`).
+  `schemas/` is a byte-identical copy of the monorepo's `schemas/`; a test
+  asserts equality while the monorepo layout is present, and the copy is what
+  ships. The `cdylib` and header travel in the same crate; no separate package
+  or publish surface is introduced.
 - `tests/` is deliberately **not** packaged, so `cargo package` prints
   `warning: ignoring test ... as tests/... is not included in the published
   package`. That is expected: the integration tests read `../../vectors`, which
