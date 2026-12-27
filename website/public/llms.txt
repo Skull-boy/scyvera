@@ -28,6 +28,6 @@
 ## Facts
 
 - The same contract bytes run in Python, TypeScript, Rust, and the container.
-- The three native runtimes pass the same 33 conformance vectors.
+- Each package passes the shared 59-vector conformance suite on main. RFC 0007 designates one canonical Rust core with Python and TypeScript as thin bindings (CP lane in progress).
 - Dogfood: 92/100 governed, 82/100 raw, 2 governed findings.
 - Benchmarks are rendered from the stored result JSON at https://skull-boy.github.io/scyvera/#benchmarks

@@ -2,7 +2,7 @@
 
 Thanks for considering a contribution — this repository grows through community-submitted contracts, framework reference implementations, specification proposals, audit rules, and governance tooling in `scyvera`.
 
-Scyvera is a Python package (`scyvera`) plus a specification and a set of reference implementations. Everyone from policy authors to Python contributors should find a lane below.
+Scyvera is a Python package (`scyvera`) plus a specification and runtime packages for TypeScript and Rust. Everyone from policy authors to Python contributors should find a lane below.
 
 ---
 
@@ -214,7 +214,7 @@ Windows/macOS contributors: 6 symlink tests skip where the OS forbids link creat
 
 ```text
 scyvera/
-├── src/scyvera/            # Python governance package (the reference implementation)
+├── src/scyvera/            # Python governance package (control plane; shared core moves to Rust per RFC 0007)
 │   ├── audit.py            # Deterministic Blast Radius scan engine + AUxxx rules
 │   ├── enforcer.py         # Default-deny runtime gate, approval boundaries, identity pinning
 │   ├── trace.py            # RFC 0003 §C4 execution trace (canonical JSONL)
@@ -234,7 +234,7 @@ scyvera/
 ├── kits/                   # Per-target adoption kits (n8n, LangGraph)
 ├── patterns/               # Reusable contract patterns
 ├── docs/                   # Documentation: install, quickstart, API, threat models, roadmap
-├── rfcs/                   # Numbered decision records (RFC 0002–0005)
+├── rfcs/                   # Numbered decision records (RFC 0002–0010)
 ├── skills/                 # The scyvera-governance harness skill
 ├── tools/                  # Release tooling (self manifest, SBOM, release manifest)
 ├── tests/                  # Python suite + fixtures

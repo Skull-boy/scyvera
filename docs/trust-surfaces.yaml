@@ -27,6 +27,12 @@ surfaces:
     approval: "environment npm-production (required reviewer) + npm staged-publish 2FA"
     evidence: "run 44903629650 (scyvera-ts 0.1.1, provenance naming refs/tags/scyvera-ts-v0.1.1)"
     status: governed
+    notes: >-
+      RFC 0007 (CP-0) designates the Rust core as the single shared engine. CP-3
+      makes this package a thin binding carrying the core under this workflow;
+      any new package/workflow for platform binaries needs its own ledger entry
+      and approval before publishing. The current published package remains the
+      independent TypeScript engine.
 
   - id: crates-publish
     capability: registry:publish
@@ -37,6 +43,10 @@ surfaces:
     approval: "environment crates-io-production (required reviewer); crates.io trustpub_only is enabled"
     evidence: "run 45251923718 (scyvera-rs 0.1.1; .crate SHA-256 818cf035a3346dede6b4806dfb3ae0eba0ab3a4313aa2a63a5831f454624a133)"
     status: governed
+    notes: >-
+      RFC 0007 (CP-0) designates this crate's library as the canonical core.
+      CP-1 exposes the versioned binding boundary; the publish surface stays
+      governed by this workflow and its OIDC approval.
 
   - id: pypi-publish
     capability: registry:publish
@@ -48,6 +58,10 @@ surfaces:
     evidence: "no gated run; the workflow has no required reviewer to record"
     status: gap
     gap_ref: "M4.5 (declare and gate the PyPI publish surface)"
+    notes: >-
+      RFC 0007 (CP-0) has CP-2 add the bundled Rust core to platform wheels.
+      This gap must be closed (M4.5) and the workflow/ledger updated before any
+      wheel carrying the core is published.
 
   - id: scyvera-gate-action
     capability: none

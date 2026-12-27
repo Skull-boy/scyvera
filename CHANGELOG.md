@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — CP-0: one canonical Rust core (RFC 0007)
+- [RFC 0007](rfcs/0007-consolidated-rust-core.md) designates the `scyvera-rs`
+  library as the single canonical core for the shared contract model, gate,
+  guardrails, trace, and vector semantics, with the Python and TypeScript
+  packages becoming thin bindings in CP-1–CP-4.
+- Amends GEP non-negotiable 4 and opens the CP lane after DA-4; Python's
+  control plane (`audit`, `init`/`generate`, `lint`, `check`, registry,
+  evals, setup, MCP, and Docker Agent CLI) stays Python-owned.
+- Documentation only: no contract schema, vector, engine, runtime behavior, or
+  dogfood score changes in CP-0.
+
 ### Changed — one `tool_guard` verdict shape
 - `scyvera tool-guard` now emits only the event-specific
   `hook_specific_output.permission_decision` verdict. It no longer also emits a

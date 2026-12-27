@@ -10,12 +10,13 @@ package name, so every `npx scyvera-ts ...` example below stays valid.
 JSONL schema, and the conformance-vector runner described by
 [RFC 0005](../../rfcs/0005-provisional-contracts.md) and
 [RFC 0003 §C4](../../rfcs/0003-harness-distribution-eval-and-integrity.md).
-It is a **native** implementation: it never spawns Python, shells out to the
-PyPI package, or embeds a Python interpreter/WASM build.
-
-The Python package in this repository remains the reference semantics. This
-runtime is accepted only by passing the same shared corpus at the same pinned
-suite version ([`vectors/`](../../vectors/README.md)).
+It is currently a **native** implementation: it never spawns Python, shells out
+to the PyPI package, or embeds a Python interpreter/WASM build. Under
+[RFC 0007](../../rfcs/0007-consolidated-rust-core.md) (CP-0), the Rust crate is
+the designated canonical core for the shared surface and this package becomes a
+thin binding in CP-3. Until CP-3 lands, the published behavior is unchanged and
+this runtime is accepted only by passing the same shared corpus at the same
+pinned suite version ([`vectors/`](../../vectors/README.md)).
 
 ## Status and scope (no overclaim)
 
@@ -65,7 +66,9 @@ implemented against suite version **2** (59 vectors).
 - **No cryptography beyond SHA-256** (`node:crypto`) for contract integrity.
 - **No T1 lifecycle detection**: draft mode is a contract-status mode, not a
   lifecycle mode (RFC 0005 §9.8).
-- **No Rust runtime**: `scyvera-rs` is a separate lane.
+- **No shared Rust core yet**: RFC 0007 (CP-0) schedules migration to the
+  shared `scyvera-rs` core in CP-3; this release still uses the native
+  TypeScript engine.
 
 ## Install and build
 
